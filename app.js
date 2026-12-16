@@ -51,43 +51,41 @@ function drawToday(m) {
   const t = today(), bad = S.pantry.filter(it => { const x = L.status(it, t); return x.d != null && !x.use; });
   const sel = (id, label, o, v) => `<label class="pill"><span>${label}</span><select id="${id}">${opts(o, v)}</select></label>`;
   m.innerHTML = `<div class="col">
-    <div class="opts">${sel('meal', 'いつ', { asa: '朝ごはん', hiru: '昼ごはん', yoru: '夜ごはん' }, meal)}${sel('people', '人数', Object.fromEntries([1, 2, 3, 4, 5, 6].map(i => [i, i + '人'])), S.people)}${sel('limit', '時間', { 10: '10分', 15: '15分', 20: '20分', 30: '30分', 45: '45分', 60: '60分' }, S.limit)}${sel('effort', '手間', { 1: 'かんたん', 2: 'ふつう', 3: '手をかける' }, S.effort)}</div>
+    <div class="opts">${sel('meal', 'いつ', { asa: '朝ごはん', hiru: '昼ごはん', yoru: '夜ごはん' }, meal)}${sel('people', '人数', Object.fromEntries([1, 2, 3, 4, 5, 6].map(i => [i, i + '人'])), S.people)}</div>
     ${bad.length ? `<button class="alert" id="badgo">期限切れ：${esc(bad.map(L.nameOf).join('、'))}</button>` : ''}
     <div id="plans"></div></div>
-  <div class="col"><section class="card" id="week"></section>
-    <details class="card fold" id="cond"><summary><span>今日の体調</span><span class="sub" id="condnow"></span></summary><div class="chips" id="conds">${Object.entries(L.CONDS).map(([k, c]) => `<button data-c="${k}" aria-pressed="${S.conds.includes(k)}">${c.n}</button>`).join('')}</div></details></div>`;
+  <div class="col">
+    <details class="card fold"${S.week ? ' open' : ''}><summary><span>数日分の献立</span><span class="sub">${S.week ? `${S.week.days.length}日分あり` : ''}</span></summary><div id="week"></div></details>
+    <details class="card fold"><summary><span>今日の体調</span><span class="sub" id="condnow"></span></summary><div class="chips" id="conds">${Object.entries(L.CONDS).map(([k, c]) => `<button data-c="${k}" aria-pressed="${S.conds.includes(k)}">${c.n}</button>`).join('')}</div></details></div>`;
   const condNow = () => $('condnow').textContent = S.conds.length ? S.conds.map(c => L.CONDS[c].n).join('・') : 'ふつう';
   condNow();
   m.querySelectorAll('#conds button').forEach(b => b.onclick = () => { const k = b.dataset.c; S.conds = S.conds.includes(k) ? S.conds.filter(x => x !== k) : [...S.conds, k]; S.condDay = today(); skip = []; save(); b.setAttribute('aria-pressed', S.conds.includes(k)); condNow(); drawPlans(); });
-  for (const id of ['people', 'limit', 'effort']) $(id).onchange = e => { S[id] = +e.target.value; skip = []; if (id === 'people') S.menu = null; save(); drawPlans(); };
+  $('people').onchange = e => { S.people = +e.target.value; skip = []; S.menu = null; save(); drawPlans(); };
   $('meal').onchange = e => { meal = e.target.value; skip = []; drawWeek(); drawPlans(); };
   if ($('badgo')) $('badgo').onclick = () => go('stock');
   drawWeek(); drawPlans();
 }
-function reasons(p) {
-  const a = [];
-  if (p.urgent.length) a.push(`<span class="tag soon">期限が近い：${p.urgent.map(id => esc(F[id].n)).join('・')}</span>`);
-  a.push(`<span class="tag">約${p.time}分</span><span class="tag">手間 ${['', 'かんたん', 'ふつう', '手がかかる'][p.effort]}</span>`);
-  a.push(p.missing.length ? '' : '<span class="tag good">買い足しなし</span>');
-  return a.join(' ');
-}
+// 手間がかからず安いものを選ぶ（調理時間は30分まで）
+const EASY = { limit: 30, effort: 1 };
+const meta = p => `約${p.time}分・1人分 約${p.yen}円${p.effort > 1 ? '' : '・かんたん'}`;
 function drawPlans() {
   const box = $('plans'); if (!box) return;
-  const r = L.plan({ pantry: S.pantry, today: today(), people: S.people, limit: S.limit, effort: S.effort, conds: S.conds, set: S.set, log: S.log, out: S.out, skip, meal });
+  const r = L.plan({ pantry: S.pantry, today: today(), people: S.people, ...EASY, conds: S.conds, set: S.set, log: S.log, out: S.out, prices: S.prices, skip, meal });
   plans = r.plans;
-  const card = (p, i) => `<section class="card plan${i === 0 ? ' best' : ''}">
-      ${i === 0 ? `<p class="kicker">${{ asa: '今朝', hiru: '今日のお昼', yoru: '今夜' }[meal]}のおすすめ<span>${S.people}人分</span></p>` : ''}
-      <ul class="dish">${p.dishes.map(d => `<li${d.role === 'rice' ? ' class="rice"' : ''}>${esc(d.n)}</li>`).join('')}</ul>
-      <div class="tags">${reasons(p)}</div>
-      ${p.missing.length ? `<p class="sub">足りない：${p.missing.map(x => esc(F[x.id].n)).join('、')}</p>` : ''}
-      ${i === 0 ? `<p class="sub">1人分 ${fmt('kcal', p.nut.kcal)}・たんぱく質 ${fmt('pro', p.nut.pro)}・食塩 ${fmt('salt', p.nut.salt)}</p>` : ''}
-      <div class="row"><button class="${i === 0 ? 'pri' : ''}" data-cook="${i}">作り方</button>${p.missing.length ? `<button class="${i === 0 ? '' : 'link'}" data-need="${i}">足りないものを買う</button>` : ''}</div></section>`;
-  box.innerHTML = `${plans.map(card).join('') || '<p class="card">この条件に合う献立がありません。時間をのばしてみてください。</p>'}
-    <div class="row"><button id="other">ほかの案</button>${S.pantry.length ? '' : '<button class="link" data-bulk>食材を入れる</button>'}</div>`;
+  const names = p => p.dishes.filter(d => d.role !== 'rice').map(d => esc(d.n));
+  const [best, ...rest] = plans;
+  box.innerHTML = best ? `<section class="card plan best">
+      <p class="kicker">${{ asa: '今朝', hiru: '今日のお昼', yoru: '今夜' }[meal]}のおすすめ<span>${S.people}人分</span></p>
+      <ul class="dish">${names(best).map(n => `<li>${n}</li>`).join('')}${best.dishes.some(d => d.role === 'rice') ? '<li class="rice">ごはん</li>' : ''}</ul>
+      <p class="meta">${meta(best)}</p>
+      ${best.missing.length ? `<p class="sub">買い足し：${best.missing.map(x => esc(F[x.id].n)).join('、')}</p>` : ''}
+      <button class="pri" data-cook="0">作り方を見る</button></section>
+    ${rest.length ? `<section class="card"><h3>ほかの案</h3><ul class="list">${rest.map((p, i) => `<li><button class="tap" data-cook="${i + 1}"><span class="body"><b>${names(p).join('、')}</b><br><span class="sub">${meta(p)}</span></span><span class="chev"></span></button></li>`).join('')}</ul></section>` : ''}
+    <div class="row"><button id="other">別の案を出す</button>${S.pantry.length ? '' : '<button class="link" data-bulk>食材を入れる</button>'}</div>`
+    : '<p class="card">合う献立がありません。設定の「苦手・食べない食材」を確かめてください。</p>';
   bindBulk();
   box.querySelectorAll('[data-cook]').forEach(b => b.onclick = () => cook(plans[b.dataset.cook]));
-  box.querySelectorAll('[data-need]').forEach(b => b.onclick = () => { const p = plans[b.dataset.need]; S.menu = { n: p.dishes.filter(d => d.role !== 'rice').map(d => d.n).join('、'), missing: p.missing, d: today() }; save(); go('shop'); });
-  $('other').onclick = () => { if (!r.plans.length) { skip = []; toast('最初の案に戻りました'); } else skip.push(...r.plans.map(p => p.base)); drawPlans(); box.scrollIntoView({ block: 'start' }); if (!plans.length) { skip = []; drawPlans(); toast('ほかの案はここまでです。最初に戻りました'); } };
+  if ($('other')) $('other').onclick = () => { skip.push(...r.plans.map(p => p.base)); drawPlans(); if (!plans.length) { skip = []; drawPlans(); toast('最初の案に戻りました'); } };
 }
 // ---------- 数日分の献立 ----------
 const RB = Object.fromEntries([...RECIPES, RICE].map(x => [x.n, x]));
@@ -98,7 +96,7 @@ function dayPlan(names) {
   const dishes = names.map(n => RB[n]).filter(Boolean), main = dishes.filter(d => d.role !== 'rice');
   if (!main.length) return null;
   const m = L.match(dishes, S.people, L.stockOf(S.pantry, today()), S.out);
-  return { dishes, time: Math.max(...main.map(d => d.t)) + (main.length - 1) * 4, effort: Math.max(...dishes.map(d => d.e)), ...m, nut: L.nutri(dishes.flatMap(d => d.ing)), urgent: [] };
+  return { dishes, time: Math.max(...main.map(d => d.t)) + (main.length - 1) * 4, effort: Math.max(...dishes.map(d => d.e)), yen: L.cost(dishes, S.prices, today()), ...m, nut: L.nutri(dishes.flatMap(d => d.ing)), urgent: [] };
 }
 // まとめて買う量：残りの日の料理に要る量から家にある量を引き、1回に買う量に切り上げる
 function weekBuy(days) {
@@ -106,29 +104,27 @@ function weekBuy(days) {
   return L.match(all, S.people, L.stockOf(S.pantry, today()), S.out).missing.map(x => ({ id: x.id, g: Math.max(x.g, L.buyAmount(x.id, S.people)) }));
 }
 function makeWeek(n, skip = []) {
-  const opt = { pantry: S.pantry, today: today(), people: S.people, limit: S.limit, effort: S.effort, conds: S.conds, set: S.set, log: S.log, out: S.out, meal, days: n };
+  const opt = { pantry: S.pantry, today: today(), people: S.people, ...EASY, prices: S.prices, conds: S.conds, set: S.set, log: S.log, out: S.out, meal, days: n };
   let r = L.multi({ ...opt, skip }); if (r.days.length < n && skip.length) r = L.multi(opt);
   if (!r.days.length) return toast('この条件に合う献立が見つかりませんでした。調理時間をのばしてみてください。');
-  S.week = { meal, people: S.people, days: r.days.map(x => ({ d: x.d, n: x.dishes.map(d => d.n), base: x.base })) }; save(); drawWeek();
+  S.week = { meal, people: S.people, days: r.days.map(x => ({ d: x.d, n: x.dishes.map(d => d.n), base: x.base })) }; save(); draw();
 }
 function drawWeek() {
   const box = $('week'); if (!box) return;
   if (S.week) { S.week.days = S.week.days.filter(x => x.d >= today()); if (!S.week.days.length) { S.week = null; save(); } }
   const w = S.week;
   if (!w) {
-    box.innerHTML = `<h2>数日分の献立</h2>
-      <div class="row"><select id="nd" style="width:auto">${opts({ 2: '2日分', 3: '3日分', 4: '4日分', 5: '5日分', 7: '7日分' }, 3)}</select><button id="mk">まとめて決める</button></div>`;
+    box.innerHTML = `<div class="row"><select id="nd" style="width:auto">${opts({ 2: '2日分', 3: '3日分', 4: '4日分', 5: '5日分', 7: '7日分' }, 3)}</select><button id="mk">まとめて決める</button></div>`;
     $('mk').onclick = () => makeWeek(+$('nd').value);
     return;
   }
   const buy = weekBuy(w.days);
-  box.innerHTML = `<div class="between"><h2>${w.days.length}日分の${MEAL[w.meal]}ごはん</h2><span class="sub">${w.people}人分</span></div>
-    <ul class="list">${w.days.map((x, i) => `<li><span class="body"><b>${md(x.d)}（${WD(x.d)}）${x.d === today() ? ' 今日' : ''}</b><br>${esc(x.n.filter(n => n !== RICE.n).join('、'))}</span><button data-wk="${i}">作り方</button></li>`).join('')}</ul>
-    <p class="sub">${buy.length ? `まとめて買うもの：${buy.map(x => esc(F[x.id].n)).join('、')}` : '家にあるもので作れます。'}</p>
-    <div class="row">${buy.length ? '<button class="pri" id="wbuy">買い物リストにする</button>' : ''}<button id="wre">作り直す</button><button class="link" id="wdel">やめる</button></div>`;
+  box.innerHTML = `<ul class="list">${w.days.map((x, i) => `<li><span class="body"><b>${md(x.d)}（${WD(x.d)}）${x.d === today() ? ' 今日' : ''}</b><br>${esc(x.n.filter(n => n !== RICE.n).join('、'))}</span><button class="link" data-wk="${i}">作り方</button></li>`).join('')}</ul>
+    <p class="sub">${buy.length ? `買うもの：${buy.map(x => esc(F[x.id].n)).join('、')}` : '家にあるもので作れます'}</p>
+    <div class="row">${buy.length ? '<button class="pri" id="wbuy">買い物リストへ</button>' : ''}<button id="wre">作り直す</button><button class="link" id="wdel">やめる</button></div>`;
   box.querySelectorAll('[data-wk]').forEach(b => b.onclick = () => { const p = dayPlan(w.days[b.dataset.wk].n); if (p) cook(p); else toast('この料理のレシピが見つかりませんでした'); });
   if ($('wbuy')) $('wbuy').onclick = () => { S.menu = { n: `${w.days.length}日分の献立`, missing: buy, d: today() }; save(); go('shop'); };
-  $('wre').onclick = () => { const n = w.days.length; makeWeek(n, w.days.map(x => x.base).filter(Boolean)); toast('別の組み合わせにしました'); };
+  $('wre').onclick = () => makeWeek(w.days.length, w.days.map(x => x.base).filter(Boolean));
   $('wdel').onclick = () => change('数日分の献立をやめました', () => S.week = null);
 }
 
@@ -141,11 +137,13 @@ function nutTable(n) {
 }
 const bar = (n, r, txt, k) => `<div class="bar ${k === 'salt' || k === 'kcal' ? (r > (k === 'salt' ? 1 : 1.3) ? 'hi' : '') : r < .8 ? 'low' : ''}"><span>${n}</span><i><b style="width:${Math.min(100, r * 100)}%"></b></i><span class="num">${txt}</span></div>`;
 function cook(p) {
-  dialog(`<h2>${esc(p.dishes.filter(d => d.role !== 'rice').map(d => d.n).join('、'))}</h2><div>${reasons(p)}</div>
+  dialog(`<h2>${esc(p.dishes.filter(d => d.role !== 'rice').map(d => d.n).join('、'))}</h2><p class="meta">${meta(p)}</p>
+    ${p.missing.length ? `<div class="note warn row"><span class="grow">買い足し：${p.missing.map(x => `${esc(F[x.id].n)} ${esc(L.qty(x.id, x.g))}`).join('、')}</span><button class="link" id="need">買い物へ</button></div>` : ''}
     ${p.dishes.map(d => `<section><h3>${esc(d.n)}</h3><table>${d.ing.map(x => `<tr><td>${esc(F[x.id] ? F[x.id].n : x.n)}</td><td>${esc(L.qty(x.id, x.g * S.people))}</td></tr>`).join('')}</table><ol class="steps">${d.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol></section>`).join('')}
     <p class="sub">材料は${S.people}人分（水の量は1人分）。肉・魚・卵は中まで火を通してください。</p>
-    <h3>1人分の栄養</h3>${nutTable(p.nut)}
+    <details class="fold2"><summary>1人分の栄養</summary>${nutTable(p.nut)}</details>
     <div class="foot"><button data-x>閉じる</button><button class="pri" id="ate">食べた（食材を減らす）</button></div>`, el => {
+    if (el.querySelector('#need')) el.querySelector('#need').onclick = () => { $('dlg').close(); S.menu = { n: p.dishes.filter(d => d.role !== 'rice').map(d => d.n).join('、'), missing: p.missing, d: today() }; save(); go('shop'); };
     el.querySelector('#ate').onclick = () => {
       $('dlg').close();
       change('記録して、使った食材を減らしました', () => {
@@ -252,12 +250,14 @@ function drawStock(m) {
   m.className = '';
   const t = today(), cats = {};
   [...S.pantry].sort((a, b) => (a.exp || '9') < (b.exp || '9') ? -1 : 1).forEach(it => (cats[F[it.id] ? F[it.id].c : 'その他'] ||= []).push(it));
-  m.innerHTML = `<section class="card"><h2>食材を入れる</h2><div class="row"><button class="pri" data-bulk>まとめて入れる</button><button data-rcpt>レシートから入れる</button><button id="hand">1つずつ入れる（期限・冷凍も）</button></div></section>
-    ${S.pantry.length ? Object.entries(cats).map(([c, a]) => `<section class="card"><h2>${esc(c)}</h2><ul class="list">${a.map(it => `<li><button class="tap" data-e="${it.k}"><span class="body">${esc(L.nameOf(it))}${it.frozen ? ' <span class="tag">冷凍</span>' : ''}<br><span class="sub">${esc(L.qty(it.id, it.g))}</span></span>${leftTag(it)}</button></li>`).join('')}</ul></section>`).join('') : '<p class="card sub">まだ何も入っていません。</p>'}
-    <section class="card"><h2>調味料 <span class="sub">切れたものを押す</span></h2><div class="chips">${FOODS.filter(f => f.c === '調味料').map(f => `<button data-o="${f.id}" aria-pressed="${S.out.includes(f.id)}">${esc(f.n)}${S.out.includes(f.id) ? ' 切れた' : ''}</button>`).join('')}</div></section>`;
+  const outN = S.out.map(id => F[id].n);
+  m.innerHTML = `<div class="row"><button class="pri" data-bulk>食材を入れる</button><button data-rcpt>レシートから</button></div>
+    <section class="card">${S.pantry.length ? Object.entries(cats).map(([c, a]) => `<h3>${esc(c)}</h3><ul class="list">${a.map(it => `<li><button class="tap" data-e="${it.k}"><span class="body">${esc(L.nameOf(it))}${it.frozen ? '（冷凍）' : ''} <span class="sub">${esc(L.qty(it.id, it.g))}</span></span>${leftTag(it)}</button></li>`).join('')}</ul>`).join('') : '<p class="sub">まだ何も入っていません</p>'}</section>
+    <details class="card fold"><summary><span>調味料</span><span class="sub">${outN.length ? '切れ：' + esc(outN.join('、')) : 'ぜんぶある'}</span></summary><div class="chips">${FOODS.filter(f => f.c === '調味料').map(f => `<button data-o="${f.id}" aria-pressed="${S.out.includes(f.id)}">${esc(f.n)}${S.out.includes(f.id) ? ' 切れた' : ''}</button>`).join('')}</div></details>
+    <button class="link" id="hand">表にない食材を入れる</button>`;
   $('hand').onclick = () => edit(null);
   m.querySelectorAll('[data-e]').forEach(b => b.onclick = () => edit(S.pantry.find(x => x.k === b.dataset.e)));
-  m.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { const id = b.dataset.o; S.out = S.out.includes(id) ? S.out.filter(x => x !== id) : [...S.out, id]; save(); drawStock(m); bindBulk(); m.querySelector(`[data-o="${id}"]`).focus({ preventScroll: true }); });
+  m.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { const id = b.dataset.o; S.out = S.out.includes(id) ? S.out.filter(x => x !== id) : [...S.out, id]; save(); drawStock(m); bindBulk(); m.querySelector('details.fold').open = true; m.querySelector(`[data-o="${id}"]`).focus({ preventScroll: true }); });
 }
 function edit(it) {
   const isNew = !it, x = it || { id: 'egg', g: 500, exp: '', by: null };
@@ -296,18 +296,17 @@ function drawShop(m) {
   r.items = r.items.filter(x => !S.hide.ids.includes(x.id));
   for (const id of S.shop.extra) if (F[id] && !r.items.some(x => x.id === id)) { const p = L.priceOf(id, S.prices, today()), g = L.buyAmount(id, S.people); r.items.push({ id, g, must: false, why: [['menu', '自分で追加']], price: p, yen: p.y == null ? null : Math.round(p.y * g / 100) }); }
   const sum = r.items.reduce((a, x) => a + (x.yen || 0), 0), unk = r.items.filter(x => x.yen == null).length, b = +S.budget || 0;
-  const li = x => `<li><label class="ck" style="flex:1;min-width:0"><input type="checkbox" data-b="${x.id}" ${S.shop.ids.includes(x.id) ? 'checked' : ''}><span class="body">${esc(F[x.id].n)}${x.g ? ` <span class="sub">${esc(L.qty(x.id, x.g))}</span>` : ''}<br>${x.why.map(w => `<span class="tag ${w[0]}">${esc(w[1])}</span>`).join(' ')}</span></label><span class="num">${x.yen == null ? '<span class="sub">値段不明</span>' : `約${x.yen}円`}</span><button class="link" data-h="${x.id}" aria-label="${esc(F[x.id].n)}を今日は買わない">外す</button></li>`;
-  const must = r.items.filter(x => x.must), rec = r.items.filter(x => !x.must);
+  const li = x => `<li><label class="ck grow"><input type="checkbox" data-b="${x.id}" ${S.shop.ids.includes(x.id) ? 'checked' : ''}><span class="body">${esc(F[x.id].n)} <span class="sub">${x.g ? esc(L.qty(x.id, x.g)) : ''}</span><br><span class="why ${x.must ? 'must' : ''}">${esc(x.why[0][1])}</span></span></label><span class="num">${x.yen == null ? '' : `${x.yen}円`}</span><button class="x" data-h="${x.id}" aria-label="${esc(F[x.id].n)}を今日は買わない">×</button></li>`;
   const age = -L.daysTo(PRICE_DATE, today());
-  m.innerHTML = `<div class="col"><section class="card"><div class="between"><h2>今日買うもの</h2><span class="num"><b>約${sum.toLocaleString()}円</b>${unk ? ` <span class="sub">＋不明${unk}点</span>` : ''}</span></div>
-      ${S.menu ? `<p class="sub">献立：${esc(S.menu.n)} <button class="link" id="nomenu">外す</button></p>` : ''}
+  m.innerHTML = `<div class="col"><section class="card"><div class="between"><h2>今日買うもの</h2><span class="num total">約${sum.toLocaleString()}円</span></div>
+      ${S.menu ? `<p class="sub">${esc(S.menu.n)}の分を入れています <button class="link" id="nomenu">外す</button></p>` : ''}
       ${b && sum > b ? `<p class="note bad">予算を約${(sum - b).toLocaleString()}円こえています</p>` : ''}
-      ${must.length ? `<h3>必要なもの</h3><ul class="list">${must.map(li).join('')}</ul>` : ''}${rec.length ? `<h3>おすすめ</h3><ul class="list">${rec.map(li).join('')}</ul>` : ''}${r.items.length ? '' : '<p class="sub">今日は買い足さなくてよさそうです。</p>'}
+      ${r.items.length ? `<ul class="list">${r.items.map(li).join('')}</ul>` : '<p class="sub">今日は買い足さなくてよさそうです</p>'}
       <div class="row"><button class="pri" id="bought" ${S.shop.ids.some(id => r.items.some(x => x.id === id)) ? '' : 'disabled'}>チェックしたものを買った</button><button id="more">追加</button>${S.hide.ids.length ? '<button class="link" id="unhide">外したものを戻す</button>' : ''}</div></section></div>
-    <div class="col"><section class="card"><h2>予算と値段</h2><label>今日の予算（円）<input id="bud" type="number" inputmode="numeric" min="0" step="100" value="${esc(S.budget)}"></label>
-      <div class="row"><button id="pin">値段を入れる</button></div>
-      <p class="sub">値段がないときは農水省の全国平均（${md(PRICE_DATE)}の週）を使います。</p>
-      ${age > 35 ? `<p class="note warn">全国平均の値段は${age}日前のものです。</p>` : ''}</section></div>`;
+    <div class="col"><details class="card fold"><summary><span>予算と値段</span><span class="sub">${b ? `予算 ${b.toLocaleString()}円` : ''}</span></summary><div class="inner">
+      <label>今日の予算（円）<input id="bud" type="number" inputmode="numeric" min="0" step="100" value="${esc(S.budget)}"></label>
+      <button id="pin">お店の値段を入れる</button>
+      <p class="sub">値段は、自分で入れた値段→農水省の全国平均（${md(PRICE_DATE)}の週${age > 35 ? `・${age}日前` : ''}）→一般的な目安の順に使います。</p></div></details></div>`;
   const redo = () => { save(); drawShop(m); };
   $('bud').onchange = e => { S.budget = e.target.value; redo(); };
   $('pin').onclick = () => priceDlg(); $('more').onclick = extraDlg;
@@ -373,7 +372,6 @@ function settings() {
     q('#imp').onclick = () => dialog(`<h2>記録を戻す</h2><p class="sub">いまの記録は、戻した内容に置きかわります。</p><button id="pf">書き出したファイルをえらぶ</button><label>またはコピーした文字を貼る<textarea id="tx" rows="5" style="width:100%;font:inherit;border:1px solid #aebbb2;border-radius:10px;padding:8px"></textarea></label><div class="foot"><button data-x>やめる</button><button class="pri" id="tg">貼った文字から戻す</button></div>`, e => { e.querySelector('#pf').onclick = () => $('restore').click(); e.querySelector('#tg').onclick = () => restore(e.querySelector('#tx').value); });
     q('#wipe').onclick = () => dialog('<h2>記録を全部消しますか？</h2><p>食材、食べた記録、値段、設定が消えます。</p><div class="foot"><button data-x>やめる</button><button class="danger" id="y">全部消す</button></div>', e => e.querySelector('#y').onclick = () => { $('dlg').close(); change('全部消しました', () => S = structuredClone(INIT)); });
     q('#ok').onclick = () => {
-      const k = q('#k').value.trim(); if (k) try { localStorage.setItem('ckey', k); } catch { return toast('キーを保存できませんでした'); }
       S.set = { ...S.set, sex: q('#sex').value, age: q('#age').value, allergy: sel('allergy'), ng: sel('ng') }; S.staples = sel('staples');
       S.menu = null; skip = []; save(); $('dlg').close(); draw(); toast('保存しました');
     };

@@ -59,7 +59,7 @@ t('栄養の不足は、基準と3食分の記録がそろってから出す', (
   assert(L.shopping({ pantry: [], today: D, set, log }).items.some(x => x.why.some(w => w[0] === 'nut' && /カルシウム/.test(w[1]))));
   assert.equal(L.target({ sex: 'fm', age: 18 }).fe, 10); assert.equal(L.target({}), null);
 });
-t('自分で入れた値段は全国平均より優先', () => { const p = L.priceOf('cabbage', [{ id: 'cabbage', per100: 12, d: D }], D); assert.equal(p.src, 'mine'); assert(p.ratio < .6); assert.equal(L.priceOf('nira', [], D).y, null); });
+t('自分で入れた値段は全国平均より優先', () => { const p = L.priceOf('cabbage', [{ id: 'cabbage', per100: 12, d: D }], D); assert.equal(p.src, 'mine'); assert(p.ratio < .6); assert.equal(L.priceOf('nira', [], D).src, 'est'); });
 t('量の表し方', () => { assert.equal(L.qty('shoyu', 18), '大さじ1'); assert.equal(L.qty('egg', 50), '50g（約1個）'); assert.equal(L.qty('tamanegi', 95), '95g（約1/2個）'); assert.equal(L.frac(1.5), '1と1/2'); console.log('   ', L.qty('salt', .8)); });
 t('名前から食材を探す', () => { assert.equal(L.find('たまねぎ')[0].id, 'tamanegi'); assert.equal(L.find('ﾆﾝｼﾞﾝ')[0].id, 'ninjin'); assert.equal(L.find('豚肉')[0].id, 'pork_koma'); });
 t('レシートから食材を拾う', () => {
@@ -76,5 +76,16 @@ t('数日分の献立：毎日ちがう主菜・買った残りを次の日に�
   assert.deepEqual(r.days.map(d => d.d), [D, L.addDays(D, 1), L.addDays(D, 2)]);
   const sum = r.buy.reduce((a, x) => a + x.g, 0); assert(sum > 0 && r.buy.every(x => L.F[x.id] && x.g > 0));
   console.log('   ', r.days.map(d => d.dishes.filter(x => x.role !== 'rice').map(x => x.n).join('+')).join(' / '));
+});
+t('すべての食材に値段がある・1食の材料費', () => {
+  assert(FOODS.every(f => L.priceOf(f.id, [], D).y > 0));
+  const y = L.cost([{ ing: [{ id: 'cabbage', g: 100 }, { id: 'pork_koma', g: 100 }] }], [], D); assert.equal(y, 22 + 160);
+});
+t('手間が少なく安い献立を先にすすめる', () => {
+  const r = L.plan({ pantry: [], today: D, people: 1, limit: 60, effort: 3, set: {}, log: [], out: [], meal: 'yoru' });
+  const all = RECIPES.filter(x => x.role === 'main' || x.role === 'one');
+  const avgE = all.reduce((a, x) => a + x.e, 0) / all.length;
+  assert(r.plans[0].effort <= Math.ceil(avgE), 'いちばんのおすすめは手間が平均以下');
+  console.log('   ', r.plans.map(p => `${p.dishes.map(d => d.n).join('+')} ${p.time}分 手間${p.effort} ${p.yen}円`).join(' / '));
 });
 console.log(`${n}件すべて合格`);

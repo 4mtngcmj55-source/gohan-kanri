@@ -103,3 +103,15 @@ export const FOODS=[
 {"id":"bouillon","n":"コンソメ","al":["固形ブイヨン"],"c":"調味料","no":"17027","src":"＜調味料類＞ （だし類） 固形ブイヨン","u":"個","g":5,"d":0,"ag":["小麦","乳","大豆"],"se":[],"nu":[233.0,7.0,4.3,0.3,43.2,26.0,0.4,0.0]},
 {"id":"dashi","n":"だしの素","al":["顆粒だし"],"c":"調味料","no":"17028","src":"＜調味料類＞ （だし類） 顆粒和風だし","u":"小さじ","g":3,"d":0,"ag":[],"se":[],"nu":[223.0,24.2,0.3,0.0,40.6,42.0,1.0,0.0]}
 ];
+
+// 値段の目安（100gあたりの円・税込み・特売なし）。上の全国平均の調査にない食材だけに使う。
+// スーパーでよく見る売り値と内容量から割った一般的な目安で、公的な調査の値ではない（2026年12月に見直し）。
+export const EST_PRICE={
+jagaimo:40,kyuri:70,horenso:110,komatsuna:75,broccoli:120,nasu:65,piman:100,moyashi:20,kabocha:45,gobo:90,renkon:120,nira:140,shungiku:110,mizuna:90,kabu:60,
+satsumaimo:70,satoimo:90,nagaimo:90,shiitake:160,shimeji:110,enoki:110,maitake:130,eringi:130,shoga:150,ninniku:300,kimchi:100,
+pork_koma:160,pork_bara:230,pork_hiki:150,beef_kiri:350,chicken_mune:90,sasami:130,chicken_hiki:110,bacon:250,ham:250,wiener:200,
+saba:220,tara:250,aji:180,asari:170,tuna:157,sabakan:133,tomatokan:33,corn:100,wakame:1000,shirasu:625,chikuwa:100,
+momen:33,kinu:33,aburaage:250,atsuage:86,natto:74,milk:26,yogurt:50,cheese:238,ichigo:200,
+rice:80,bread:56,udon:30,yakisoba:44,pasta:50,
+shoyu:30,miso:53,sugar:25,mirin:45,sake:40,oil:45,gomaoil:250,salt:15,vinegar:40,ketchup:50,mayo:89,starch:75,flour:30,butter:250,curry:125,bouillon:238,dashi:300
+};

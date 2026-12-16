@@ -1,5 +1,5 @@
 // 画面に関係ない計算だけを置く（test.mjs で確かめられるように）
-import { FOODS, PRICE_DATE } from './data.js';
+import { FOODS, PRICE_DATE, EST_PRICE } from './data.js';
 import { RECIPES, RICE } from './recipes.js';
 
 export const F = Object.fromEntries(FOODS.map(f => [f.id, f]));
@@ -122,9 +122,15 @@ export function urgency(pantry, today) {
   }
   return urg;
 }
-// opt: {pantry, today, people, limit, effort, conds[], set, log, out[], skip[], meal}
+// 1人分の材料費（家にある食材も、買ったときの値段で数える）
+export function cost(dishes, prices = [], today) {
+  let y = 0;
+  for (const d of dishes) for (const x of d.ing) { const p = F[x.id] && priceOf(x.id, prices, today).y; if (p) y += p * x.g / 100; }
+  return Math.round(y);
+}
+// opt: {pantry, today, people, limit, effort, conds[], set, log, out[], skip[], meal, prices[]}
 export function plan(opt) {
-  const { pantry, today, people = 1, limit = 40, effort = 2, conds = [], set = {}, log = [], out = [], skip = [], meal } = opt;
+  const { pantry, today, people = 1, limit = 40, effort = 2, conds = [], set = {}, log = [], out = [], skip = [], meal, prices = [] } = opt;
   const stock = stockOf(pantry, today), tgt = target(set), gap = gaps(log, tgt, today), urg = urgency(pantry, today);
   const C = conds.map(c => CONDS[c]).filter(Boolean), want = [...new Set([...C.flatMap(c => c.want), ...gap.low])];
   const recent = {};
@@ -140,7 +146,7 @@ export function plan(opt) {
   };
   const top = (role, n) => pool.filter(r => r.role === role).map(r => [pre(r), r]).sort((a, b) => b[0] - a[0]).slice(0, n).map(x => x[1]);
   const riceOk = !blocked('rice', set), sides = [null, ...top('side', 12)], soups = [null, ...top('soup', 6)], bases = [...top('main', 16), ...top('one', 10)];
-  const ctx = { stock, urg, people, C, want, tgt, effort, recent, out, meal }, res = [];
+  const ctx = { stock, urg, people, C, want, tgt, effort, recent, out, meal, prices, today }, res = [];
   for (const b of bases) for (const sd of sides) for (const sp of soups) {
     const dishes = [b, sd, sp].filter(Boolean);
     const time = Math.max(...dishes.map(d => d.t)) + (dishes.length - 1) * 4;   // 同時に進める前提の目安
@@ -175,7 +181,9 @@ function score(dishes, time, c) {
   for (const m of missing) s -= (need[m.id] / c.people >= 60 ? 20 : 9) * (m.g / need[m.id]) * (m.id === 'rice' ? .5 : 1);
   const nut = nutri(dishes.flatMap(d => d.ing));
   const e = Math.max(...dishes.map(d => d.e)), maxE = Math.min(c.effort, ...c.C.map(x => x.maxE || 3));
-  s -= Math.max(0, e - maxE) * 14; s -= time * .12;
+  // 手間がかからないこと・安いことを重く見る
+  const yen = cost(dishes, c.prices, c.today);
+  s -= Math.max(0, e - maxE) * 14 + (e - 1) * 8; s -= time * .45; s -= yen * .06;
   // 栄養：1食＝1日の1/3。基準が未設定のときは、おおまかな量で並べるだけ（画面に割合は出さない）
   const t = c.tgt;
   if (t) {
@@ -199,7 +207,7 @@ function score(dishes, time, c) {
   dishes.forEach(d => d.ing.forEach(x => { if (!isSeason(F[x.id])) cnt[x.id] = (cnt[x.id] || 0) + 1; }));
   Object.values(cnt).forEach(n => s -= (n - 1) * 7);
   const base = dishes.find(d => d.role === 'main' || d.role === 'one');
-  return { base: base.id, dishes, time, effort: e, score: s, used, missing, noSeason, nut, urgent: Object.keys(used).filter(id => (c.urg[id] || 0) >= 13) };
+  return { base: base.id, dishes, time, effort: e, yen, score: s, used, missing, noSeason, nut, urgent: Object.keys(used).filter(id => (c.urg[id] || 0) >= 13) };
 }
 
 // 食べたあとに在庫を減らす（期限の早いものから）
@@ -224,6 +232,7 @@ export function priceOf(id, prices, today) {
   if (now) return { y: now.per100, src: 'mine', d: now.d, ratio: usual ? now.per100 / usual : null, vs: own ? 'いつもの値段' : '全国平均' };
   if (f && f.p) return { y: f.p, src: 'maff', d: PRICE_DATE, ratio: daysTo(PRICE_DATE, today) >= -35 && f.r ? f.r : null, vs: '平年' };
   if (mine[0]) return { y: mine[0].per100, src: 'mine', d: mine[0].d, ratio: null };
+  if (EST_PRICE[id]) return { y: EST_PRICE[id], src: 'est', ratio: null };
   return { y: null, ratio: null };
 }
 // 1回に買う量の目安
@@ -275,12 +284,14 @@ export function shopping(opt) {
     if (!why.some(w => w[0] !== 'high') || (!must && s < 9)) continue;
     list.push({ id: f.id, g, score: s, must, why, price });
   }
+  // 安く買えるものを先に（1回分の値段が高いものは下げる）
+  for (const x of list) { const y = x.price.y == null || x.g == null ? 0 : x.price.y * x.g / 100; if (!x.must) x.score -= y * .05; }
   list.sort((a, b) => b.must - a.must || b.score - a.score);
   // 種類がかたよらないように、予算とあわせて選ぶ
   const pick = [], per = {}; let sum = 0, unknown = 0;
   for (const x of list) {
     const c = F[x.id].c; x.yen = x.price.y == null || x.g == null ? null : Math.round(x.price.y * x.g / 100);
-    if (!x.must) { if (pick.length >= 12 || (per[c] || 0) >= (c === '野菜' ? 4 : 2)) continue; if (budget && x.yen != null && sum + x.yen > budget) continue; }
+    if (!x.must) { if (pick.filter(y => !y.must).length >= 4 || x.score < 9 || (per[c] || 0) >= (c === '野菜' ? 2 : 1)) continue; if (budget && x.yen != null && sum + x.yen > budget) continue; }
     per[c] = (per[c] || 0) + 1; pick.push(x); if (x.yen == null) unknown++; else sum += x.yen;
   }
   return { items: pick, sum, unknown, gap, over: !!budget && sum > budget };
