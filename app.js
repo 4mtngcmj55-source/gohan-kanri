@@ -1,10 +1,11 @@
 import { FOODS, PRICE_DATE } from './data.js';
 import * as L from './logic.js';
+import { RECIPES, RICE } from './recipes.js';
 const { F } = L;
 
 // ---------- 保存（この端末のブラウザの中だけ） ----------
 const KEY = 'gohan.v1', $ = id => document.getElementById(id);
-const INIT = { pantry: [], log: [], prices: [], out: [], shop: {}, hide: {}, menu: null, staples: L.STAPLES, conds: [], condDay: '', people: 1, limit: 30, effort: 2, budget: '', set: { sex: '', age: '', allergy: [], ng: [] } };
+const INIT = { pantry: [], log: [], prices: [], out: [], shop: {}, hide: {}, menu: null, week: null, staples: L.STAPLES, conds: [], condDay: '', people: 1, limit: 30, effort: 2, budget: '', set: { sex: '', age: '', allergy: [], ng: [] } };
 const get = k => { try { return localStorage.getItem(k); } catch { return null; } };
 let S = structuredClone(INIT);
 try { const v = JSON.parse(get(KEY)); if (v) S = { ...S, ...v, set: { ...S.set, ...v.set } }; } catch { /* こわれた記録は使わない */ }
@@ -52,7 +53,7 @@ function drawToday(m) {
   m.innerHTML = `<div class="col">
     ${bad.length ? `<section class="card"><h2>期限が過ぎています</h2><p class="sub">献立には使いません。食べずに、表示と状態を確かめてください。</p><ul class="list">${bad.map(([, it]) => `<li><span class="body">${esc(L.nameOf(it))} ${leftTag(it)}</span><button data-drop="${it.k}">捨てた</button></li>`).join('')}</ul></section>` : ''}
     <section class="card"><h2>早く食べたいもの</h2>${soon.length ? `<div class="chips">${soon.map(([, it]) => `<span>${esc(L.nameOf(it))} ${leftTag(it)}</span>`).join('')}</div>` : `<p class="sub">${S.pantry.length ? '3日以内に期限が来るものはありません。' : '食材がまだ入っていません。'}</p>`}
-      <button class="pri" data-bulk>食材をまとめて入れる</button></section>
+      <div class="row"><button class="pri" data-bulk>食材をまとめて入れる</button><button data-rcpt>レシートから</button></div></section>
     <section class="card"><h2>今日の体調</h2><div class="chips" id="conds">${Object.entries(L.CONDS).map(([k, c]) => `<button data-c="${k}" aria-pressed="${S.conds.includes(k)}">${c.n}</button>`).join('')}</div>
       <p class="sub">えらばなければ「ふつう」として考えます。体調が悪いのが続くときは、医療機関に相談してください。</p></section>
     <section class="card"><h2>条件</h2><div class="grid2">
@@ -60,13 +61,14 @@ function drawToday(m) {
       <label>人数<select id="people">${opts(Object.fromEntries([1, 2, 3, 4, 5, 6].map(i => [i, i + '人'])), S.people)}</select></label>
       <label>調理時間<select id="limit">${opts({ 10: '10分まで', 15: '15分まで', 20: '20分まで', 30: '30分まで', 45: '45分まで', 60: '60分まで' }, S.limit)}</select></label>
       <label>手間<select id="effort">${opts({ 1: 'かんたんに', 2: 'ふつう', 3: '手をかける' }, S.effort)}</select></label></div><button class="pri jump" id="jump">この条件の献立を見る</button></section>
+    <section class="card" id="week"></section>
   </div><div class="col" id="plans"></div>`;
   m.querySelectorAll('#conds button').forEach(b => b.onclick = () => { const k = b.dataset.c; S.conds = S.conds.includes(k) ? S.conds.filter(x => x !== k) : [...S.conds, k]; S.condDay = today(); skip = []; save(); b.setAttribute('aria-pressed', S.conds.includes(k)); drawPlans(); });
   for (const id of ['people', 'limit', 'effort']) $(id).onchange = e => { S[id] = +e.target.value; skip = []; if (id === 'people') S.menu = null; save(); drawPlans(); };
-  $('meal').onchange = e => { meal = e.target.value; skip = []; drawPlans(); };
+  $('meal').onchange = e => { meal = e.target.value; skip = []; drawWeek(); drawPlans(); };
   m.querySelectorAll('[data-drop]').forEach(b => b.onclick = () => { const it = S.pantry.find(x => x.k === b.dataset.drop); change(`${L.nameOf(it)}を一覧から消しました`, () => S.pantry = S.pantry.filter(x => x !== it)); });
   $('jump').onclick = () => $('plans').scrollIntoView({ block: 'start' });
-  drawPlans();
+  drawWeek(); drawPlans();
 }
 function reasons(p) {
   const a = [];
@@ -98,6 +100,49 @@ function drawPlans() {
   box.querySelectorAll('[data-need]').forEach(b => b.onclick = () => { const p = plans[b.dataset.need]; S.menu = { n: p.dishes.filter(d => d.role !== 'rice').map(d => d.n).join('、'), missing: p.missing, d: today() }; save(); go('shop'); });
   $('other').onclick = () => { if (!r.plans.length) { skip = []; toast('最初の案に戻りました'); } else skip.push(...r.plans.map(p => p.base)); drawPlans(); box.scrollIntoView({ block: 'start' }); if (!plans.length) { skip = []; drawPlans(); toast('ほかの案はここまでです。最初に戻りました'); } };
 }
+// ---------- 数日分の献立 ----------
+const RB = Object.fromEntries([...RECIPES, RICE].map(x => [x.n, x]));
+const WD = d => '日月火水木金土'[new Date(d + 'T00:00').getDay()];
+const MEAL = { asa: '朝', hiru: '昼', yoru: '夜' };
+// 記録しておいた料理名から、いまの在庫で献立の形を作り直す
+function dayPlan(names) {
+  const dishes = names.map(n => RB[n]).filter(Boolean), main = dishes.filter(d => d.role !== 'rice');
+  if (!main.length) return null;
+  const m = L.match(dishes, S.people, L.stockOf(S.pantry, today()), S.out);
+  return { dishes, time: Math.max(...main.map(d => d.t)) + (main.length - 1) * 4, effort: Math.max(...dishes.map(d => d.e)), ...m, nut: L.nutri(dishes.flatMap(d => d.ing)), urgent: [] };
+}
+// まとめて買う量：残りの日の料理に要る量から家にある量を引き、1回に買う量に切り上げる
+function weekBuy(days) {
+  const all = days.flatMap(x => x.n.map(n => RB[n]).filter(Boolean));
+  return L.match(all, S.people, L.stockOf(S.pantry, today()), S.out).missing.map(x => ({ id: x.id, g: Math.max(x.g, L.buyAmount(x.id, S.people)) }));
+}
+function makeWeek(n, skip = []) {
+  const opt = { pantry: S.pantry, today: today(), people: S.people, limit: S.limit, effort: S.effort, conds: S.conds, set: S.set, log: S.log, out: S.out, meal, days: n };
+  let r = L.multi({ ...opt, skip }); if (r.days.length < n && skip.length) r = L.multi(opt);
+  if (!r.days.length) return toast('この条件に合う献立が見つかりませんでした。調理時間をのばしてみてください。');
+  S.week = { meal, people: S.people, days: r.days.map(x => ({ d: x.d, n: x.dishes.map(d => d.n), base: x.base })) }; save(); drawWeek();
+}
+function drawWeek() {
+  const box = $('week'); if (!box) return;
+  if (S.week) { S.week.days = S.week.days.filter(x => x.d >= today()); if (!S.week.days.length) { S.week = null; save(); } }
+  const w = S.week;
+  if (!w) {
+    box.innerHTML = `<h2>数日分の献立</h2><p class="sub">まとめ買い用に、何日か先までの${MEAL[meal]}ごはんを決めます。買った食材の残りを次の日にも使うように考えます。</p>
+      <div class="row"><select id="nd" style="width:auto">${opts({ 2: '2日分', 3: '3日分', 4: '4日分', 5: '5日分', 7: '7日分' }, 3)}</select><button class="pri" id="mk">献立を立てる</button></div>`;
+    $('mk').onclick = () => makeWeek(+$('nd').value);
+    return;
+  }
+  const buy = weekBuy(w.days);
+  box.innerHTML = `<div class="between"><h2>${w.days.length}日分の${MEAL[w.meal]}ごはん</h2><span class="sub">${w.people}人分</span></div>
+    <ul class="list">${w.days.map((x, i) => `<li><span class="body"><b>${md(x.d)}（${WD(x.d)}）${x.d === today() ? ' 今日' : ''}</b><br>${esc(x.n.filter(n => n !== RICE.n).join('、'))}</span><button data-wk="${i}">作り方</button></li>`).join('')}</ul>
+    <p class="sub">${buy.length ? `まとめて買うもの：${buy.map(x => esc(F[x.id].n)).join('、')}` : '家にあるもので作れます。'}</p>
+    <div class="row">${buy.length ? '<button class="pri" id="wbuy">買い物リストにする</button>' : ''}<button id="wre">作り直す</button><button class="link" id="wdel">やめる</button></div>`;
+  box.querySelectorAll('[data-wk]').forEach(b => b.onclick = () => { const p = dayPlan(w.days[b.dataset.wk].n); if (p) cook(p); else toast('この料理のレシピが見つかりませんでした'); });
+  if ($('wbuy')) $('wbuy').onclick = () => { S.menu = { n: `${w.days.length}日分の献立`, missing: buy, d: today() }; save(); go('shop'); };
+  $('wre').onclick = () => { const n = w.days.length; makeWeek(n, w.days.map(x => x.base).filter(Boolean)); toast('別の組み合わせにしました'); };
+  $('wdel').onclick = () => change('数日分の献立をやめました', () => S.week = null);
+}
+
 function nutTable(n) {
   const t = L.target(S.set);
   return `<div class="bars">${['kcal', 'pro', 'fib', 'ca', 'fe', 'vc', 'salt'].map(k => {
@@ -128,18 +173,19 @@ const foodOpts = id => `<option value="other"${F[id] ? '' : ' selected'}>その�
 const lot = x => ({ k: uid(), id: F[x.id] ? x.id : 'other', n: F[x.id] ? F[x.id].n : x.n, g: x.g, exp: x.exp || L.estExp(x.id, today(), x.frozen), by: x.exp ? (x.exp === x.read ? 'label' : 'user') : F[x.id] ? 'est' : null, frozen: !!x.frozen, d: today() });
 const cnt = f => f && !['g', 'ml'].includes(f.u);   // 個・本などで数えるか
 let pick = {};   // えらんだ食材 id → 量（数えるものは個数、ほかはg）
-function bulk() {
-  pick = {};
+function bulk(pre = {}, note = '', seas = []) {
+  pick = { ...pre };
   const cats = {}; FOODS.filter(f => f.c !== '調味料').forEach(f => (cats[f.c] ||= []).push(f));
-  dialog(`<h2>食材をまとめて入れる</h2><p class="sub">家にある食材や買ってきた食材を押してえらび、量を確かめて「入れる」を押します。期限は保存日数の目安が入ります（あとで「食材」から直せます）。</p>
+  dialog(`<h2>食材をまとめて入れる</h2>${note || '<p class="sub">家にある食材や買ってきた食材を押してえらび、量を確かめて「入れる」を押します。期限は保存日数の目安が入ります（あとで「食材」から直せます）。</p>'}
+    ${Object.keys(pick).length ? '<div id="picked"></div><h3>ほかに足すもの</h3>' : ''}
     <label>名前でさがす<input id="q" autocomplete="off" placeholder="例：にんじん"></label>
-    <div id="cats">${Object.entries(cats).map(([c, a]) => `<section data-cat><h3>${esc(c)}</h3><div class="chips">${a.map(f => `<button type="button" data-p="${f.id}" aria-pressed="false">${esc(f.n)}</button>`).join('')}</div></section>`).join('')}</div>
+    <div id="cats">${Object.entries(cats).map(([c, a]) => `<section data-cat><h3>${esc(c)}</h3><div class="chips">${a.map(f => `<button type="button" data-p="${f.id}" aria-pressed="${pick[f.id] != null}">${esc(f.n)}</button>`).join('')}</div></section>`).join('')}</div>
     <p class="sub" id="none" hidden>見つかりません。「食材」の「1つずつ入れる」で、表にない食材も入れられます。</p>
-    <div id="picked"></div>
+    ${Object.keys(pick).length ? '' : '<div id="picked"></div>'}
     <div class="foot"><button data-x>やめる</button><button class="pri" id="add" disabled>入れる</button></div>`, el => {
     const q = s => el.querySelector(s);
     const list = () => {
-      const ids = Object.keys(pick); q('#add').disabled = !ids.length; q('#add').textContent = ids.length ? `${ids.length}種類を入れる` : '入れる';
+      const ids = Object.keys(pick); q('#add').disabled = !ids.length && !seas.length; q('#add').textContent = ids.length ? `${ids.length}種類を入れる` : '入れる';
       q('#picked').innerHTML = ids.length ? `<h3>えらんだ食材</h3><ul class="list">${ids.map(id => { const f = F[id]; return `<li><span class="body">${esc(f.n)}${cnt(f) ? `<br><span class="sub">1${esc(f.u)} 約${f.g}g</span>` : ''}</span><input data-g="${id}" type="number" inputmode="decimal" min="0" step="any" value="${pick[id]}" style="width:6.5em" aria-label="${esc(f.n)}の量"><span style="width:2.6em">${esc(cnt(f) ? f.u : f.u === 'ml' ? 'ml' : 'g')}</span><button class="link" data-r="${id}" aria-label="${esc(f.n)}を外す">外す</button></li>`; }).join('')}</ul>` : '';
       q('#picked').querySelectorAll('[data-g]').forEach(i => i.oninput = () => pick[i.dataset.g] = +i.value);
       q('#picked').querySelectorAll('[data-r]').forEach(b => b.onclick = () => { delete pick[b.dataset.r]; el.querySelector(`[data-p="${b.dataset.r}"]`).setAttribute('aria-pressed', 'false'); list(); });
@@ -155,20 +201,69 @@ function bulk() {
       el.querySelectorAll('[data-cat]').forEach(c => c.hidden = ![...c.querySelectorAll('[data-p]')].some(b => !b.hidden));
       q('#none').hidden = !v || hit.size > 0;
     };
+    list();
     q('#add').onclick = () => {
       const rows = Object.entries(pick).map(([id, v]) => ({ id, g: cnt(F[id]) ? v * F[id].g : v })).filter(x => x.g > 0);
-      if (!rows.length) return toast('量を入れてください');
-      $('dlg').close(); change(`${rows.length}種類を食材に入れました`, () => S.pantry.push(...rows.map(lot)));
+      if (!rows.length && !seas.length) return toast('量を入れてください');
+      $('dlg').close(); change(rows.length ? `${rows.length}種類を食材に入れました` : '調味料を「ある」にしました', () => { S.pantry.push(...rows.map(lot)); S.out = S.out.filter(id => !seas.includes(id)); });
     };
   });
 }
+
+// ---------- レシート（この端末の中で文字を読む。写真はどこにも送らない） ----------
+let ocrLib = null;
+const loadOCR = () => ocrLib ||= new Promise((ok, ng) => {
+  const sc = document.createElement('script'); sc.src = 'ocr/tesseract.min.js';
+  sc.onload = () => ok(window.Tesseract); sc.onerror = () => { ocrLib = null; sc.remove(); ng(new Error('読み取りの部品を読みこめませんでした。ネットにつながっているか確かめてください。')); };
+  document.head.append(sc);
+});
+// 文字が読みやすいように、大きさをそろえて白黒にし、濃淡をはっきりさせる
+async function prep(file) {
+  const bmp = await createImageBitmap(file), k = Math.min(1, 2000 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  const x = c.getContext('2d'); x.drawImage(bmp, 0, 0, c.width, c.height); bmp.close && bmp.close();
+  const im = x.getImageData(0, 0, c.width, c.height), d = im.data;
+  for (let i = 0; i < d.length; i += 4) { const v = Math.max(0, Math.min(255, (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2] - 128) * 1.5 + 140)); d[i] = d[i + 1] = d[i + 2] = v; }
+  x.putImageData(im, 0, 0); return c;
+}
+const STEP = { 'loading tesseract core': '読み取りの部品を準備しています', 'loading language traineddata': '日本語の文字のデータを読みこんでいます', 'initializing api': '準備しています', 'recognizing text': '文字を読んでいます' };
+const BIG = ['hakusai', 'cabbage', 'daikon', 'kabocha'];
+async function readReceipt(file) {
+  if (location.protocol === 'file:') return dialog(`<h2>ここでは読み取れません</h2><p>レシートの読み取りは、ネットのページで開いたときに使えます。このファイルを直接開いているときは「まとめて入れる」を使ってください。</p><div class="foot"><button data-x>閉じる</button></div>`);
+  let stop = false, w = null;
+  dialog(`<h2>レシートを読んでいます</h2><p id="pg">準備しています</p><progress id="pb" max="1" value="0" style="width:100%;height:12px"></progress>
+    <p class="sub">はじめての時は、読み取りの部品（約10MB）をダウンロードします。2回目からは速くなります。写真はどこにも送らず、この端末の中で読みます。</p><div class="foot"><button data-x>やめる</button></div>`, null, () => { stop = true; if (w) w.terminate(); });
+  try {
+    const T = await loadOCR(), img = await prep(file); if (stop) return;
+    const base = new URL('ocr/', location.href).href;
+    w = await T.createWorker('jpn', 1, { workerPath: base + 'worker.min.js', corePath: base, langPath: base, workerBlobURL: false, logger: m => { if (stop) return; const pg = $('pg'), pb = $('pb'); if (pg && STEP[m.status]) pg.textContent = STEP[m.status]; if (pb && typeof m.progress === 'number') pb.value = m.progress; } });
+    if (stop) return w.terminate();
+    const { data } = await w.recognize(img); await w.terminate(); w = null; if (stop) return;
+    onClose = null;
+    const r = L.receipt(data.text), pre = {}, seas = [];
+    for (const { id, n } of r.items) {
+      const f = F[id]; if (f.c === '調味料') { seas.push(id); continue; }
+      const g = n * (BIG.includes(id) ? f.g : L.buyAmount(id, 1));
+      pre[id] = cnt(f) ? +(g / f.g).toFixed(2) : Math.round(g);
+    }
+    const found = Object.keys(pre).length;
+    const note = `<p class="${found ? 'sub' : 'note warn'}">${found ? `レシートから${found}種類見つけました。読みまちがいがあるので、えらばれた食材と量を確かめてください。足りないものは下から押して足せます。` : '食材を見つけられませんでした。明るい場所で、レシートをまっすぐ平らにして撮ると読みやすくなります。下から押して入れることもできます。'}</p>`
+      + (seas.length ? `<p class="sub">調味料（${esc(seas.map(id => F[id].n).join('、'))}）は「入れる」で「ある」にします。</p>` : '')
+      + (r.rest.length ? `<details><summary class="sub">食材と分からなかった行（${r.rest.length}）</summary><p class="sub">${r.rest.map(esc).join('<br>')}</p></details>` : '');
+    bulk(pre, note, seas);
+  } catch (e) {
+    if (stop) return; onClose = null; if (w) w.terminate();
+    dialog(`<h2>読み取れませんでした</h2><p>${esc(e && e.message || e)}</p><div class="foot"><button data-x>閉じる</button></div>`);
+  }
+}
+$('rcpt').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) readReceipt(f); };
 
 // ---------- 食材 ----------
 function drawStock(m) {
   m.className = '';
   const t = today(), cats = {};
   [...S.pantry].sort((a, b) => (a.exp || '9') < (b.exp || '9') ? -1 : 1).forEach(it => (cats[F[it.id] ? F[it.id].c : 'その他'] ||= []).push(it));
-  m.innerHTML = `<section class="card"><h2>食材を入れる</h2><div class="row"><button class="pri" data-bulk>まとめて入れる</button><button id="hand">1つずつ入れる（期限・冷凍も）</button></div></section>
+  m.innerHTML = `<section class="card"><h2>食材を入れる</h2><div class="row"><button class="pri" data-bulk>まとめて入れる</button><button data-rcpt>レシートから入れる</button><button id="hand">1つずつ入れる（期限・冷凍も）</button></div></section>
     ${S.pantry.length ? Object.entries(cats).map(([c, a]) => `<section class="card"><h2>${esc(c)}</h2><ul class="list">${a.map(it => `<li><button class="tap" data-e="${it.k}"><span class="body">${esc(L.nameOf(it))}${it.frozen ? ' <span class="tag">冷凍</span>' : ''}<br><span class="sub">${esc(L.qty(it.id, it.g))}</span></span>${leftTag(it)}</button></li>`).join('')}</ul></section>`).join('') : '<p class="card sub">まだ何も入っていません。「まとめて入れる」から入れてください。</p>'}
     <section class="card"><h2>調味料</h2><p class="sub">ふだんは「ある」として献立を考えます。切れたものを押すと、買い物に入ります。</p><div class="chips">${FOODS.filter(f => f.c === '調味料').map(f => `<button data-o="${f.id}" aria-pressed="${S.out.includes(f.id)}">${esc(f.n)}${S.out.includes(f.id) ? ' 切れた' : ''}</button>`).join('')}</div></section>
     <p class="sub">「目安」は、入れた日からの一般的な保存日数です。商品の表示と、におい・見た目を優先してください。</p>`;
@@ -314,7 +409,7 @@ function restore(text) {
 }
 
 // ---------- 画面の切り替え ----------
-function bindBulk() { document.querySelectorAll('[data-bulk]').forEach(b => b.onclick = bulk); }
+function bindBulk() { document.querySelectorAll('[data-bulk]').forEach(b => b.onclick = () => bulk()); document.querySelectorAll('[data-rcpt]').forEach(b => b.onclick = () => $('rcpt').click()); }
 function draw() {
   const m = $('main'); $('date').textContent = new Date().toLocaleDateString('ja-JP', { month: 'long', day: 'numeric', weekday: 'short' });
   document.querySelectorAll('#tabs button').forEach(b => b.dataset.tab === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));

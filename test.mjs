@@ -62,4 +62,19 @@ t('栄養の不足は、基準と3食分の記録がそろってから出す', (
 t('自分で入れた値段は全国平均より優先', () => { const p = L.priceOf('cabbage', [{ id: 'cabbage', per100: 12, d: D }], D); assert.equal(p.src, 'mine'); assert(p.ratio < .6); assert.equal(L.priceOf('nira', [], D).y, null); });
 t('量の表し方', () => { assert.equal(L.qty('shoyu', 18), '大さじ1'); assert.equal(L.qty('egg', 50), '50g（約1個）'); assert.equal(L.qty('tamanegi', 95), '95g（約1/2個）'); assert.equal(L.frac(1.5), '1と1/2'); console.log('   ', L.qty('salt', .8)); });
 t('名前から食材を探す', () => { assert.equal(L.find('たまねぎ')[0].id, 'tamanegi'); assert.equal(L.find('ﾆﾝｼﾞﾝ')[0].id, 'ninjin'); assert.equal(L.find('豚肉')[0].id, 'pork_koma'); });
+t('レシートから食材を拾う', () => {
+  const r = L.receipt(`スーパーまるまる\n2026年12月16日\nキャベツ        198\nﾀﾏﾈｷﾞ 3 個 入     238\n国産豚こま切れ   398\n若鶏もも肉       512\nブロッコリー     198\n木綿豆腐 2コ      176\n米国産牛ロース   980\nなぞの品物       120\n小計            2820\n合計            3045`);
+  const got = Object.fromEntries(r.items.map(x => [x.id, x.n]));
+  assert.deepEqual(Object.keys(got).sort(), ['broccoli', 'cabbage', 'chicken_momo', 'momen', 'pork_koma', 'tamanegi']);
+  assert.equal(got.momen, 2); assert.equal(got.tamanegi, 1);
+  assert(!got.rice, '米国産で米にしない'); assert(r.rest.some(l => l.includes('なぞ'))); assert(!r.rest.some(l => l.includes('2026')));
+});
+t('数日分の献立：毎日ちがう主菜・買った残りを次の日に使う', () => {
+  const pantry = [P('cabbage', 500, 5), P('egg', 300, 10), P('rice', 1000, 60)];
+  const r = L.multi({ pantry, today: D, people: 2, days: 3, limit: 30, effort: 2, set: {}, log: [], out: [], meal: 'yoru' });
+  assert.equal(r.days.length, 3); assert.equal(new Set(r.days.map(d => d.base)).size, 3);
+  assert.deepEqual(r.days.map(d => d.d), [D, L.addDays(D, 1), L.addDays(D, 2)]);
+  const sum = r.buy.reduce((a, x) => a + x.g, 0); assert(sum > 0 && r.buy.every(x => L.F[x.id] && x.g > 0));
+  console.log('   ', r.days.map(d => d.dishes.filter(x => x.role !== 'rice').map(x => x.n).join('+')).join(' / '));
+});
 console.log(`${n}件すべて合格`);
