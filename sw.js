@@ -1,4 +1,4 @@
-// ホーム画面に追加したとき用。いつも新しいファイルを先に使い、つながらないときだけ前のファイルを使う。AIへの通信には手を出さない。
+// ホーム画面に追加したとき用。いつも新しいファイルを先に使い、つながらないときだけ前のファイルを使う。
 const CACHE = 'gohan';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));

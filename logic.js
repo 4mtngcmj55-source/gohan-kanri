@@ -286,7 +286,7 @@ export function shopping(opt) {
   return { items: pick, sum, unknown, gap, over: !!budget && sum > budget };
 }
 
-// AIや手入力の名前から食材を見つける
+// 入力した名前から食材を見つける
 const norm = s => String(s || '').normalize('NFKC').toLowerCase().replace(/[\s　・（）()]/g, '').replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
 export function find(q) {
   const x = norm(q); if (!x) return [];

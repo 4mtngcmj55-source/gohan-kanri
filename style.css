@@ -70,16 +70,10 @@ table{border-collapse:collapse;width:100%;font-size:15px}
 td{padding:5px 0;border-top:1px solid var(--line);vertical-align:top}
 tr:first-child td{border-top:0}
 td:last-child{text-align:right}
-.shots{display:flex;gap:8px;flex-wrap:wrap}
-.shots img{height:92px;border-radius:8px}
-video{width:100%;border-radius:12px;background:#000;max-height:60dvh}
 .edit{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:12px}
 .edit .f{display:grid;grid-template-columns:1fr 1.25fr;gap:8px}
 #toast{position:fixed;z-index:20;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom));background:#17231b;color:#fff;border-radius:12px;padding:10px 16px;display:flex;gap:12px;align-items:center;width:max-content;max-width:calc(100vw - 24px);font-size:15px}
 #toast button{background:none;border:0;color:#a9e5bd;font-weight:700;min-height:36px;padding:4px;white-space:nowrap}
-.spin{width:30px;height:30px;border:4px solid var(--pale);border-top-color:var(--green2);border-radius:50%;animation:s 1s linear infinite}
-@keyframes s{to{transform:rotate(1turn)}}
-@media(prefers-reduced-motion:reduce){.spin{animation-duration:4s}}
 @media(min-width:860px){
   .jump{display:none}
   body{padding-bottom:24px}

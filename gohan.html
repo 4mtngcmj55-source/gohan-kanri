@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-WiJ5Eqy/19DtSS8mLsHJbn33j593jbdnkM2Sm40AtGA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ごはん管理</title>
+<meta name="claude:search" content="家にある食材を記録し、今日の献立と作り方、今日買うものを選ぶ食事管理アプリ。食材・買い物・栄養の記録をタブで切り替えて使う。献立アプリ、冷蔵庫管理、買い物リストのようなもの。">
+<link rel="icon" href="data:image/png;base64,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">
+<meta name="theme-color" content="#14532f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ごはん管理">
+<style>
+:root{color-scheme:light;--ink:#17231b;--sub:#56655b;--line:#d9e1db;--bg:#eef2ef;--card:#fff;--green:#14532f;--green2:#1d7443;--pale:#e2f0e6;--red:#b3261e;--redbg:#fde8e5;--amber:#8a5200;--amberbg:#fff0cf;--r:14px}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{color:var(--ink);background:var(--bg);font:16px/1.6 "BIZ UDPGothic","Hiragino Sans","Yu Gothic UI",sans-serif;-webkit-tap-highlight-color:transparent;padding-bottom:calc(76px + env(safe-area-inset-bottom));overflow-wrap:anywhere}
+h1,h2,h3,p{margin:0}
+h1{font-size:18px}h2{font-size:18px;line-height:1.4}h3{font-size:16px;line-height:1.45}
+header{background:var(--green);color:#fff;display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
+header span{flex:1;font-size:14px;color:#d5e9dc}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;border:1px solid var(--line);background:#fff;border-radius:11px;padding:8px 14px;cursor:pointer}
+button:hover{border-color:var(--green2)}
+button:disabled{opacity:.5;cursor:default}
+button.pri{background:var(--green2);border-color:var(--green2);color:#fff;font-weight:700}
+button.pri:hover{background:var(--green)}
+button.ghost{background:none;border-color:#ffffff66;color:#fff}
+button.link{border:0;background:none;color:var(--green2);text-decoration:underline;padding:8px 4px}
+button.danger{color:var(--red)}
+:focus-visible{outline:3px solid #4a9be8;outline-offset:2px}
+main:focus{outline:none}
+input:not([type=checkbox]),select{min-height:44px;width:100%;border:1px solid #aebbb2;background:#fff;border-radius:10px;padding:8px 11px}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--green2);flex:none;margin:0}
+label{font-size:14px;color:var(--sub);display:block}
+label.ck{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:16px;min-height:44px}
+nav{position:fixed;z-index:5;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{border:0;border-radius:0;font-size:12px;padding:7px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--sub)}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-current]{color:var(--green2);font-weight:700;box-shadow:inset 0 3px var(--green2)}
+main{max-width:1080px;margin:0 auto;padding:16px;display:grid;gap:16px}
+.card{background:var(--card);border-radius:var(--r);padding:16px;display:grid;gap:12px;min-width:0;align-content:start}
+.sub{color:var(--sub);font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row>.grow{flex:1 1 180px;min-width:0}
+.between{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border-radius:22px;padding:6px 14px}
+.chips button[aria-pressed=true]{background:var(--green2);border-color:var(--green2);color:#fff;font-weight:700}
+.note{border-radius:10px;padding:10px 12px;font-size:14px;background:var(--pale)}
+.note.warn{background:var(--amberbg)}.note.bad{background:var(--redbg)}
+.tag{display:inline-block;font-size:13px;line-height:1.5;border-radius:6px;padding:1px 7px;background:#eaefeb;color:#33443a}
+.tag.now,.tag.over,.tag.stock{background:var(--redbg);color:var(--red);font-weight:700}
+.tag.soon,.tag.high{background:var(--amberbg);color:var(--amber)}
+.tag.price,.tag.season,.tag.good{background:var(--pale);color:var(--green)}
+.tag.menu{background:#e3ecfa;color:#1c4587}
+ul.list{list-style:none;margin:0;padding:0}
+ul.list>li{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+ul.list>li:first-child{border-top:0}
+ul.list .body{flex:1;min-width:0}
+ul.list .tap{display:flex;flex:1;min-width:0;align-items:center;gap:10px;text-align:left;border:0;padding:4px 0;background:none;border-radius:6px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.plan{border:2px solid transparent}
+.plan.best{border-color:var(--green2)}
+.plan ul.dish{margin:0;padding:0;list-style:none;font-size:18px;font-weight:700;line-height:1.5}
+.plan ul.dish li.rice{font-size:15px;font-weight:400;color:var(--sub)}
+.bars{display:grid;gap:9px}
+.bar{display:grid;grid-template-columns:7em 1fr 8.6em;gap:8px;align-items:center;font-size:14px}
+.bar i{display:block;height:10px;border-radius:5px;background:#dfe7e1;overflow:hidden}
+.bar i b{display:block;height:100%;background:var(--green2)}
+.bar.low i b{background:#d98200}.bar.hi i b{background:var(--red)}
+.bar .num{text-align:right;white-space:normal}
+dialog{border:0;padding:0;border-radius:18px;width:min(620px,calc(100vw - 20px));max-height:calc(100dvh - 24px);color:inherit;background:#fff}
+dialog::backdrop{background:#0b1a1199}
+#dlgin{padding:18px;display:grid;gap:14px}
+#dlgin>*{min-width:0}
+dialog .foot{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;position:sticky;bottom:0;background:#fff;padding:10px 0 2px}
+ol.steps{margin:0;padding-left:1.6em;display:grid;gap:8px}
+ol.steps li::marker{font-weight:700;color:var(--green2)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+td{padding:5px 0;border-top:1px solid var(--line);vertical-align:top}
+tr:first-child td{border-top:0}
+td:last-child{text-align:right}
+.edit{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+.edit .f{display:grid;grid-template-columns:1fr 1.25fr;gap:8px}
+#toast{position:fixed;z-index:20;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom));background:#17231b;color:#fff;border-radius:12px;padding:10px 16px;display:flex;gap:12px;align-items:center;width:max-content;max-width:calc(100vw - 24px);font-size:15px}
+#toast button{background:none;border:0;color:#a9e5bd;font-weight:700;min-height:36px;padding:4px;white-space:nowrap}
+@media(min-width:860px){
+  .jump{display:none}
+  body{padding-bottom:24px}
+  nav{position:static;background:var(--green);border:0;display:flex;justify-content:center;padding:0 16px 10px;gap:6px}
+  nav button{flex-direction:row;font-size:15px;color:#d5e9dc;background:none;border-radius:10px;padding:8px 16px;gap:7px}
+  nav button[aria-current]{background:#fff;color:var(--green);box-shadow:none}
+  main.two{grid-template-columns:340px 1fr;align-items:start}
+  .col{display:grid;gap:16px;min-width:0}
+  #toast{bottom:24px}
+}
+@media(max-width:859px){.col{display:grid;gap:16px;min-width:0}}
+</style>
+</head><body>
+<header><h1>ごはん管理</h1><span id="date"></span><button id="gear" class="ghost">設定</button></header>
+<nav id="tabs" aria-label="画面の切り替え">
+  <button data-tab="today"><svg viewBox="0 0 24 24"><path d="M3 11h18a9 9 0 0 1-6 8.5V21H9v-1.5A9 9 0 0 1 3 11ZM8 8c-1-1.500 1-2.500 0-4M12 8c-1-1.500 1-2.500 0-4M16 8c-1-1.500 1-2.500 0-4"/></svg>今日の献立</button>
+  <button data-tab="stock"><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6zM6 10h12M9 6v2M9 13v3"/></svg>食材</button>
+  <button data-tab="shop"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.500 11h10L20 7H6M9 20h.01M16 20h.01"/></svg>買い物</button>
+  <button data-tab="log"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>栄養と記録</button>
+</nav>
+<main id="main" tabindex="-1"></main>
+<input id="restore" type="file" accept="application/json,.json" hidden>
+<dialog id="dlg"><div id="dlgin"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<noscript>このアプリを使うには JavaScript をオンにしてください。</noscript>
+<script>
+{
+const M_data = (() => {
+// 自動で作ったデータ。手で直さないでください。
+// 栄養：文部科学省「日本食品標準成分表（八訂）増補2023年」（2026年3月27日更新のデータ）。可食部100gあたり
+//   nu = [エネルギーkcal, たんぱく質g, 脂質g, 食物繊維g, 食塩相当量g, カルシウムmg, 鉄mg, ビタミンCmg]
+// 値段：農林水産省「食品価格動向調査」令和8年12月7日の週の全国平均（特売をふくまない税込み）
+//   p = 100gあたりの円、r = 平年比（過去5か年平均との比）。調査していない食材は値段なし（＝わからない）
+// d = 冷蔵などでの保存日数の目安、se = 一般的な旬の月、g = 1単位の重さの目安。この3つは一般的な目安で、公的資料との照合はしていない
+const PRICE_DATE='2026-12-07';
+const FOODS=[
+{"id":"cabbage","n":"キャベツ","al":[],"c":"野菜","no":"06061","src":"（キャベツ類） キャベツ 結球葉 生","u":"玉","g":1000,"d":14,"ag":[],"se":[1,2,3,4,5],"nu":[23.0,1.2,0.1,1.8,0.0,42.0,0.3,38.0],"p":22.0,"r":1.11},
+{"id":"negi","n":"長ねぎ","al":["ねぎ","白ねぎ","根深ねぎ"],"c":"野菜","no":"06226","src":"（ねぎ類） 根深ねぎ 葉 軟白 生","u":"本","g":100,"d":10,"ag":[],"se":[11,12,1,2],"nu":[35.0,1.4,0.1,2.5,0.0,36.0,0.3,14.0],"p":78.9,"r":0.99},
+{"id":"lettuce","n":"レタス","al":[],"c":"野菜","no":"06312","src":"（レタス類） レタス 土耕栽培 結球葉 生","u":"玉","g":350,"d":5,"ag":[],"se":[4,5,6,10,11],"nu":[11.0,0.6,0.1,1.1,0.0,19.0,0.3,5.0],"p":70.5,"r":1.3},
+{"id":"jagaimo","n":"じゃがいも","al":["ばれいしょ"],"c":"いも","no":"02017","src":"＜いも類＞ じゃがいも 塊茎 皮なし 生","u":"個","g":130,"d":30,"ag":[],"se":[5,6,9,10,11],"nu":[59.0,1.8,0.1,8.9,0.0,4.0,0.4,28.0]},
+{"id":"tamanegi","n":"玉ねぎ","al":["たまねぎ"],"c":"野菜","no":"06153","src":"（たまねぎ類） たまねぎ りん茎 生","u":"個","g":190,"d":30,"ag":[],"se":[4,5,6,9,10],"nu":[33.0,1.0,0.1,1.5,0.0,17.0,0.3,7.0],"p":28.8,"r":0.75},
+{"id":"kyuri","n":"きゅうり","al":[],"c":"野菜","no":"06065","src":"きゅうり 果実 生","u":"本","g":100,"d":5,"ag":[],"se":[6,7,8],"nu":[13.0,1.0,0.1,1.1,0.0,26.0,0.3,14.0]},
+{"id":"tomato","n":"トマト","al":["ミニトマト"],"c":"野菜","no":"06182","src":"（トマト類） 赤色トマト 果実 生","u":"個","g":150,"d":5,"ag":[],"se":[6,7,8],"nu":[20.0,0.7,0.1,1.0,0.0,7.0,0.2,15.0],"p":101.3,"r":1.05},
+{"id":"ninjin","n":"にんじん","al":["人参"],"c":"野菜","no":"06214","src":"（にんじん類） にんじん 根 皮なし 生","u":"本","g":140,"d":14,"ag":[],"se":[9,10,11,12],"nu":[32.0,0.7,0.2,2.8,0.1,24.0,0.2,4.0],"p":48.5,"r":1.11},
+{"id":"hakusai","n":"白菜","al":["はくさい"],"c":"野菜","no":"06233","src":"はくさい 結球葉 生","u":"株","g":1900,"d":14,"ag":[],"se":[11,12,1,2],"nu":[13.0,0.8,0.1,1.3,0.0,43.0,0.3,19.0],"p":27.9,"r":1.58},
+{"id":"daikon","n":"大根","al":["だいこん"],"c":"野菜","no":"06134","src":"（だいこん類） だいこん 根 皮なし 生","u":"本","g":850,"d":10,"ag":[],"se":[11,12,1,2],"nu":[15.0,0.4,0.1,1.3,0.0,23.0,0.2,11.0],"p":22.0,"r":1.29},
+{"id":"horenso","n":"ほうれん草","al":["ほうれんそう"],"c":"野菜","no":"06267","src":"ほうれんそう 葉 通年平均 生","u":"束","g":180,"d":3,"ag":[],"se":[11,12,1,2],"nu":[18.0,2.2,0.4,2.8,0.0,49.0,2.0,35.0]},
+{"id":"komatsuna","n":"小松菜","al":["こまつな"],"c":"野菜","no":"06086","src":"こまつな 葉 生","u":"束","g":200,"d":4,"ag":[],"se":[12,1,2],"nu":[13.0,1.5,0.2,1.9,0.0,170.0,2.8,39.0]},
+{"id":"broccoli","n":"ブロッコリー","al":[],"c":"野菜","no":"06263","src":"ブロッコリー 花序 生","u":"株","g":165,"d":4,"ag":[],"se":[11,12,1,2,3],"nu":[37.0,5.4,0.6,5.1,0.0,50.0,1.3,140.0]},
+{"id":"nasu","n":"なす","al":["茄子"],"c":"野菜","no":"06191","src":"（なす類） なす 果実 生","u":"本","g":72,"d":5,"ag":[],"se":[6,7,8,9],"nu":[18.0,1.1,0.1,2.2,0.0,18.0,0.3,4.0]},
+{"id":"piman","n":"ピーマン","al":[],"c":"野菜","no":"06245","src":"（ピーマン類） 青ピーマン 果実 生","u":"個","g":30,"d":7,"ag":[],"se":[6,7,8],"nu":[20.0,0.9,0.2,2.3,0.0,11.0,0.4,76.0]},
+{"id":"moyashi","n":"もやし","al":[],"c":"野菜","no":"06291","src":"（もやし類） りょくとうもやし 生","u":"袋","g":200,"d":2,"ag":[],"se":[],"nu":[15.0,1.8,0.1,1.3,0.0,9.0,0.2,7.0]},
+{"id":"kabocha","n":"かぼちゃ","al":[],"c":"野菜","no":"06048","src":"（かぼちゃ類） 西洋かぼちゃ 果実 生","u":"個","g":1100,"d":5,"ag":[],"se":[7,8,9,10],"nu":[78.0,1.9,0.3,3.5,0.0,22.0,0.4,43.0]},
+{"id":"gobo","n":"ごぼう","al":[],"c":"野菜","no":"06084","src":"（ごぼう類） ごぼう 根 生","u":"本","g":160,"d":7,"ag":[],"se":[11,12,1],"nu":[58.0,1.8,0.1,5.7,0.0,46.0,0.7,3.0]},
+{"id":"renkon","n":"れんこん","al":["蓮根"],"c":"野菜","no":"06317","src":"れんこん 根茎 生","u":"節","g":160,"d":5,"ag":[],"se":[11,12,1,2],"nu":[66.0,1.9,0.1,2.0,0.1,20.0,0.5,48.0]},
+{"id":"nira","n":"にら","al":["ニラ"],"c":"野菜","no":"06207","src":"（にら類） にら 葉 生","u":"束","g":95,"d":3,"ag":[],"se":[3,4,5],"nu":[18.0,1.7,0.3,2.7,0.0,48.0,0.7,19.0]},
+{"id":"shungiku","n":"春菊","al":["しゅんぎく"],"c":"野菜","no":"06099","src":"しゅんぎく 葉 生","u":"束","g":190,"d":3,"ag":[],"se":[11,12,1,2],"nu":[20.0,2.3,0.3,3.2,0.2,120.0,1.7,19.0]},
+{"id":"mizuna","n":"水菜","al":["みずな"],"c":"野菜","no":"06072","src":"みずな 葉 生","u":"束","g":170,"d":4,"ag":[],"se":[12,1,2,3],"nu":[23.0,2.2,0.1,3.0,0.1,210.0,2.1,55.0]},
+{"id":"kabu","n":"かぶ","al":[],"c":"野菜","no":"06038","src":"かぶ 根 皮なし 生","u":"個","g":75,"d":7,"ag":[],"se":[11,12,1,3,4,5],"nu":[19.0,0.6,0.1,1.4,0.0,24.0,0.2,18.0]},
+{"id":"satsumaimo","n":"さつまいも","al":[],"c":"いも","no":"02006","src":"＜いも類＞ （さつまいも類） さつまいも 塊根 皮なし 生","u":"本","g":220,"d":21,"ag":[],"se":[9,10,11],"nu":[126.0,1.2,0.2,2.2,0.0,36.0,0.6,29.0]},
+{"id":"satoimo","n":"里芋","al":["さといも"],"c":"いも","no":"02010","src":"＜いも類＞ （さといも類） さといも 球茎 生","u":"個","g":45,"d":10,"ag":[],"se":[9,10,11,12],"nu":[53.0,1.5,0.1,2.3,0.0,10.0,0.5,6.0]},
+{"id":"nagaimo","n":"長芋","al":["ながいも","山芋"],"c":"いも","no":"02023","src":"＜いも類＞ （やまのいも類） ながいも ながいも 塊根 生","u":"本","g":600,"d":10,"ag":[],"se":[11,12,3,4],"nu":[64.0,2.2,0.3,1.0,0.0,17.0,0.4,6.0]},
+{"id":"shiitake","n":"しいたけ","al":["椎茸"],"c":"きのこ","no":"08039","src":"しいたけ 生しいたけ 菌床栽培 生","u":"個","g":12,"d":6,"ag":[],"se":[3,4,5,9,10,11],"nu":[25.0,3.1,0.3,4.9,0.0,1.0,0.4,0.0]},
+{"id":"shimeji","n":"しめじ","al":["ぶなしめじ"],"c":"きのこ","no":"08016","src":"（しめじ類） ぶなしめじ 生","u":"袋","g":90,"d":6,"ag":[],"se":[9,10,11],"nu":[26.0,2.7,0.5,3.0,0.0,1.0,0.5,0.0]},
+{"id":"enoki","n":"えのき","al":["えのきたけ"],"c":"きのこ","no":"08001","src":"えのきたけ 生","u":"袋","g":85,"d":6,"ag":[],"se":[11,12,1,2],"nu":[34.0,2.7,0.2,3.9,0.0,0,1.1,0.0]},
+{"id":"maitake","n":"まいたけ","al":["舞茸"],"c":"きのこ","no":"08028","src":"まいたけ 生","u":"袋","g":90,"d":5,"ag":[],"se":[9,10,11],"nu":[22.0,2.0,0.5,3.5,0.0,0,0.2,0.0]},
+{"id":"eringi","n":"エリンギ","al":[],"c":"きのこ","no":"08025","src":"（ひらたけ類） エリンギ 生","u":"本","g":40,"d":7,"ag":[],"se":[],"nu":[31.0,2.8,0.4,3.4,0.0,0,0.3,0.0]},
+{"id":"shoga","n":"しょうが","al":["生姜"],"c":"野菜","no":"06103","src":"（しょうが類） しょうが 根茎 皮なし 生","u":"かけ","g":12,"d":14,"ag":[],"se":[],"nu":[28.0,0.9,0.3,2.1,0.0,12.0,0.5,2.0]},
+{"id":"ninniku","n":"にんにく","al":[],"c":"野菜","no":"06223","src":"（にんにく類） にんにく りん茎 生","u":"片","g":6,"d":30,"ag":[],"se":[],"nu":[129.0,6.4,0.9,6.2,0.0,14.0,0.8,12.0]},
+{"id":"pork_koma","n":"豚こま切れ肉","al":["豚こま","豚肉","豚もも薄切り"],"c":"肉","no":"11115","src":"＜畜肉類＞ ぶた ［大型種肉］ かた 脂身つき 生","u":"g","g":1,"d":2,"ag":["豚肉"],"se":[],"nu":[201.0,18.5,14.6,0.0,0.1,4.0,0.5,2.0]},
+{"id":"pork_loin","n":"豚ロース","al":["とんかつ用豚肉","豚ロース薄切り"],"c":"肉","no":"11123","src":"＜畜肉類＞ ぶた ［大型種肉］ ロース 脂身つき 生","u":"g","g":1,"d":2,"ag":["豚肉"],"se":[],"nu":[248.0,19.3,19.2,0.0,0.1,4.0,0.3,1.0],"p":291,"r":1.07},
+{"id":"pork_bara","n":"豚バラ肉","al":["豚ばら"],"c":"肉","no":"11129","src":"＜畜肉類＞ ぶた ［大型種肉］ ばら 脂身つき 生","u":"g","g":1,"d":2,"ag":["豚肉"],"se":[],"nu":[366.0,14.4,35.4,0.0,0.1,3.0,0.6,1.0]},
+{"id":"pork_hiki","n":"豚ひき肉","al":["ひき肉","合いびき肉"],"c":"肉","no":"11163","src":"＜畜肉類＞ ぶた ［ひき肉］ 生","u":"g","g":1,"d":1,"ag":["豚肉"],"se":[],"nu":[209.0,17.7,17.2,0.0,0.1,6.0,1.0,1.0]},
+{"id":"beef_kiri","n":"牛こま切れ肉","al":["牛肉","牛切り落とし"],"c":"肉","no":"11060","src":"＜畜肉類＞ うし ［輸入牛肉］ かた 脂身つき 生","u":"g","g":1,"d":2,"ag":["牛肉"],"se":[],"nu":[160.0,19.0,10.6,0.0,0.1,4.0,1.1,1.0]},
+{"id":"chicken_momo","n":"鶏もも肉","al":["鶏肉"],"c":"肉","no":"11221","src":"＜鳥肉類＞ にわとり ［若どり・主品目］ もも 皮つき 生","u":"枚","g":250,"d":2,"ag":["鶏肉"],"se":[],"nu":[190.0,16.6,14.2,0.0,0.2,5.0,0.6,3.0],"p":156,"r":1.12},
+{"id":"chicken_mune","n":"鶏むね肉","al":["むね肉"],"c":"肉","no":"11219","src":"＜鳥肉類＞ にわとり ［若どり・主品目］ むね 皮つき 生","u":"枚","g":270,"d":2,"ag":["鶏肉"],"se":[],"nu":[133.0,21.3,5.9,0.0,0.1,4.0,0.3,3.0]},
+{"id":"sasami","n":"鶏ささみ","al":["ささみ"],"c":"肉","no":"11227","src":"＜鳥肉類＞ にわとり ［若どり・副品目］ ささみ 生","u":"本","g":45,"d":1,"ag":["鶏肉"],"se":[],"nu":[98.0,23.9,0.8,0.0,0.1,4.0,0.3,3.0]},
+{"id":"chicken_hiki","n":"鶏ひき肉","al":[],"c":"肉","no":"11230","src":"＜鳥肉類＞ にわとり ［二次品目］ ひき肉 生","u":"g","g":1,"d":1,"ag":["鶏肉"],"se":[],"nu":[171.0,17.5,12.0,0.0,0.1,8.0,0.8,1.0]},
+{"id":"bacon","n":"ベーコン","al":[],"c":"肉","no":"11183","src":"＜畜肉類＞ ぶた ［ベーコン類］ ばらベーコン ばらベーコン ","u":"枚","g":17,"d":7,"ag":["豚肉"],"se":[],"nu":[241.0,15.4,19.4,0.0,2.6,4.0,0.4,69.0]},
+{"id":"ham","n":"ハム","al":["ロースハム"],"c":"肉","no":"11176","src":"＜畜肉類＞ ぶた ［ハム類］ ロースハム ロースハム","u":"枚","g":12,"d":6,"ag":["豚肉"],"se":[],"nu":[211.0,18.6,14.5,0.0,2.3,4.0,0.5,25.0]},
+{"id":"wiener","n":"ウインナー","al":["ソーセージ"],"c":"肉","no":"11186","src":"＜畜肉類＞ ぶた ［ソーセージ類］ ウインナーソーセージ ウインナーソーセージ","u":"本","g":18,"d":7,"ag":["豚肉"],"se":[],"nu":[319.0,11.5,30.6,0.0,1.9,6.0,0.5,32.0]},
+{"id":"sake_fish","n":"生さけ","al":["鮭","さけ","サーモン"],"c":"魚","no":"10134","src":"＜魚類＞ （さけ・ます類） しろさけ 生","u":"切れ","g":90,"d":2,"ag":["さけ"],"se":[9,10,11],"nu":[124.0,22.3,4.1,0.0,0.2,14.0,0.5,1.0],"p":347,"r":1.16},
+{"id":"saba","n":"さば","al":["サバ"],"c":"魚","no":"10154","src":"＜魚類＞ （さば類） まさば 生","u":"切れ","g":80,"d":1,"ag":["さば"],"se":[10,11,12,1,2],"nu":[211.0,20.6,16.8,0.0,0.3,6.0,1.2,1.0]},
+{"id":"buri","n":"ぶり","al":["ブリ"],"c":"魚","no":"10241","src":"＜魚類＞ ぶり 成魚 生","u":"切れ","g":90,"d":2,"ag":[],"se":[12,1,2],"nu":[222.0,21.4,17.6,0.0,0.1,5.0,1.3,2.0],"p":471,"r":1.28},
+{"id":"tara","n":"たら","al":["タラ"],"c":"魚","no":"10205","src":"＜魚類＞ （たら類） まだら 生","u":"切れ","g":90,"d":1,"ag":[],"se":[12,1,2],"nu":[72.0,17.6,0.2,0.0,0.3,32.0,0.2,0]},
+{"id":"aji","n":"あじ","al":["アジ"],"c":"魚","no":"10003","src":"＜魚類＞ （あじ類） まあじ 皮つき 生","u":"尾","g":70,"d":1,"ag":[],"se":[5,6,7],"nu":[112.0,19.7,4.5,0.0,0.3,66.0,0.6,0]},
+{"id":"maguro","n":"まぐろ","al":["マグロ刺身"],"c":"魚","no":"10252","src":"＜魚類＞ （まぐろ類） きはだ 生","u":"g","g":1,"d":1,"ag":[],"se":[11,12,1],"nu":[102.0,24.3,1.0,0.0,0.1,5.0,2.0,0.0],"p":565,"r":1.15},
+{"id":"ebi","n":"えび","al":["エビ"],"c":"魚","no":"10415","src":"＜えび・かに類＞ （えび類） バナメイえび 養殖 生","u":"尾","g":12,"d":1,"ag":["えび"],"se":[],"nu":[82.0,19.6,0.6,0.0,0.3,68.0,1.4,1.0],"p":382,"r":1.1},
+{"id":"asari","n":"あさり","al":[],"c":"魚","no":"10281","src":"＜貝類＞ あさり 生","u":"個","g":4,"d":1,"ag":[],"se":[2,3,4],"nu":[29.0,5.7,0.7,0.0,2.0,66.0,2.2,1.0]},
+{"id":"tuna","n":"ツナ缶","al":["シーチキン"],"c":"缶詰・乾物","no":"10263","src":"＜魚類＞ （まぐろ類） 缶詰 油漬 フレーク ライト","u":"缶","g":70,"d":700,"ag":[],"se":[],"nu":[265.0,17.7,21.7,0.0,0.9,4.0,0.5,0.0]},
+{"id":"sabakan","n":"さば水煮缶","al":["サバ缶"],"c":"缶詰・乾物","no":"10164","src":"＜魚類＞ （さば類） 缶詰 水煮","u":"缶","g":150,"d":700,"ag":["さば"],"se":[],"nu":[174.0,20.9,10.7,0.0,0.9,260.0,1.6,0.0]},
+{"id":"tomatokan","n":"トマト缶","al":[],"c":"缶詰・乾物","no":"06184","src":"（トマト類） 加工品 ホール 食塩無添加","u":"缶","g":400,"d":700,"ag":[],"se":[],"nu":[21.0,0.9,0.2,1.3,0.0,9.0,0.4,10.0]},
+{"id":"corn","n":"コーン缶","al":[],"c":"缶詰・乾物","no":"06180","src":"（とうもろこし類） スイートコーン 缶詰 ホールカーネルスタイル","u":"缶","g":120,"d":700,"ag":[],"se":[],"nu":[78.0,2.3,0.5,3.3,0.5,2.0,0.4,2.0]},
+{"id":"wakame","n":"カットわかめ","al":["わかめ"],"c":"缶詰・乾物","no":"09044","src":"わかめ カットわかめ 乾","u":"g","g":1,"d":180,"ag":[],"se":[],"nu":[186.0,17.9,4.0,39.2,23.5,870.0,6.5,0.0]},
+{"id":"shirasu","n":"しらす","al":["しらす干し"],"c":"魚","no":"10055","src":"＜魚類＞ （いわし類） しらす干し 微乾燥品","u":"パック","g":40,"d":3,"ag":[],"se":[],"nu":[113.0,24.5,2.1,0.0,4.2,280.0,0.6,0.0]},
+{"id":"chikuwa","n":"ちくわ","al":[],"c":"魚","no":"10381","src":"＜水産練り製品＞ 焼き竹輪","u":"本","g":30,"d":6,"ag":[],"se":[],"nu":[107.0,13.2,0.4,0.0,2.5,48.0,0.2,36.0]},
+{"id":"egg","n":"卵","al":["たまご","鶏卵"],"c":"卵・乳・大豆","no":"12004","src":"鶏卵 全卵 生","u":"個","g":50,"d":14,"ag":["卵"],"se":[],"nu":[142.0,12.2,10.2,0.0,0.4,46.0,1.5,0.0],"p":62.8,"r":1.19},
+{"id":"momen","n":"木綿豆腐","al":["豆腐"],"c":"卵・乳・大豆","no":"04032","src":"だいず ［豆腐・油揚げ類］ 木綿豆腐","u":"丁","g":300,"d":3,"ag":["大豆"],"se":[],"nu":[73.0,7.0,4.9,1.1,0.0,93.0,1.5,0.0]},
+{"id":"kinu","n":"絹ごし豆腐","al":[],"c":"卵・乳・大豆","no":"04033","src":"だいず ［豆腐・油揚げ類］ 絹ごし豆腐","u":"丁","g":300,"d":3,"ag":["大豆"],"se":[],"nu":[56.0,5.3,3.5,0.9,0.0,75.0,1.2,0.0]},
+{"id":"aburaage","n":"油揚げ","al":["油あげ"],"c":"卵・乳・大豆","no":"04040","src":"だいず ［豆腐・油揚げ類］ 油揚げ 生","u":"枚","g":20,"d":5,"ag":["大豆"],"se":[],"nu":[377.0,23.4,34.4,1.3,0.0,310.0,3.2,0.0]},
+{"id":"atsuage","n":"厚揚げ","al":["生揚げ"],"c":"卵・乳・大豆","no":"04039","src":"だいず ［豆腐・油揚げ類］ 生揚げ","u":"枚","g":140,"d":4,"ag":["大豆"],"se":[],"nu":[143.0,10.7,11.3,0.8,0.0,240.0,2.6,0.0]},
+{"id":"natto","n":"納豆","al":[],"c":"卵・乳・大豆","no":"04046","src":"だいず ［納豆類］ 糸引き納豆","u":"パック","g":45,"d":7,"ag":["大豆"],"se":[],"nu":[184.0,16.5,10.0,9.5,0.0,90.0,3.3,0]},
+{"id":"milk","n":"牛乳","al":[],"c":"卵・乳・大豆","no":"13003","src":"＜牛乳及び乳製品＞ （液状乳類） 普通牛乳","u":"ml","g":1,"d":5,"ag":["乳"],"se":[],"nu":[61.0,3.3,3.8,0.0,0.1,110.0,0.02,1.0]},
+{"id":"yogurt","n":"ヨーグルト","al":[],"c":"卵・乳・大豆","no":"13025","src":"＜牛乳及び乳製品＞ （発酵乳・乳酸菌飲料） ヨーグルト 全脂無糖","u":"g","g":1,"d":7,"ag":["乳"],"se":[],"nu":[56.0,3.6,3.0,0.0,0.1,120.0,0,1.0]},
+{"id":"cheese","n":"チーズ","al":["スライスチーズ","ピザ用チーズ"],"c":"卵・乳・大豆","no":"13040","src":"＜牛乳及び乳製品＞ （チーズ類） プロセスチーズ","u":"枚","g":18,"d":14,"ag":["乳"],"se":[],"nu":[313.0,22.7,26.0,0.0,2.8,630.0,0.3,0.0]},
+{"id":"kimchi","n":"キムチ","al":[],"c":"野菜","no":"06236","src":"はくさい 漬物 キムチ","u":"g","g":1,"d":10,"ag":[],"se":[],"nu":[27.0,2.3,0.1,2.2,2.9,50.0,0.5,15.0]},
+{"id":"apple","n":"りんご","al":["リンゴ"],"c":"果物","no":"07148","src":"りんご 皮なし 生","u":"個","g":250,"d":21,"ag":["りんご"],"se":[10,11,12,1],"nu":[53.0,0.1,0.2,1.4,0.0,3.0,0.1,4.0],"p":72},
+{"id":"mikan","n":"みかん","al":[],"c":"果物","no":"07027","src":"（かんきつ類） うんしゅうみかん じょうのう 普通 生","u":"個","g":75,"d":10,"ag":[],"se":[11,12,1],"nu":[49.0,0.7,0.1,1.0,0.0,21.0,0.2,32.0],"p":80},
+{"id":"banana","n":"バナナ","al":[],"c":"果物","no":"07107","src":"バナナ 生","u":"本","g":100,"d":4,"ag":["バナナ"],"se":[],"nu":[93.0,1.1,0.2,1.1,0.0,6.0,0.3,16.0],"p":40.8},
+{"id":"ichigo","n":"いちご","al":[],"c":"果物","no":"07012","src":"いちご 生","u":"粒","g":15,"d":2,"ag":[],"se":[12,1,2,3,4],"nu":[31.0,0.9,0.1,1.4,0.0,17.0,0.3,62.0]},
+{"id":"rice","n":"米","al":["ごはん","白米"],"c":"主食","no":"01083","src":"こめ ［水稲穀粒］ 精白米 うるち米","u":"合","g":150,"d":60,"ag":[],"se":[],"nu":[342.0,6.1,0.9,0.5,0.0,5.0,0.8,0.0]},
+{"id":"bread","n":"食パン","al":["パン"],"c":"主食","no":"01026","src":"こむぎ ［パン類］ 角形食パン 食パン","u":"枚","g":60,"d":4,"ag":["小麦","乳"],"se":[],"nu":[248.0,8.9,4.1,4.2,1.2,22.0,0.5,0.0]},
+{"id":"udon","n":"うどん（ゆで・冷凍）","al":["うどん"],"c":"主食","no":"01039","src":"こむぎ ［うどん・そうめん類］ うどん ゆで","u":"玉","g":200,"d":4,"ag":["小麦"],"se":[],"nu":[95.0,2.6,0.4,1.3,0.3,6.0,0.2,0.0]},
+{"id":"yakisoba","n":"蒸し中華めん","al":["焼きそば麺"],"c":"主食","no":"01049","src":"こむぎ ［中華めん類］ 蒸し中華めん 蒸し中華めん","u":"玉","g":150,"d":5,"ag":["小麦"],"se":[],"nu":[162.0,4.9,1.7,3.1,0.3,10.0,0.4,0.0]},
+{"id":"pasta","n":"スパゲッティ","al":["パスタ"],"c":"主食","no":"01063","src":"こむぎ ［マカロニ・スパゲッティ類］ マカロニ・スパゲッティ 乾","u":"g","g":1,"d":365,"ag":["小麦"],"se":[],"nu":[347.0,12.9,1.8,5.4,0.0,18.0,1.4,0.0]},
+{"id":"shoyu","n":"しょうゆ","al":["醤油"],"c":"調味料","no":"17007","src":"＜調味料類＞ （しょうゆ類） こいくちしょうゆ","u":"小さじ","g":6,"d":0,"ag":["小麦","大豆"],"se":[],"nu":[76.0,7.7,0.0,0,14.5,29.0,1.7,0.0]},
+{"id":"miso","n":"みそ","al":["味噌"],"c":"調味料","no":"17045","src":"＜調味料類＞ （みそ類） 米みそ 淡色辛みそ","u":"小さじ","g":6,"d":0,"ag":["大豆"],"se":[],"nu":[182.0,12.5,6.0,4.9,12.4,100.0,4.0,0.0]},
+{"id":"sugar","n":"砂糖","al":[],"c":"調味料","no":"03003","src":"（砂糖類） 車糖 上白糖","u":"小さじ","g":3,"d":0,"ag":[],"se":[],"nu":[391.0,0.0,0.0,0.0,0.0,1.0,0,0.0]},
+{"id":"mirin","n":"みりん","al":[],"c":"調味料","no":"16025","src":"＜アルコール飲料類＞ （混成酒類） みりん 本みりん","u":"小さじ","g":6,"d":0,"ag":[],"se":[],"nu":[241.0,0.3,0,0,0.0,2.0,0.0,0.0]},
+{"id":"sake","n":"酒","al":["料理酒"],"c":"調味料","no":"16001","src":"＜アルコール飲料類＞ （醸造酒類） 清酒 普通酒","u":"小さじ","g":5,"d":0,"ag":[],"se":[],"nu":[107.0,0.4,0,0.0,0.0,3.0,0,0.0]},
+{"id":"oil","n":"サラダ油","al":["油"],"c":"調味料","no":"14006","src":"（植物油脂類） 調合油","u":"小さじ","g":4,"d":0,"ag":[],"se":[],"nu":[886.0,0.0,100.0,0.0,0.0,0,0.0,0.0]},
+{"id":"gomaoil","n":"ごま油","al":[],"c":"調味料","no":"14002","src":"（植物油脂類） ごま油","u":"小さじ","g":4,"d":0,"ag":["ごま"],"se":[],"nu":[890.0,0.0,100.0,0.0,0.0,1.0,0.1,0.0]},
+{"id":"salt","n":"塩","al":[],"c":"調味料","no":"17012","src":"＜調味料類＞ （食塩類） 食塩","u":"小さじ","g":6,"d":0,"ag":[],"se":[],"nu":[0.0,0.0,0.0,0.0,99.5,22.0,0,0.0]},
+{"id":"vinegar","n":"酢","al":[],"c":"調味料","no":"17015","src":"＜調味料類＞ （食酢類） 穀物酢","u":"小さじ","g":5,"d":0,"ag":["小麦"],"se":[],"nu":[25.0,0.1,0.0,0.0,0.0,2.0,0,0.0]},
+{"id":"ketchup","n":"ケチャップ","al":[],"c":"調味料","no":"17036","src":"＜調味料類＞ （トマト加工品類） トマトケチャップ","u":"小さじ","g":6,"d":0,"ag":[],"se":[],"nu":[116.0,1.6,0.2,1.7,3.1,16.0,0.5,8.0]},
+{"id":"mayo","n":"マヨネーズ","al":[],"c":"調味料","no":"17042","src":"＜調味料類＞ （ドレッシング類） 半固体状ドレッシング マヨネーズ 全卵型","u":"小さじ","g":4,"d":0,"ag":["卵","大豆"],"se":[],"nu":[668.0,1.4,76.0,0.0,1.9,8.0,0.3,0.0]},
+{"id":"starch","n":"片栗粉","al":[],"c":"調味料","no":"02034","src":"＜でん粉・でん粉製品＞ （でん粉類） じゃがいもでん粉","u":"小さじ","g":3,"d":0,"ag":[],"se":[],"nu":[338.0,0.1,0.1,0.0,0.0,10.0,0.6,0.0]},
+{"id":"flour","n":"小麦粉","al":[],"c":"調味料","no":"01015","src":"こむぎ ［小麦粉］ 薄力粉 1等","u":"小さじ","g":3,"d":0,"ag":["小麦"],"se":[],"nu":[349.0,8.3,1.5,2.5,0.0,20.0,0.5,0.0]},
+{"id":"butter","n":"バター","al":[],"c":"調味料","no":"14017","src":"（バター類） 無発酵バター 有塩バター","u":"小さじ","g":4,"d":0,"ag":["乳"],"se":[],"nu":[700.0,0.6,81.0,0.0,1.9,15.0,0.1,0.0]},
+{"id":"curry","n":"カレールウ","al":[],"c":"調味料","no":"17051","src":"＜調味料類＞ （ルウ類） カレールウ","u":"皿分","g":20,"d":0,"ag":["小麦","乳","大豆"],"se":[],"nu":[474.0,6.5,34.1,6.4,10.6,90.0,3.5,0.0]},
+{"id":"bouillon","n":"コンソメ","al":["固形ブイヨン"],"c":"調味料","no":"17027","src":"＜調味料類＞ （だし類） 固形ブイヨン","u":"個","g":5,"d":0,"ag":["小麦","乳","大豆"],"se":[],"nu":[233.0,7.0,4.3,0.3,43.2,26.0,0.4,0.0]},
+{"id":"dashi","n":"だしの素","al":["顆粒だし"],"c":"調味料","no":"17028","src":"＜調味料類＞ （だし類） 顆粒和風だし","u":"小さじ","g":3,"d":0,"ag":[],"se":[],"nu":[223.0,24.2,0.3,0.0,40.6,42.0,1.0,0.0]}
+];
+
+return { PRICE_DATE, FOODS };
+})();
+const M_recipes = (() => {
+// 内蔵レシピ。材料は1人分のグラム。
+// 1行 = 名前|役割|分|手間(1〜3)|特徴|材料|作り方（/で区切る）
+// 役割: main=主菜, one=主食こみの一品, side=副菜, soup=汁物
+// 特徴: warm=あたたかい / digest=胃にやさしい / light=さっぱり / hearty=しっかり / raw=生もの
+const R = `
+生姜焼き|main|15|1|hearty|pork_koma 100,tamanegi 60,shoga 5,shoyu 12,mirin 12,sake 5,oil 4|玉ねぎは薄切り、しょうがはすりおろす。しょうゆ・みりん・酒・しょうがを混ぜてたれを作る。/フライパンに油を熱し、豚肉を広げて中火で焼く。色が変わったら玉ねぎを加えて3分炒める。/たれを加え、肉に完全に火が通るまで煮からめる。
+豚肉と白菜の重ね蒸し|main|20|1|warm digest|pork_bara 80,hakusai 200,sake 15,dashi 1,shoyu 9|白菜と豚肉を4cm幅に切る。/鍋に白菜と豚肉を交互に重ね、酒・だしの素・水50ml（1人分）を入れる。/ふたをして中火で10〜12分、肉に火が通り白菜がくったりするまで蒸す。しょうゆをかける。
+豚肉と大根の煮物|main|35|2|warm hearty|pork_bara 80,daikon 150,shoga 4,shoyu 12,mirin 12,sugar 3,dashi 1|大根は1cm厚のいちょう切り、豚肉は4cm幅に切る。/鍋で豚肉を炒め、色が変わったら大根を加えて2分炒める。/かぶるくらいの水・だしの素・しょうが・砂糖・みりんを加え、落としぶたで15分煮る。/しょうゆを加え、大根がやわらかくなるまで5〜10分煮る。
+豚肉ともやしの蒸し煮|main|12|1|light|pork_koma 80,moyashi 150,sake 10,shoyu 9,vinegar 5,gomaoil 2|フライパンにもやしを広げ、豚肉を重ならないようにのせて酒をふる。/ふたをして中火で6〜7分、肉の赤いところがなくなるまで蒸す。/しょうゆ・酢・ごま油を混ぜてかける。
+豚肉とキャベツのみそ炒め|main|15|1|hearty|pork_koma 90,cabbage 120,piman 30,miso 14,sugar 3,sake 10,oil 4|キャベツはざく切り、ピーマンは細切りにする。みそ・砂糖・酒を混ぜる。/油を熱して豚肉を炒め、火が通ったら野菜を加えて2〜3分炒める。/合わせみそを加え、全体にからめる。
+豚キムチ|main|10|1|hearty|pork_koma 90,kimchi 80,nira 30,gomaoil 4,shoyu 3|にらは4cm長さに切る。/ごま油で豚肉を炒め、火が通ったらキムチを加えて1〜2分炒める。/にらとしょうゆを加え、さっと混ぜて火を止める。
+ポークソテー|main|15|2|hearty|pork_loin 110,tamanegi 50,ketchup 15,shoyu 6,flour 5,oil 4|豚肉は筋を切り、小麦粉を薄くまぶす。玉ねぎは薄切りにする。/油を熱し、豚肉を中火で片面3〜4分ずつ焼き、中まで火を通して取り出す。/同じフライパンで玉ねぎを炒め、ケチャップ・しょうゆ・水大さじ1を煮つめて肉にかける。
+麻婆豆腐|main|15|2|warm hearty|momen 150,pork_hiki 50,negi 20,ninniku 3,shoga 3,miso 12,shoyu 6,sugar 2,starch 3,gomaoil 4|豆腐は2cm角、ねぎ・にんにく・しょうがはみじん切りにする。/ごま油で香味野菜とひき肉を炒め、肉に完全に火を通す。/みそ・しょうゆ・砂糖・水80mlを加え、豆腐を入れて3分煮る。/同量の水で溶いた片栗粉を回し入れ、とろみをつける。
+豆腐ハンバーグ|main|25|2|digest|chicken_hiki 80,momen 80,tamanegi 30,starch 6,shoyu 9,mirin 9,oil 4|玉ねぎをみじん切りにし、水気をきった豆腐・ひき肉・片栗粉とよく混ぜて平たくまとめる。/油を熱し、中火で3分焼いて裏返し、ふたをして弱火で6〜7分焼く。竹串をさして透明な汁が出れば焼き上がり。/しょうゆ・みりんを加えて煮からめる。
+鶏の照り焼き|main|20|1|hearty|chicken_momo 120,shoyu 12,mirin 12,sugar 3,oil 2|鶏肉は厚いところを開いて厚みをそろえる。/油をひき、皮を下にして中火で7分焼く。裏返してふたをし、弱火で5分、中まで火を通す。/余分な脂をふき、しょうゆ・みりん・砂糖を加えて煮からめる。
+鶏むね肉のねぎだれ|main|20|2|light|chicken_mune 120,negi 25,shoyu 10,vinegar 8,sugar 2,gomaoil 3,starch 5,sake 5,oil 3|鶏肉は1cm厚のそぎ切りにし、酒と片栗粉をもみこむ。ねぎはみじん切りにする。/油を熱し、鶏肉を中火で片面3分ずつ、中まで白くなるまで焼く。/ねぎ・しょうゆ・酢・砂糖・ごま油を混ぜてかける。
+鶏肉ときのこの蒸し焼き|main|18|1|light digest|chicken_mune 110,shimeji 50,enoki 40,sake 15,shoyu 9,butter 4|きのこは石づきを切ってほぐす。鶏肉はそぎ切りにする。/フライパンにきのこ、鶏肉の順にのせて酒をふり、ふたをして中火で8〜10分、鶏肉の中まで火を通す。/しょうゆとバターをからめる。
+鶏と根菜の煮物|main|35|3|warm|chicken_momo 90,ninjin 40,gobo 30,renkon 40,satoimo 60,shoyu 12,mirin 12,sugar 3,dashi 1,oil 4|野菜と里芋は皮をむいて乱切り、鶏肉は一口大に切る。ごぼうとれんこんは水にさらす。/油で鶏肉を炒め、色が変わったら野菜を加えて炒める。/ひたひたの水・だしの素・砂糖・みりんで10分煮て、しょうゆを加え、やわらかくなるまで10〜12分煮る。
+ささみと水菜のサラダ|main|15|1|light digest|sasami 90,mizuna 60,tomato 60,shoyu 8,vinegar 8,gomaoil 4,sake 5|鍋に湯をわかして酒とささみを入れ、弱めの中火で7〜8分ゆでる。切って中まで白いことを確かめ、ほぐす。/水菜は4cm長さ、トマトはくし形に切る。/しょうゆ・酢・ごま油を混ぜて全体をあえる。
+チキントマト煮|main|30|2|warm hearty|chicken_momo 110,tomatokan 130,tamanegi 60,shimeji 40,ninniku 3,bouillon 2.5,ketchup 6,oil 4|玉ねぎとにんにくは薄切り、鶏肉は一口大に切る。/油で鶏肉を焼き、玉ねぎ・にんにく・しめじを加えて炒める。/トマト缶・コンソメ・ケチャップを加え、ふたをして弱めの中火で15分、鶏肉に火が通るまで煮る。
+牛肉とごぼうのしぐれ煮|main|20|2|hearty|beef_kiri 90,gobo 50,shoga 6,shoyu 12,mirin 12,sugar 3,sake 10|ごぼうはささがきにして水にさらす。しょうがは細切りにする。/鍋にしょうゆ・みりん・砂糖・酒・水50mlと、しょうが、ごぼうを入れて5分煮る。/牛肉をほぐし入れ、完全に火を通し、汁気が少なくなるまで煮る。
+肉じゃが|main|35|2|warm hearty|beef_kiri 70,jagaimo 130,tamanegi 70,ninjin 40,shoyu 13,mirin 12,sugar 4,dashi 1,oil 4|じゃがいもは一口大、にんじんは乱切り、玉ねぎはくし形に切る。/油で牛肉を炒め、野菜を加えて2分炒める。/ひたひたの水・だしの素・砂糖・みりんで10分、しょうゆを加えてさらに10分、いもがやわらかくなるまで煮る。
+牛肉とピーマンの細切り炒め|main|15|2|hearty|beef_kiri 90,piman 70,eringi 40,shoyu 10,sake 5,sugar 2,starch 4,oil 6|ピーマンとエリンギは細切りにする。牛肉に酒と片栗粉をもみこむ。/油を熱して牛肉を炒め、火が通ったら野菜を加えて2分炒める。/しょうゆと砂糖で味をつける。
+さけのホイル焼き|main|20|1|light digest|sake_fish 90,shimeji 40,tamanegi 40,butter 5,shoyu 6|玉ねぎは薄切り、しめじはほぐす。/アルミホイルに玉ねぎ、さけ、しめじ、バターをのせて包む。/フライパンに水100mlとホイルを入れ、ふたをして中火で12〜15分、さけの中まで火を通す。しょうゆをかける。
+さけとキャベツのみそ蒸し|main|20|1|warm|sake_fish 90,cabbage 120,ninjin 25,miso 14,mirin 8,sake 8,butter 4|キャベツはざく切り、にんじんは細切りにする。/フライパンに野菜とさけを入れ、みそ・みりん・酒を混ぜてかける。/ふたをして中火で10〜12分蒸し焼きにし、さけに火が通ったらバターをのせる。
+さばの塩焼き|main|15|1|light|saba 80,salt 0.8,daikon 60,shoyu 3|さばに塩をふって5分おき、出てきた水分をふく。/魚焼きグリルかフライパンで、皮と身を4〜5分ずつ、中まで火を通して焼く。/大根をすりおろして添え、しょうゆをかける。
+さばのみそ煮|main|25|2|warm hearty|saba 80,shoga 6,miso 15,sugar 5,mirin 10,sake 20|さばの皮に切れ目を入れ、熱湯をかけて水気をふく。しょうがは薄切りにする。/水80ml・酒・砂糖・みりん・しょうがを煮立て、さばを皮を上にして入れる。/落としぶたで8分煮て、みそを溶き入れ、5分煮つめる。
+ぶりの照り焼き|main|15|1|hearty|buri 90,shoyu 11,mirin 12,sugar 2,flour 4,oil 4|ぶりの水気をふき、小麦粉を薄くまぶす。/油を熱し、中火で片面3〜4分ずつ、中まで火を通して焼く。/余分な油をふき、しょうゆ・みりん・砂糖を加えて煮からめる。
+ぶり大根|main|40|3|warm hearty|buri 90,daikon 180,shoga 6,shoyu 14,mirin 12,sugar 4,sake 20|大根は2cm厚の半月切りにし、電子レンジ600Wで6分加熱する。ぶりは熱湯をかけて水気をふく。/鍋に大根・ぶり・しょうが・酒・砂糖・みりんとひたひたの水を入れ、煮立ったらあくを取る。/落としぶたで10分煮て、しょうゆを加えて10分煮る。
+たらと豆腐の鍋|main|20|1|warm digest light|tara 90,momen 120,hakusai 120,shungiku 40,dashi 2,shoyu 12,vinegar 6|白菜と春菊はざく切り、豆腐とたらは食べやすく切る。/鍋に水300ml（1人分）とだしの素をわかし、白菜を5分煮る。/たらと豆腐を加えて5〜6分、たらに火が通ったら春菊を入れる。しょうゆと酢を混ぜたたれで食べる。
+あじの塩焼き|main|18|2|light|aji 100,salt 0.8,daikon 60,shoyu 3|あじはぜいご・えら・内臓を取り、洗って水気をふき、塩をふる。/グリルで両面を5分ずつ、中まで火を通して焼く。/大根おろしを添え、しょうゆをかける。
+えびとブロッコリーの炒め物|main|15|2|light|ebi 90,broccoli 90,ninniku 3,starch 4,sake 5,salt 0.8,oil 5|えびは殻と背わたを取り、酒と片栗粉をもみこむ。ブロッコリーは小房に分けて2分ゆでる。/油でにんにくを熱し、えびを3〜4分、中まで火が通るまで炒める。/ブロッコリーと塩を加えて炒め合わせる。
+さば缶と玉ねぎの煮物|main|12|1|warm|sabakan 100,tamanegi 80,shoga 4,shoyu 5,mirin 8|玉ねぎは薄切り、しょうがは細切りにする。/鍋に玉ねぎ・しょうが・水50ml・みりんを入れて5分煮る。/さば缶（汁ごと）としょうゆを加え、3分煮る。
+ツナと小松菜の卵炒め|main|10|1|light|tuna 50,komatsuna 100,egg 75,shoyu 5,oil 4|小松菜は4cm長さに切る。卵は溶く。/油で小松菜を炒め、ツナを加える。/しょうゆをふり、卵を流し入れて大きく混ぜ、卵がかたまるまで火を通す。
+厚揚げと小松菜の煮びたし|main|12|1|warm digest|atsuage 140,komatsuna 100,shoyu 9,mirin 9,dashi 1|厚揚げは1cm厚、小松菜は4cm長さに切る。/鍋に水80ml・だしの素・みりん・しょうゆを煮立て、厚揚げを5分煮る。/小松菜を加えて2分煮る。
+チーズオムレツ|main|10|2|light|egg 100,milk 15,cheese 18,tomato 60,butter 5,ketchup 10|卵と牛乳を混ぜる。トマトは切って添える。/バターを溶かし、卵を流して大きく混ぜる。/チーズをのせて包み、卵が中までかたまるまで弱火で焼く。ケチャップをかける。
+野菜とウインナーのポトフ|main|30|1|warm digest|wiener 54,cabbage 120,jagaimo 100,ninjin 40,tamanegi 60,bouillon 3.5|野菜を大きめに切る。/鍋に野菜・コンソメ・水350mlを入れ、ふたをして15〜20分煮る。/ウインナーを加えて5分煮る。
+親子丼|one|15|2|warm digest|rice 75,chicken_momo 80,egg 75,tamanegi 60,shoyu 12,mirin 12,dashi 1|ごはんを用意する。玉ねぎは薄切り、鶏肉は小さめに切る。/水70ml・だしの素・しょうゆ・みりんを煮立て、玉ねぎと鶏肉を7〜8分、鶏肉に火が通るまで煮る。/溶き卵を回し入れ、ふたをして卵がかたまるまで火を通し、ごはんにのせる。
+カレーライス|one|40|2|warm hearty|rice 90,pork_koma 70,tamanegi 80,ninjin 40,jagaimo 80,curry 20,oil 3|ごはんを用意する。野菜は一口大に切る。/油で肉と野菜を炒め、水200mlを加えて15〜20分、野菜がやわらかくなるまで煮る。/火を止めてルウを溶かし、弱火で5分、ときどき混ぜながら煮る。
+ツナとトマトのパスタ|one|18|1|hearty|pasta 90,tuna 50,tomatokan 130,tamanegi 40,ninniku 3,bouillon 2.5,oil 4|スパゲッティを袋の表示どおりゆでる。玉ねぎとにんにくは薄切りにする。/油でにんにくと玉ねぎを炒め、トマト缶・コンソメを加えて6〜7分煮つめる。/ツナとゆでたスパゲッティを加えてあえる。
+きのことベーコンの和風パスタ|one|18|1|hearty|pasta 90,bacon 34,shimeji 60,maitake 30,horenso 50,shoyu 8,butter 6|スパゲッティを袋の表示どおりゆでる。ほうれん草は別にさっとゆでて水にとり、4cmに切る。/ベーコンときのこを炒める。/スパゲッティ・ほうれん草・ゆで汁少しを加え、しょうゆとバターをからめる。
+焼きそば|one|15|1|hearty|yakisoba 150,pork_koma 60,cabbage 80,moyashi 60,ninjin 20,shoyu 12,ketchup 6,sugar 2,oil 5|野菜を食べやすく切る。/油で豚肉を火が通るまで炒め、野菜を加えて炒める。/めんと水大さじ2を加えてほぐし、しょうゆ・ケチャップ・砂糖を混ぜて加え、炒める。
+煮込みうどん|one|15|1|warm digest|udon 200,chicken_momo 50,negi 30,egg 50,ninjin 20,dashi 3,shoyu 12,mirin 8|にんじんは薄切り、ねぎは斜め切り、鶏肉は小さめに切る。/水350ml・だしの素・みりん・しょうゆをわかし、鶏肉とにんじんを7分、火が通るまで煮る。/うどんとねぎを加えて3分煮て、溶き卵を入れて火を通す。
+卵とねぎの雑炊|one|15|1|warm digest|rice 60,egg 50,negi 25,shoga 3,dashi 2,shoyu 6|ごはんを用意して水で洗い、ぬめりを取る。ねぎは小口切り、しょうがはすりおろす。/水300ml・だしの素・しょうがを煮立て、ごはんを5分煮る。/しょうゆを入れ、溶き卵を回し入れて火を通し、ねぎをちらす。
+しらすと納豆の丼|one|5|1|digest light|rice 75,natto 45,shirasu 20,kyuri 40,shoyu 4,gomaoil 2|ごはんを用意する。きゅうりは薄切りにする。/ごはんに納豆・しらす・きゅうりをのせる。/しょうゆとごま油をかける。
+まぐろの漬け丼|one|12|1|light raw|rice 80,maguro 90,kyuri 30,shoyu 10,mirin 6|ごはんを用意する。みりんは電子レンジで30秒加熱して冷ます。/しょうゆとみりんに、生食用のまぐろを5分つける。/ごはんにのせ、薄切りのきゅうりを添える。すぐに食べる。
+チャーハン|one|12|2|hearty|rice 85,egg 50,ham 24,negi 25,shoyu 5,salt 0.8,oil 8|温かいごはんを用意する。ハムとねぎは刻む。/油を強めの中火で熱し、溶き卵、ごはんの順に入れて手早く炒める。/ハム・ねぎ・塩を加え、しょうゆを回し入れて仕上げる。
+ハムチーズトースト|one|7|1|light|bread 60,ham 24,cheese 18,tomato 60|食パンにハム・薄切りのトマト・チーズをのせる。/トースターで4〜5分、チーズが溶けるまで焼く。
+ほうれん草のおひたし|side|8|1|light digest|horenso 80,shoyu 4,dashi 0.5|ほうれん草を熱湯で1分ゆで、冷水にとる。/水気をしっかりしぼって4cmに切る。/しょうゆとだしの素を水小さじ1で溶いてあえる。
+小松菜としらすのあえもの|side|8|1|light digest|komatsuna 80,shirasu 10,gomaoil 2,shoyu 2|小松菜を1分ゆで、冷水にとって水気をしぼり4cmに切る。/しらす・ごま油・しょうゆであえる。
+キャベツの塩もみ|side|8|1|light|cabbage 80,salt 0.6,vinegar 4,gomaoil 2|キャベツを細切りにして塩をもみこみ、5分おく。/水気をしぼり、酢とごま油であえる。
+にんじんと卵の炒め物|side|10|1||ninjin 60,egg 25,shoyu 3,oil 3|にんじんを細切りにする。/油でにんじんを3分炒める。/しょうゆと溶き卵を加え、卵に火が通るまで炒める。
+大根とツナのサラダ|side|8|1|light|daikon 80,tuna 20,mayo 6,shoyu 2|大根を細切りにし、水気をきる。/ツナ・マヨネーズ・しょうゆであえる。
+ブロッコリーの塩ゆで|side|8|1|light|broccoli 70,mayo 6|ブロッコリーを小房に分ける。/熱湯で2〜3分ゆで、ざるに上げて冷ます。/マヨネーズを添える。
+もやしのナムル|side|7|1|light|moyashi 100,gomaoil 3,salt 0.7|もやしを熱湯で1〜2分ゆで、水気をきる。/ごま油と塩であえる。作り置きせず早めに食べる。
+トマトときゅうりの酢の物|side|7|1|light|tomato 70,kyuri 50,vinegar 8,sugar 2,shoyu 3|トマトは一口大、きゅうりは薄切りにする。/酢・砂糖・しょうゆを混ぜてあえる。
+かぼちゃの煮物|side|18|1|warm digest|kabocha 100,shoyu 5,mirin 6,sugar 2|かぼちゃを3cm角に切る。/皮を下にして鍋に並べ、ひたひたの水としょうゆ・みりん・砂糖を入れる。/落としぶたで弱めの中火で10〜12分煮る。
+きんぴらごぼう|side|15|2||gobo 50,ninjin 20,shoyu 6,mirin 6,gomaoil 3|ごぼうとにんじんを細切りにし、ごぼうは水にさらす。/ごま油で4分炒める。/しょうゆとみりんを加え、汁気がなくなるまで炒める。
+れんこんのきんぴら|side|12|1||renkon 70,shoyu 6,mirin 6,gomaoil 3|れんこんを薄切りにして水にさらす。/ごま油で3〜4分炒める。/しょうゆとみりんで味をからめる。
+なすの焼きびたし|side|15|1||nasu 90,shoga 3,shoyu 7,mirin 5,oil 6|なすを縦に切り、皮に切れ目を入れる。/油で両面をやわらかくなるまで焼く。/しょうゆ・みりん・水大さじ1を煮立ててかけ、しょうがをのせる。
+きのこのバター炒め|side|8|1||shimeji 45,eringi 40,butter 4,shoyu 4|きのこを食べやすくほぐす、または切る。/バターで4分、しっかり火が通るまで炒める。/しょうゆをふる。
+冷ややっこ|side|3|1|light digest|kinu 150,shoyu 4,shoga 2|豆腐の水気をきって器にのせる。/しょうがとしょうゆをかける。
+長芋の短冊|side|5|1|light digest|nagaimo 80,shoyu 4|長芋の皮をむき、細切りにする。/しょうゆをかける。
+ピーマンのツナあえ|side|7|1||piman 60,tuna 20,shoyu 3,gomaoil 1|ピーマンを細切りにし、電子レンジ600Wで1分30秒加熱する。/ツナ・しょうゆ・ごま油であえる。
+レタスとハムのサラダ|side|5|1|light|lettuce 70,ham 12,tomato 40,vinegar 5,oil 4,salt 0.4|野菜を洗って水気をきり、食べやすくする。/ハムをのせ、酢・油・塩を混ぜてかける。
+さつまいもの甘煮|side|18|1|warm|satsumaimo 90,sugar 4,shoyu 2|さつまいもを1cm厚に切って水にさらす。/ひたひたの水と砂糖・しょうゆで、やわらかくなるまで10〜12分煮る。
+白菜の浅漬け風|side|10|1|light digest|hakusai 100,salt 0.9,vinegar 3|白菜を細切りにして塩をもみ、5分おく。/水気をしぼって酢をまぶす。
+豆腐とわかめのみそ汁|soup|8|1|warm digest|kinu 60,wakame 1,miso 10,dashi 1|水150mlとだしの素をわかし、角切りの豆腐とわかめを入れて2分煮る。/火を弱めてみそを溶く。
+大根と油揚げのみそ汁|soup|12|1|warm digest|daikon 50,aburaage 8,miso 10,dashi 1|大根は細切り、油揚げは短冊に切る。/水170mlとだしの素で、大根がやわらかくなるまで6〜7分煮る。/油揚げを加えて1分煮て、みそを溶く。
+玉ねぎと卵のみそ汁|soup|10|1|warm digest|tamanegi 40,egg 25,miso 10,dashi 1|玉ねぎを薄切りにし、水170mlとだしの素で5分煮る。/みそを溶き、溶き卵を回し入れて火を通す。
+白菜ときのこのみそ汁|soup|10|1|warm digest|hakusai 60,enoki 25,miso 10,dashi 1|白菜とえのきを食べやすく切る。/水150mlとだしの素で5分煮る。/みそを溶く。
+じゃがいもと玉ねぎのみそ汁|soup|14|1|warm digest|jagaimo 50,tamanegi 30,miso 10,dashi 1|じゃがいもは薄いいちょう切り、玉ねぎは薄切りにする。/水180mlとだしの素で8分煮る。/みそを溶く。
+キャベツとにんじんのコンソメスープ|soup|12|1|warm digest|cabbage 50,ninjin 20,bouillon 2,corn 15|野菜を細切りにする。/水170mlとコンソメで7〜8分煮る。/コーンを加えて1分煮る。
+小松菜と油揚げのみそ汁|soup|8|1|warm|komatsuna 50,aburaage 8,miso 10,dashi 1|小松菜と油揚げを食べやすく切る。/水150mlとだしの素で2分煮る。/みそを溶く。
+あさりのみそ汁|soup|12|1|warm|asari 40,negi 8,miso 8|砂ぬきしたあさりをこすり洗いする。/水150mlとあさりを火にかけ、口が開いてから2分煮る。開かない貝は食べない。/みそを溶き、ねぎをちらす。`;
+
+const RECIPES = R.trim().split('\n').map((l, i) => {
+  const [n, role, t, e, tag, ing, steps] = l.split('|');
+  return {
+    id: 'r' + i, n, role, t: +t, e: +e, tag: tag.split(' ').filter(Boolean),
+    ing: ing.split(',').map(x => { const [id, g] = x.split(' '); return { id, g: +g }; }),
+    steps: steps.split('/')
+  };
+});
+// 主菜にはごはんを1人 米75g（0.5合）つける
+const RICE = { id: 'gohan', n: 'ごはん', role: 'rice', t: 0, e: 0, tag: [], ing: [{ id: 'rice', g: 75 }], steps: ['米をとぎ、炊飯器で炊く（炊く時間は調理時間に入っていません）。炊いたごはんがあれば1人 約160gを使う。'] };
+
+return { RECIPES, RICE };
+})();
+const M_logic = (() => {
+// 画面に関係ない計算だけを置く（test.mjs で確かめられるように）
+const { FOODS, PRICE_DATE } = M_data;
+const { RECIPES, RICE } = M_recipes;
+
+const F = Object.fromEntries(FOODS.map(f => [f.id, f]));
+const NUT = ['kcal', 'pro', 'fat', 'fib', 'salt', 'ca', 'fe', 'vc'];
+const NUT_JA = { kcal: 'エネルギー', pro: 'たんぱく質', fat: '脂質', fib: '食物繊維', salt: '食塩', ca: 'カルシウム', fe: '鉄', vc: 'ビタミンC' };
+const NUT_U = { kcal: 'kcal', pro: 'g', fat: 'g', fib: 'g', salt: 'g', ca: 'mg', fe: 'mg', vc: 'mg' };
+
+// 厚生労働省「日本人の食事摂取基準（2025年版）」。エネルギーは身体活動レベル「ふつう」の推定必要量（参考表2）、
+// たんぱく質・カルシウム・鉄・ビタミンCは推奨量、食物繊維・食塩は目標量（食塩は「未満」）
+const T = (kcal, pro, fib, salt, ca, fe, vc) => ({ kcal, pro, fib, salt, ca, fe, vc });
+const STD = {
+  m: { 15: T(2850, 65, 19, 7.5, 800, 9, 100), 18: T(2600, 65, 20, 7.5, 800, 7, 100), 30: T(2750, 65, 22, 7.5, 750, 7.5, 100), 50: T(2650, 65, 22, 7.5, 750, 7, 100), 65: T(2350, 60, 21, 7.5, 750, 7, 100), 75: T(2250, 60, 20, 7.5, 750, 6.5, 100) },
+  f: { 15: T(2300, 55, 18, 6.5, 650, 6.5, 100), 18: T(1950, 50, 18, 6.5, 650, 6, 100), 30: T(2050, 50, 18, 6.5, 650, 6, 100), 50: T(1950, 50, 18, 6.5, 650, 6, 100), 65: T(1850, 50, 18, 6.5, 650, 6, 100), 75: T(1750, 50, 17, 6.5, 600, 5.5, 100) }
+};
+const FE_M = { 15: 11, 18: 10, 30: 10.5, 50: 10.5 };   // 月経ありの鉄の推奨量
+const AGES = { 15: '15〜17歳', 18: '18〜29歳', 30: '30〜49歳', 50: '50〜64歳', 65: '65〜74歳', 75: '75歳以上' };
+function target(set) {
+  const sex = set.sex === 'fm' ? 'f' : set.sex, s = STD[sex] && STD[sex][set.age];
+  if (!s) return null;
+  return set.sex === 'fm' && FE_M[set.age] ? { ...s, fe: FE_M[set.age] } : s;
+}
+
+// ---------- 日付 ----------
+const DAY = 864e5;
+const ymd = d => { const x = new Date(d); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
+const at0 = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d).getTime(); };
+const addDays = (s, n) => { const d = new Date(at0(s)); d.setDate(d.getDate() + n); return ymd(d); };
+const daysTo = (s, today) => Math.round((at0(s) - at0(today)) / DAY);
+
+// ---------- 在庫 ----------
+// 1件: {k, id, n, g, exp, by:'label'（表示を読んだ）|'user'（自分で入れた）|'est'（目安）, frozen}
+const nameOf = it => F[it.id] ? F[it.id].n : it.n;
+function estExp(id, today, frozen) {
+  if (frozen) return addDays(today, 30);
+  return F[id] && F[id].d ? addDays(today, F[id].d) : null;
+}
+// 期限を過ぎたときに献立に使わないもの
+const RISKY = new Set(['肉', '魚', '卵・乳・大豆']);
+function status(it, today) {
+  if (!it.exp) return { d: null, lv: 'unknown', use: true };
+  const d = daysTo(it.exp, today), f = F[it.id];
+  if (d < 0) return { d, lv: 'over', use: !(it.by !== 'est' || !f || RISKY.has(f.c) || it.id === 'moyashi') };
+  return { d, lv: d <= 1 ? 'now' : d <= 3 ? 'soon' : 'ok', use: true };
+}
+function stockOf(pantry, today) {
+  const m = {};
+  for (const it of pantry) { if (!F[it.id] || !status(it, today).use) continue; m[it.id] = (m[it.id] || 0) + it.g; }
+  return m;
+}
+
+// ---------- 量の表し方 ----------
+function frac(x) {
+  if (x < 0.06) return '少し';
+  if (x >= 10) return String(Math.round(x));
+  const w = Math.floor(x + 1e-9), r = x - w, c = [[0, ''], [.125, '1/8'], [.25, '1/4'], [.333, '1/3'], [.5, '1/2'], [.667, '2/3'], [.75, '3/4'], [1, '+']];
+  const b = c.reduce((a, q) => Math.abs(q[0] - r) < Math.abs(a[0] - r) ? q : a);
+  if (b[1] === '+') return String(w + 1);
+  if (!b[1]) return w ? String(w) : '1/8';
+  return w ? `${w}と${b[1]}` : b[1];
+}
+function qty(id, g) {
+  const f = F[id]; if (!f) return `${Math.round(g)}g`;
+  if (f.c === '調味料') {
+    if (id === 'salt' && g < 3) return g < .9 ? `${g.toFixed(1)}g（ひとつまみ）` : `${g.toFixed(1)}g（小さじ${frac(g / 6)}）`;
+    if (f.u !== '小さじ') return `${+g.toFixed(1)}g（${frac(g / f.g)}${f.u}）`;
+    const t = g / f.g; return t >= 2.75 ? `大さじ${frac(t / 3)}` : `小さじ${frac(t)}`;
+  }
+  if (f.u === 'g' || f.u === 'ml') return `${Math.round(g)}${f.u}`;
+  return `${Math.round(g)}g（約${frac(g / f.g)}${f.u}）`;
+}
+
+// ---------- 栄養 ----------
+function nutri(ing) {
+  const o = Object.fromEntries(NUT.map(k => [k, 0])); o.veg = 0; o.unknown = [];
+  for (const { id, g, n } of ing) {
+    const f = F[id]; if (!f) { o.unknown.push(n || id); continue; }
+    NUT.forEach((k, i) => o[k] += f.nu[i] * g / 100);
+    if (f.c === '野菜' || f.c === 'きのこ') o.veg += g;
+  }
+  return o;
+}
+
+// ---------- 体調 ----------
+const CONDS = {
+  tired: { n: '疲れぎみ', want: ['pro', 'fe'], tags: { warm: 4, digest: 4 }, maxE: 1, why: '疲れぎみなので、手間が少なくたんぱく質がとれるものに' },
+  cold: { n: 'かぜっぽい', want: ['vc', 'pro'], tags: { warm: 12, digest: 10, raw: -40, hearty: -5 }, maxE: 1, why: 'かぜっぽいので、あたたかく食べやすいものに' },
+  stomach: { n: '胃腸が重い', want: [], tags: { digest: 20, hearty: -22, raw: -40, warm: 5 }, why: '胃腸が重いので、脂が少なくやさしいものに', lowFat: true },
+  bowel: { n: '便秘ぎみ', want: ['fib'], tags: {}, why: '便秘ぎみなので、食物繊維が多いものに' },
+  noapp: { n: '食欲がない', want: ['pro'], tags: { light: 12, digest: 8, hearty: -12 }, why: '食欲がないので、さっぱりしたものに' },
+  train: { n: '運動した', want: ['pro'], tags: { hearty: 5 }, why: '運動した日なので、たんぱく質を多めに' },
+  iron: { n: '鉄が気になる', want: ['fe', 'vc'], tags: {}, why: '鉄が気になるので、鉄とビタミンCが多いものに' }
+};
+
+// 食べた記録から足りない栄養を出す。1食＝1日の1/3として比べる
+// log: {d, t:'meal'|'extra', n, dishes, nut}（nut は1人分）
+function gaps(log, tgt, today) {
+  const rec = log.filter(l => { const d = daysTo(l.d, today); return d <= 0 && d > -7; });
+  const meals = rec.filter(l => l.t === 'meal').length;
+  if (!tgt || meals < 3) return { meals, ready: false, low: [], ratio: {} };
+  const ratio = {};
+  for (const k of ['kcal', 'pro', 'fib', 'ca', 'fe', 'vc', 'salt']) ratio[k] = rec.reduce((a, l) => a + (l.nut[k] || 0), 0) / (tgt[k] * meals / 3);
+  const low = ['pro', 'fib', 'ca', 'fe', 'vc'].filter(k => ratio[k] < .8).sort((a, b) => ratio[a] - ratio[b]);
+  return { meals, ready: true, ratio, low };
+}
+
+// 食べられないもの（アレルギー・苦手）
+function blocked(id, set) {
+  const f = F[id]; if (!f) return false;
+  return (set.ng || []).includes(id) || f.ag.some(a => (set.allergy || []).includes(a));
+}
+
+// ---------- 献立 ----------
+const isSeason = f => f.c === '調味料';
+function urgency(pantry, today) {
+  const urg = {};
+  for (const it of pantry) {
+    const s = status(it, today); if (!s.use || !F[it.id] || s.d == null) continue;
+    const w = s.d <= 0 ? 30 : s.d <= 1 ? 24 : s.d <= 3 ? 13 : s.d <= 5 ? 5 : 0;
+    urg[it.id] = Math.max(urg[it.id] || 0, w);
+  }
+  return urg;
+}
+// opt: {pantry, today, people, limit, effort, conds[], set, log, out[], skip[], meal}
+function plan(opt) {
+  const { pantry, today, people = 1, limit = 40, effort = 2, conds = [], set = {}, log = [], out = [], skip = [], meal } = opt;
+  const stock = stockOf(pantry, today), tgt = target(set), gap = gaps(log, tgt, today), urg = urgency(pantry, today);
+  const C = conds.map(c => CONDS[c]).filter(Boolean), want = [...new Set([...C.flatMap(c => c.want), ...gap.low])];
+  const recent = {};
+  log.forEach(l => { const d = -daysTo(l.d, today); if (d >= 0 && d < 5) (l.dishes || []).forEach(n => recent[n] = Math.max(recent[n] || 0, 5 - d)); });
+  const noRaw = C.some(c => c.tags.raw < 0);
+  const pool = RECIPES.filter(r => !r.ing.some(x => blocked(x.id, set)) && r.t <= limit && !(noRaw && r.tag.includes('raw')));
+  // 組み合わせが多いので、材料が家にあるものを先にしぼる
+  const pre = r => {
+    let s = 0;
+    for (const { id, g } of r.ing) { if (isSeason(F[id])) continue; const h = Math.min(1, (stock[id] || 0) / (g * people)); s += h * (1 + (urg[id] || 0) / 8) - (1 - h) * 1.3; }
+    for (const c of C) for (const t of r.tag) s += (c.tags[t] || 0) / 12;
+    return s - (recent[r.n] || 0) * .5;
+  };
+  const top = (role, n) => pool.filter(r => r.role === role).map(r => [pre(r), r]).sort((a, b) => b[0] - a[0]).slice(0, n).map(x => x[1]);
+  const riceOk = !blocked('rice', set), sides = [null, ...top('side', 12)], soups = [null, ...top('soup', 6)], bases = [...top('main', 16), ...top('one', 10)];
+  const ctx = { stock, urg, people, C, want, tgt, effort, recent, out, meal }, res = [];
+  for (const b of bases) for (const sd of sides) for (const sp of soups) {
+    const dishes = [b, sd, sp].filter(Boolean);
+    const time = Math.max(...dishes.map(d => d.t)) + (dishes.length - 1) * 4;   // 同時に進める前提の目安
+    if (time > limit) continue;
+    if (b.role === 'main' && riceOk) dishes.unshift(RICE);
+    const r = score(dishes, time, ctx);
+    if (!skip.includes(r.base)) res.push(r);
+  }
+  res.sort((a, b) => b.score - a.score);
+  const pick = [];
+  for (const r of res) { if (pick.some(p => p.base === r.base)) continue; pick.push(r); if (pick.length === 3) break; }
+  return { plans: pick, gap, tgt, want };
+}
+
+// 在庫と照らし合わせて、使う量・足りない量を出す
+function match(dishes, people, stock, out = []) {
+  const need = {}, used = {}, missing = [], noSeason = [];
+  for (const d of dishes) for (const x of d.ing) if (F[x.id]) need[x.id] = (need[x.id] || 0) + x.g * people;
+  for (const id in need) {
+    if (isSeason(F[id])) { if (out.includes(id)) noSeason.push(id); continue; }
+    const h = Math.min(stock[id] || 0, need[id]);
+    if (h > 0) used[id] = h;
+    if (need[id] - h > need[id] * .15) missing.push({ id, g: need[id] - h });
+  }
+  return { need, used, missing, noSeason };
+}
+
+function score(dishes, time, c) {
+  const { need, used, missing, noSeason } = match(dishes, c.people, c.stock, c.out);
+  let s = -8 * noSeason.length;
+  for (const id in used) s += Math.min(1, used[id] / need[id]) * (5 + (c.urg[id] || 0));
+  for (const m of missing) s -= (need[m.id] / c.people >= 60 ? 20 : 9) * (m.g / need[m.id]) * (m.id === 'rice' ? .5 : 1);
+  const nut = nutri(dishes.flatMap(d => d.ing));
+  const e = Math.max(...dishes.map(d => d.e)), maxE = Math.min(c.effort, ...c.C.map(x => x.maxE || 3));
+  s -= Math.max(0, e - maxE) * 14; s -= time * .12;
+  // 栄養：1食＝1日の1/3。基準が未設定のときは、おおまかな量で並べるだけ（画面に割合は出さない）
+  const t = c.tgt;
+  if (t) {
+    const q = k => nut[k] / (t[k] / 3);
+    for (const k of ['pro', 'fib', 'ca', 'fe', 'vc']) s += Math.min(1, q(k)) * (c.want.includes(k) ? 12 : 4);
+    s -= Math.max(0, q('salt') - 1) * 12; s -= Math.max(0, q('kcal') - 1.25) * 10;
+  } else {
+    const ref = { pro: 25, fib: 7, ca: 250, fe: 3, vc: 33 };
+    s += Math.min(1, nut.pro / 20) * 8; c.want.forEach(k => s += Math.min(1, nut[k] / ref[k]) * 10);
+    s -= Math.max(0, nut.salt - 2.5) * 5;
+  }
+  s += Math.min(1, nut.veg / 120) * 10;
+  for (const x of c.C) {
+    for (const d of dishes) for (const g of d.tag) s += (x.tags[g] || 0) / Math.max(1, dishes.length - 1);
+    if (x.lowFat) s -= Math.max(0, nut.fat - 15) * .8;
+  }
+  if (c.meal === 'asa') s -= dishes.filter(d => d.tag.includes('hearty')).length * 6;
+  for (const d of dishes) s -= (c.recent[d.n] || 0) * 5;
+  // 同じ食材ばかりにしない
+  const cnt = {};
+  dishes.forEach(d => d.ing.forEach(x => { if (!isSeason(F[x.id])) cnt[x.id] = (cnt[x.id] || 0) + 1; }));
+  Object.values(cnt).forEach(n => s -= (n - 1) * 7);
+  const base = dishes.find(d => d.role === 'main' || d.role === 'one');
+  return { base: base.id, dishes, time, effort: e, score: s, used, missing, noSeason, nut, urgent: Object.keys(used).filter(id => (c.urg[id] || 0) >= 13) };
+}
+
+// 食べたあとに在庫を減らす（期限の早いものから）
+function consume(pantry, dishes, people, today) {
+  const need = {};
+  for (const d of dishes) for (const x of d.ing) if (F[x.id] && !isSeason(F[x.id])) need[x.id] = (need[x.id] || 0) + x.g * people;
+  const all = pantry.map(x => ({ ...x })).sort((a, b) => (a.exp || '9') < (b.exp || '9') ? -1 : 1), hit = new Set();
+  for (const it of all) {
+    if (!need[it.id] || !status(it, today).use) continue;
+    const g = Math.min(it.g, need[it.id]); it.g -= g; need[it.id] -= g; hit.add(it);
+  }
+  return all.filter(it => !hit.has(it) || it.g > Math.max(1, F[it.id].g * .04));
+}
+
+// ---------- 買い物 ----------
+// prices: [{id, per100, d}] 自分で入れた値段・チラシから読んだ値段
+function priceOf(id, prices, today) {
+  const f = F[id], mine = prices.filter(p => p.id === id).sort((a, b) => a.d < b.d ? 1 : -1);
+  const now = mine.find(p => daysTo(p.d, today) >= -3);
+  const old = mine.filter(p => p !== now).map(p => p.per100).sort((a, b) => a - b);
+  const own = old.length >= 2, usual = own ? old[Math.floor(old.length / 2)] : f && f.p;
+  if (now) return { y: now.per100, src: 'mine', d: now.d, ratio: usual ? now.per100 / usual : null, vs: own ? 'いつもの値段' : '全国平均' };
+  if (f && f.p) return { y: f.p, src: 'maff', d: PRICE_DATE, ratio: daysTo(PRICE_DATE, today) >= -35 && f.r ? f.r : null, vs: '平年' };
+  if (mine[0]) return { y: mine[0].per100, src: 'mine', d: mine[0].d, ratio: null };
+  return { y: null, ratio: null };
+}
+// 1回に買う量の目安
+const PACK = { rice: 2000, milk: 1000, egg: 500, yogurt: 400, pasta: 500, wakame: 20, bread: 360, kimchi: 200, banana: 400, cheese: 126, bacon: 70, ham: 48, wiener: 108, ebi: 120, asari: 200, sasami: 180, shiitake: 72, natto: 135, shoga: 36, ninniku: 36 };
+function buyAmount(id, people) {
+  const f = F[id];
+  if (PACK[id]) return PACK[id];
+  if (['hakusai', 'cabbage', 'daikon', 'kabocha'].includes(id)) return people > 2 ? f.g : f.g / (id === 'hakusai' || id === 'kabocha' ? 4 : 2);
+  if (f.u === 'g') return Math.max(200, 100 * people);
+  if (f.u === '切れ') return f.g * Math.max(2, people);
+  if (f.c === 'きのこ') return f.g * Math.max(1, Math.ceil(people / 2));
+  if (f.g < 60) return f.g * Math.ceil(120 / f.g);
+  return f.g * Math.max(1, Math.ceil(people * 100 / f.g));
+}
+// いつも切らしたくないもの（設定で変えられる）と、残りが少ないとみなす量
+const STAPLES = ['rice', 'egg', 'milk', 'tamanegi', 'ninjin', 'momen', 'natto'];
+const lowLine = (id, people) => id === 'rice' ? 225 * people : id === 'milk' ? 200 * people : Math.max(F[id].g, 60 * people);
+
+// 1回に食べる量の目安。栄養がどれだけ補えるかを比べるときに使う
+const SERVE = { milk: 200, yogurt: 120, wakame: 2, cheese: 18, shirasu: 15, kimchi: 40, aburaage: 20, natto: 45, egg: 50, shoga: 5, ninniku: 5, bacon: 34, ham: 24, wiener: 54, chikuwa: 30, maguro: 80 };
+const serve = f => SERVE[f.id] || (f.c === '肉' || f.c === '魚' ? 90 : f.c === '果物' ? 100 : 80);
+const GENTLE = ['kinu', 'udon', 'tara', 'daikon', 'sasami', 'egg'], EASY = ['udon', 'kinu', 'egg', 'yogurt', 'mikan', 'banana'];
+
+function shopping(opt) {
+  const { pantry, today, people = 1, conds = [], set = {}, log = [], prices = [], out = [], menu = null, budget = null, staples = STAPLES } = opt;
+  const stock = stockOf(pantry, today), tgt = target(set), gap = gaps(log, tgt, today), month = +today.slice(5, 7), C = conds.map(c => CONDS[c]).filter(Boolean);
+  const ref = tgt || { pro: 60, fib: 19, ca: 700, fe: 7, vc: 100 };
+  const list = [];
+  for (const id of out) if (F[id] && !blocked(id, set)) list.push({ id, g: null, score: 60, must: true, why: [['stock', '切れている']], price: priceOf(id, prices, today) });
+  const miss = {}; if (menu) menu.missing.forEach(m => miss[m.id] = m.g);
+  const lowFat = C.some(c => c.lowFat), noRaw = C.some(c => c.tags.raw < 0);
+  for (const f of FOODS) {
+    if (f.c === '調味料' || blocked(f.id, set)) continue;
+    const have = stock[f.id] || 0, line = lowLine(f.id, people), st = staples.includes(f.id), why = [];
+    let s = 0, must = false, g = buyAmount(f.id, people);
+    if (miss[f.id]) { why.push(['menu', '選んだ献立に足りない']); s += 50; must = true; g = Math.max(miss[f.id], g); }
+    if (st && have < line) { why.push(['stock', have > 0 ? `残り少ない（${qty(f.id, have)}）` : '家にない']); s += 32; must = must || have <= 0; }
+    if (!miss[f.id] && have >= line * (st ? 1 : .8)) continue;         // 足りているものはすすめない
+    const rich = k => f.nu[NUT.indexOf(k)] * serve(f) / 100 / ref[k];
+    for (const k of gap.low) if (rich(k) >= .15) { why.push(['nut', `最近${NUT_JA[k]}が足りない`]); s += 14 + Math.min(.6, rich(k)) * 20; }
+    for (const c of C) for (const k of c.want) if (rich(k) >= .2 && !(k === 'pro' && f.nu[2] > 12)) { why.push(['cond', `${c.n}→${NUT_JA[k]}が多い`]); s += 10 + Math.min(.6, rich(k)) * 12; }
+    if (conds.includes('stomach') && GENTLE.includes(f.id)) { why.push(['cond', '胃腸が重い→脂が少なめ']); s += 18; }
+    if ((conds.includes('noapp') || conds.includes('cold')) && EASY.includes(f.id)) { why.push(['cond', '食べやすい']); s += 10; }
+    const price = priceOf(f.id, prices, today), r = price.ratio;
+    if (r && r <= .93) { why.push(['price', `${price.vs}より${Math.round((1 - r) * 100)}%安い`]); s += 10 + (1 - r) * 50; }
+    if (f.se.includes(month)) { why.push(['season', '旬']); s += 9; }
+    if (r && r >= 1.1) { if (why.length) why.push(['high', `${price.vs}より${Math.round((r - 1) * 100)}%高い`]); s -= (r - 1) * 45; }
+    if (!miss[f.id]) { if (lowFat && f.nu[2] > 15) s -= 30; if (noRaw && f.id === 'maguro') s -= 40; if (have > 0 && !st) s -= 8; }
+    if (!why.some(w => w[0] !== 'high') || (!must && s < 9)) continue;
+    list.push({ id: f.id, g, score: s, must, why, price });
+  }
+  list.sort((a, b) => b.must - a.must || b.score - a.score);
+  // 種類がかたよらないように、予算とあわせて選ぶ
+  const pick = [], per = {}; let sum = 0, unknown = 0;
+  for (const x of list) {
+    const c = F[x.id].c; x.yen = x.price.y == null || x.g == null ? null : Math.round(x.price.y * x.g / 100);
+    if (!x.must) { if (pick.length >= 12 || (per[c] || 0) >= (c === '野菜' ? 4 : 2)) continue; if (budget && x.yen != null && sum + x.yen > budget) continue; }
+    per[c] = (per[c] || 0) + 1; pick.push(x); if (x.yen == null) unknown++; else sum += x.yen;
+  }
+  return { items: pick, sum, unknown, gap, over: !!budget && sum > budget };
+}
+
+// 入力した名前から食材を見つける
+const norm = s => String(s || '').normalize('NFKC').toLowerCase().replace(/[\s　・（）()]/g, '').replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
+function find(q) {
+  const x = norm(q); if (!x) return [];
+  const sc = f => Math.max(...[f.n, ...f.al].map(norm).map(n => n === x ? 3 : n.startsWith(x) ? 2 : n.includes(x) ? 1 : 0));
+  return FOODS.map(f => [sc(f), f]).filter(a => a[0]).sort((a, b) => b[0] - a[0]).map(a => a[1]);
+}
+
+return { F, NUT, NUT_JA, NUT_U, AGES, target, ymd, addDays, daysTo, nameOf, estExp, status, stockOf, frac, qty, nutri, CONDS, gaps, blocked, urgency, plan, match, consume, priceOf, buyAmount, STAPLES, lowLine, shopping, find };
+})();
+const M_app = (() => {
+const { FOODS, PRICE_DATE } = M_data;
+const L = M_logic;
+const { F } = L;
+
+// ---------- 保存（この端末のブラウザの中だけ） ----------
+const KEY = 'gohan.v1', $ = id => document.getElementById(id);
+const INIT = { pantry: [], log: [], prices: [], out: [], shop: {}, hide: {}, menu: null, staples: L.STAPLES, conds: [], condDay: '', people: 1, limit: 30, effort: 2, budget: '', set: { sex: '', age: '', allergy: [], ng: [] } };
+const get = k => { try { return localStorage.getItem(k); } catch { return null; } };
+let S = structuredClone(INIT);
+try { const v = JSON.parse(get(KEY)); if (v) S = { ...S, ...v, set: { ...S.set, ...v.set } }; } catch { /* こわれた記録は使わない */ }
+delete S.agreed; delete S.set.model;
+try { localStorage.removeItem('ckey'); } catch { /* 前の版のAPIキーは使わないので消す */ }
+let saveFailed = false;
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { if (!saveFailed) toast('この端末に保存できませんでした。画面を閉じると記録が消えます。'); saveFailed = true; } }
+const today = () => L.ymd(Date.now());
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const md = s => `${+s.slice(5, 7)}/${+s.slice(8, 10)}`;
+if (S.condDay !== today()) { S.conds = []; S.condDay = today(); }   // 体調は毎日えらび直す
+
+let tab = 'today', skip = [], plans = [], meal = (h => h < 10 ? 'asa' : h < 15 ? 'hiru' : 'yoru')(new Date().getHours());
+
+// ---------- 共通の部品 ----------
+let toastT;
+function toast(msg, undo) {
+  const t = $('toast'); t.innerHTML = `<span>${esc(msg)}</span>${undo ? '<button>元に戻す</button>' : ''}`; t.hidden = false;
+  const host = $('dlg').open ? $('dlg') : document.body; host.append(t);
+  if (undo) t.querySelector('button').onclick = () => { t.hidden = true; undo(); };
+  clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, undo ? 9000 : 4500);
+}
+// 変える前の状態を取っておき、「元に戻す」で戻せるようにする
+function change(msg, fn) { const old = structuredClone(S); fn(); save(); draw(); toast(msg, () => { S = old; save(); draw(); }); }
+let onClose = null;
+function dialog(html, setup, closed) { const d = $('dlg'); if (onClose) { onClose(); onClose = null; } $('dlgin').innerHTML = html; onClose = closed || null; if (!d.open) d.showModal(); d.scrollTop = 0; d.querySelectorAll('[data-x]').forEach(b => b.onclick = () => d.close()); setup && setup($('dlgin')); }
+$('dlg').addEventListener('close', () => { if (onClose) { onClose(); onClose = null; } document.body.append($('toast')); });
+$('dlg').addEventListener('click', e => { if (e.target === $('dlg') && !$('dlg').dataset.lock) $('dlg').close(); });
+const opts = (o, v) => Object.entries(o).map(([k, n]) => `<option value="${esc(k)}"${String(k) === String(v) ? ' selected' : ''}>${esc(n)}</option>`).join('');
+const leftTag = it => {
+  const s = L.status(it, today()), est = it.by === 'est' ? '目安 ' : '';
+  if (s.d == null) return '<span class="tag">期限わからない</span>';
+  const t = s.d < 0 ? `${est}${-s.d}日すぎた` : s.d === 0 ? `${est}今日まで` : `${est}あと${s.d}日`;
+  return `<span class="tag ${s.lv}">${t}</span>`;
+};
+const FIRST = { kcal: 0, pro: 1, fat: 1, fib: 1, salt: 1, ca: 0, fe: 1, vc: 0 };
+const fmt = (k, v) => `${v.toFixed(FIRST[k])}${L.NUT_U[k]}`;
+
+// ---------- 今日の献立 ----------
+function drawToday(m) {
+  m.className = 'two';
+  const t = today(), urgent = S.pantry.map(it => [L.status(it, t), it]).filter(([s]) => s.d != null && s.d <= 3).sort((a, b) => a[0].d - b[0].d);
+  const bad = urgent.filter(([s]) => !s.use), soon = urgent.filter(([s]) => s.use);
+  m.innerHTML = `<div class="col">
+    ${bad.length ? `<section class="card"><h2>期限が過ぎています</h2><p class="sub">献立には使いません。食べずに、表示と状態を確かめてください。</p><ul class="list">${bad.map(([, it]) => `<li><span class="body">${esc(L.nameOf(it))} ${leftTag(it)}</span><button data-drop="${it.k}">捨てた</button></li>`).join('')}</ul></section>` : ''}
+    <section class="card"><h2>早く食べたいもの</h2>${soon.length ? `<div class="chips">${soon.map(([, it]) => `<span>${esc(L.nameOf(it))} ${leftTag(it)}</span>`).join('')}</div>` : `<p class="sub">${S.pantry.length ? '3日以内に期限が来るものはありません。' : '食材がまだ入っていません。'}</p>`}
+      <button class="pri" data-bulk>食材をまとめて入れる</button></section>
+    <section class="card"><h2>今日の体調</h2><div class="chips" id="conds">${Object.entries(L.CONDS).map(([k, c]) => `<button data-c="${k}" aria-pressed="${S.conds.includes(k)}">${c.n}</button>`).join('')}</div>
+      <p class="sub">えらばなければ「ふつう」として考えます。体調が悪いのが続くときは、医療機関に相談してください。</p></section>
+    <section class="card"><h2>条件</h2><div class="grid2">
+      <label>いつ<select id="meal">${opts({ asa: '朝ごはん', hiru: '昼ごはん', yoru: '夜ごはん' }, meal)}</select></label>
+      <label>人数<select id="people">${opts(Object.fromEntries([1, 2, 3, 4, 5, 6].map(i => [i, i + '人'])), S.people)}</select></label>
+      <label>調理時間<select id="limit">${opts({ 10: '10分まで', 15: '15分まで', 20: '20分まで', 30: '30分まで', 45: '45分まで', 60: '60分まで' }, S.limit)}</select></label>
+      <label>手間<select id="effort">${opts({ 1: 'かんたんに', 2: 'ふつう', 3: '手をかける' }, S.effort)}</select></label></div><button class="pri jump" id="jump">この条件の献立を見る</button></section>
+  </div><div class="col" id="plans"></div>`;
+  m.querySelectorAll('#conds button').forEach(b => b.onclick = () => { const k = b.dataset.c; S.conds = S.conds.includes(k) ? S.conds.filter(x => x !== k) : [...S.conds, k]; S.condDay = today(); skip = []; save(); b.setAttribute('aria-pressed', S.conds.includes(k)); drawPlans(); });
+  for (const id of ['people', 'limit', 'effort']) $(id).onchange = e => { S[id] = +e.target.value; skip = []; if (id === 'people') S.menu = null; save(); drawPlans(); };
+  $('meal').onchange = e => { meal = e.target.value; skip = []; drawPlans(); };
+  m.querySelectorAll('[data-drop]').forEach(b => b.onclick = () => { const it = S.pantry.find(x => x.k === b.dataset.drop); change(`${L.nameOf(it)}を一覧から消しました`, () => S.pantry = S.pantry.filter(x => x !== it)); });
+  $('jump').onclick = () => $('plans').scrollIntoView({ block: 'start' });
+  drawPlans();
+}
+function reasons(p) {
+  const a = [];
+  if (p.urgent.length) a.push(`<span class="tag soon">期限が近い：${p.urgent.map(id => esc(F[id].n)).join('・')}</span>`);
+  a.push(`<span class="tag">約${p.time}分</span><span class="tag">手間 ${['', 'かんたん', 'ふつう', '手がかかる'][p.effort]}</span>`);
+  a.push(p.missing.length ? '' : '<span class="tag good">買い足しなし</span>');
+  return a.join(' ');
+}
+function drawPlans() {
+  const box = $('plans'); if (!box) return;
+  const r = L.plan({ pantry: S.pantry, today: today(), people: S.people, limit: S.limit, effort: S.effort, conds: S.conds, set: S.set, log: S.log, out: S.out, skip, meal });
+  plans = r.plans;
+  const why = [...S.conds.map(c => L.CONDS[c].why), ...(r.gap.low.length ? [`この1週間の記録で少なめの${r.gap.low.slice(0, 2).map(k => L.NUT_JA[k]).join('・')}を補えるように`] : [])];
+  const noStock = !S.pantry.length;
+  box.innerHTML = `<div class="between"><h2>${{ asa: '朝', hiru: '昼', yoru: '夜' }[meal]}ごはんの献立</h2><span class="sub">${S.people}人分</span></div>
+    ${why.length ? `<p class="note">${esc(why.join('。'))}えらんでいます。</p>` : ''}
+    ${noStock ? '<p class="note warn">食材が入っていないので、すべて買う前提の献立です。「食材をまとめて入れる」から入れると、家にあるもので考えます。</p>' : ''}
+    ${plans.map((p, i) => `<section class="card plan${i === 0 ? ' best' : ''}">
+      <div class="between"><span class="sub">${i === 0 ? 'いちばんのおすすめ' : '別の案'}</span></div>
+      <ul class="dish">${p.dishes.map(d => `<li${d.role === 'rice' ? ' class="rice"' : ''}>${esc(d.n)}</li>`).join('')}</ul>
+      <div>${reasons(p)}</div>
+      ${p.missing.length ? `<p class="sub">足りないもの：${p.missing.map(x => `${esc(F[x.id].n)} ${esc(L.qty(x.id, x.g))}`).join('、')}</p>` : ''}
+      ${p.noSeason.length ? `<p class="sub">切れている調味料を使います：${p.noSeason.map(id => esc(F[id].n)).join('、')}</p>` : ''}
+      <p class="sub">1人分 ${fmt('kcal', p.nut.kcal)}　たんぱく質 ${fmt('pro', p.nut.pro)}　野菜・きのこ ${Math.round(p.nut.veg)}g　食塩 ${fmt('salt', p.nut.salt)}</p>
+      <div class="row"><button class="pri" data-cook="${i}">作り方を見る</button>${p.missing.length ? `<button data-need="${i}">足りないものを買い物へ</button>` : ''}</div></section>`).join('') || '<p class="card">この条件に合う献立が見つかりませんでした。調理時間をのばすか、設定の「食べられないもの」を確かめてください。</p>'}
+    <div class="row"><button id="other">ほかの案を見る</button></div>
+    <p class="sub">献立は、アプリに入っているレシピから、この端末の中だけで選んでいます（通信なし・無料）。</p>`;
+  box.querySelectorAll('[data-cook]').forEach(b => b.onclick = () => cook(plans[b.dataset.cook]));
+  box.querySelectorAll('[data-need]').forEach(b => b.onclick = () => { const p = plans[b.dataset.need]; S.menu = { n: p.dishes.filter(d => d.role !== 'rice').map(d => d.n).join('、'), missing: p.missing, d: today() }; save(); go('shop'); });
+  $('other').onclick = () => { if (!r.plans.length) { skip = []; toast('最初の案に戻りました'); } else skip.push(...r.plans.map(p => p.base)); drawPlans(); box.scrollIntoView({ block: 'start' }); if (!plans.length) { skip = []; drawPlans(); toast('ほかの案はここまでです。最初に戻りました'); } };
+}
+function nutTable(n) {
+  const t = L.target(S.set);
+  return `<div class="bars">${['kcal', 'pro', 'fib', 'ca', 'fe', 'vc', 'salt'].map(k => {
+    if (!t) return `<div class="bar" style="grid-template-columns:1fr auto"><span>${L.NUT_JA[k]}</span><span class="num">${fmt(k, n[k])}</span></div>`;
+    const r = n[k] / (t[k] / 3); return bar(L.NUT_JA[k], r, `${fmt(k, n[k])}（${Math.round(r * 100)}%）`, k);
+  }).join('')}</div><p class="sub">${t ? '％は、1日の基準の3分の1（1食分）に対する割合です。食塩は「これ未満に」の値です。' : '設定で「栄養の基準」をえらぶと、1食分に対する割合も出ます。'}生の材料から計算した目安で、調理で減る分は入っていません。${n.unknown.length ? `<br>栄養がわからず計算に入っていないもの：${esc(n.unknown.join('、'))}` : ''}</p>`;
+}
+const bar = (n, r, txt, k) => `<div class="bar ${k === 'salt' || k === 'kcal' ? (r > (k === 'salt' ? 1 : 1.3) ? 'hi' : '') : r < .8 ? 'low' : ''}"><span>${n}</span><i><b style="width:${Math.min(100, r * 100)}%"></b></i><span class="num">${txt}</span></div>`;
+function cook(p) {
+  dialog(`<h2>${esc(p.dishes.filter(d => d.role !== 'rice').map(d => d.n).join('、'))}</h2><div>${reasons(p)}</div>
+    ${p.dishes.map(d => `<section><h3>${esc(d.n)}</h3><table>${d.ing.map(x => `<tr><td>${esc(F[x.id] ? F[x.id].n : x.n)}</td><td>${esc(L.qty(x.id, x.g * S.people))}</td></tr>`).join('')}</table><ol class="steps">${d.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol></section>`).join('')}
+    <p class="sub">材料は${S.people}人分です。手順の中の水の量は1人分なので、人数に合わせて増やしてください。人数が多いと加熱時間は長くなります。肉・魚・卵は中まで火が通ったか確かめてください。市販の調味料や加工品のアレルギーは、必ず商品の表示を確かめてください。</p>
+    <h3>1人分の栄養</h3>${nutTable(p.nut)}
+    <div class="foot"><button data-x>閉じる</button><button class="pri" id="ate">食べた（食材を減らす）</button></div>`, el => {
+    el.querySelector('#ate').onclick = () => {
+      $('dlg').close();
+      change('記録して、使った食材を減らしました', () => {
+        S.pantry = L.consume(S.pantry, p.dishes, S.people, today());
+        S.log.push({ k: uid(), d: today(), t: 'meal', meal, n: p.dishes.map(d => d.n).join('、'), dishes: p.dishes.filter(d => d.role !== 'rice').map(d => d.n), nut: Object.fromEntries([...L.NUT, 'veg'].map(k => [k, +p.nut[k].toFixed(2)])) });
+        S.log = S.log.slice(-400); S.menu = null; skip = [];
+      });
+    };
+  });
+}
+
+// ---------- まとめて入れる ----------
+const foodOpts = id => `<option value="other"${F[id] ? '' : ' selected'}>その他（表にない食材）</option>` + FOODS.filter(f => f.c !== '調味料').map(f => `<option value="${f.id}"${f.id === id ? ' selected' : ''}>${esc(f.n)}</option>`).join('');
+const lot = x => ({ k: uid(), id: F[x.id] ? x.id : 'other', n: F[x.id] ? F[x.id].n : x.n, g: x.g, exp: x.exp || L.estExp(x.id, today(), x.frozen), by: x.exp ? (x.exp === x.read ? 'label' : 'user') : F[x.id] ? 'est' : null, frozen: !!x.frozen, d: today() });
+const cnt = f => f && !['g', 'ml'].includes(f.u);   // 個・本などで数えるか
+let pick = {};   // えらんだ食材 id → 量（数えるものは個数、ほかはg）
+function bulk() {
+  pick = {};
+  const cats = {}; FOODS.filter(f => f.c !== '調味料').forEach(f => (cats[f.c] ||= []).push(f));
+  dialog(`<h2>食材をまとめて入れる</h2><p class="sub">家にある食材や買ってきた食材を押してえらび、量を確かめて「入れる」を押します。期限は保存日数の目安が入ります（あとで「食材」から直せます）。</p>
+    <label>名前でさがす<input id="q" autocomplete="off" placeholder="例：にんじん"></label>
+    <div id="cats">${Object.entries(cats).map(([c, a]) => `<section data-cat><h3>${esc(c)}</h3><div class="chips">${a.map(f => `<button type="button" data-p="${f.id}" aria-pressed="false">${esc(f.n)}</button>`).join('')}</div></section>`).join('')}</div>
+    <p class="sub" id="none" hidden>見つかりません。「食材」の「1つずつ入れる」で、表にない食材も入れられます。</p>
+    <div id="picked"></div>
+    <div class="foot"><button data-x>やめる</button><button class="pri" id="add" disabled>入れる</button></div>`, el => {
+    const q = s => el.querySelector(s);
+    const list = () => {
+      const ids = Object.keys(pick); q('#add').disabled = !ids.length; q('#add').textContent = ids.length ? `${ids.length}種類を入れる` : '入れる';
+      q('#picked').innerHTML = ids.length ? `<h3>えらんだ食材</h3><ul class="list">${ids.map(id => { const f = F[id]; return `<li><span class="body">${esc(f.n)}${cnt(f) ? `<br><span class="sub">1${esc(f.u)} 約${f.g}g</span>` : ''}</span><input data-g="${id}" type="number" inputmode="decimal" min="0" step="any" value="${pick[id]}" style="width:6.5em" aria-label="${esc(f.n)}の量"><span style="width:2.6em">${esc(cnt(f) ? f.u : f.u === 'ml' ? 'ml' : 'g')}</span><button class="link" data-r="${id}" aria-label="${esc(f.n)}を外す">外す</button></li>`; }).join('')}</ul>` : '';
+      q('#picked').querySelectorAll('[data-g]').forEach(i => i.oninput = () => pick[i.dataset.g] = +i.value);
+      q('#picked').querySelectorAll('[data-r]').forEach(b => b.onclick = () => { delete pick[b.dataset.r]; el.querySelector(`[data-p="${b.dataset.r}"]`).setAttribute('aria-pressed', 'false'); list(); });
+    };
+    el.querySelectorAll('[data-p]').forEach(b => b.onclick = () => {
+      const id = b.dataset.p, f = F[id];
+      if (pick[id] != null) delete pick[id]; else { const g = L.buyAmount(id, S.people); pick[id] = cnt(f) ? +(g / f.g).toFixed(2) : Math.round(g); }
+      b.setAttribute('aria-pressed', pick[id] != null); list();
+    });
+    q('#q').oninput = e => {
+      const v = e.target.value.trim(), hit = new Set(L.find(v).map(f => f.id));
+      el.querySelectorAll('[data-p]').forEach(b => b.hidden = !!v && !hit.has(b.dataset.p));
+      el.querySelectorAll('[data-cat]').forEach(c => c.hidden = ![...c.querySelectorAll('[data-p]')].some(b => !b.hidden));
+      q('#none').hidden = !v || hit.size > 0;
+    };
+    q('#add').onclick = () => {
+      const rows = Object.entries(pick).map(([id, v]) => ({ id, g: cnt(F[id]) ? v * F[id].g : v })).filter(x => x.g > 0);
+      if (!rows.length) return toast('量を入れてください');
+      $('dlg').close(); change(`${rows.length}種類を食材に入れました`, () => S.pantry.push(...rows.map(lot)));
+    };
+  });
+}
+
+// ---------- 食材 ----------
+function drawStock(m) {
+  m.className = '';
+  const t = today(), cats = {};
+  [...S.pantry].sort((a, b) => (a.exp || '9') < (b.exp || '9') ? -1 : 1).forEach(it => (cats[F[it.id] ? F[it.id].c : 'その他'] ||= []).push(it));
+  m.innerHTML = `<section class="card"><h2>食材を入れる</h2><div class="row"><button class="pri" data-bulk>まとめて入れる</button><button id="hand">1つずつ入れる（期限・冷凍も）</button></div></section>
+    ${S.pantry.length ? Object.entries(cats).map(([c, a]) => `<section class="card"><h2>${esc(c)}</h2><ul class="list">${a.map(it => `<li><button class="tap" data-e="${it.k}"><span class="body">${esc(L.nameOf(it))}${it.frozen ? ' <span class="tag">冷凍</span>' : ''}<br><span class="sub">${esc(L.qty(it.id, it.g))}</span></span>${leftTag(it)}</button></li>`).join('')}</ul></section>`).join('') : '<p class="card sub">まだ何も入っていません。「まとめて入れる」から入れてください。</p>'}
+    <section class="card"><h2>調味料</h2><p class="sub">ふだんは「ある」として献立を考えます。切れたものを押すと、買い物に入ります。</p><div class="chips">${FOODS.filter(f => f.c === '調味料').map(f => `<button data-o="${f.id}" aria-pressed="${S.out.includes(f.id)}">${esc(f.n)}${S.out.includes(f.id) ? ' 切れた' : ''}</button>`).join('')}</div></section>
+    <p class="sub">「目安」は、入れた日からの一般的な保存日数です。商品の表示と、におい・見た目を優先してください。</p>`;
+  $('hand').onclick = () => edit(null);
+  m.querySelectorAll('[data-e]').forEach(b => b.onclick = () => edit(S.pantry.find(x => x.k === b.dataset.e)));
+  m.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { const id = b.dataset.o; S.out = S.out.includes(id) ? S.out.filter(x => x !== id) : [...S.out, id]; save(); drawStock(m); bindBulk(); m.querySelector(`[data-o="${id}"]`).focus({ preventScroll: true }); });
+}
+function edit(it) {
+  const isNew = !it, x = it || { id: 'egg', g: 500, exp: '', by: null };
+  dialog(`<h2>${isNew ? '食材を入れる' : esc(L.nameOf(x))}</h2>
+    ${isNew ? '<label>名前でさがす<input id="q" autocomplete="off" placeholder="例：にんじん"></label>' : ''}
+    <label>食材<select id="id">${foodOpts(x.id)}</select></label><label id="nm" ${x.id === 'other' ? '' : 'hidden'}>名前<input id="n" maxlength="30" value="${esc(x.n || '')}"></label>
+    <div class="edit"><div class="f"><label id="cl">個数<input id="c" type="number" inputmode="decimal" min="0" step="any"></label><label>重さ（g）<input id="g" type="number" inputmode="decimal" min="0" step="any" value="${Math.round(x.g)}"></label></div></div>
+    <label>期限（空なら保存日数の目安を使う）<input id="e" type="date" value="${x.by && x.by !== 'est' ? x.exp || '' : ''}"></label>
+    <label class="ck"><input id="z" type="checkbox" ${x.frozen ? 'checked' : ''}>冷凍している（目安は30日）</label>
+    <div class="foot">${isNew ? '' : '<button class="danger" id="del">なくなった</button>'}<button data-x>やめる</button><button class="pri" id="ok">${isNew ? '入れる' : '保存する'}</button></div>`, el => {
+    const q = s => el.querySelector(s), id = q('#id'), g = q('#g'), c = q('#c');
+    const unit = first => { const f = F[id.value]; q('#nm').hidden = !!f; const cnt = f && !['g', 'ml'].includes(f.u); q('#cl').hidden = !cnt; if (cnt) { q('#cl').firstChild.textContent = `${f.u}の数（1${f.u} 約${f.g}g）`; if (first) c.value = +(g.value / f.g).toFixed(2); else { c.value = 1; g.value = f.g; } } else if (!first) g.value = f ? L.buyAmount(f.id, 1) : 100; };
+    unit(true); id.onchange = () => unit(false); c.oninput = () => { if (F[id.value]) g.value = Math.round(c.value * F[id.value].g); }; g.oninput = () => { if (F[id.value]) c.value = +(g.value / F[id.value].g).toFixed(2); };
+    if (isNew) q('#q').oninput = e => { const f = L.find(e.target.value).find(f => f.c !== '調味料'); if (f) { id.value = f.id; unit(false); } else if (e.target.value.trim()) { id.value = 'other'; q('#n').value = e.target.value.trim(); unit(false); } };
+    q('#ok').onclick = () => {
+      const v = { id: id.value, n: q('#n').value.trim(), g: +g.value, exp: q('#e').value, frozen: q('#z').checked };
+      if (!(v.g > 0)) return toast('量を入れてください'); if (v.id === 'other' && !v.n) return toast('名前を入れてください');
+      $('dlg').close();
+      change(isNew ? '食材に入れました' : '直しました', () => {
+        if (isNew) return S.pantry.push(lot(v));
+        const keep = v.id === x.id && v.frozen === !!x.frozen && x.by === 'est' && !v.exp, i = S.pantry.findIndex(p => p.k === x.k), nw = lot(v);
+        S.pantry[i] = { ...nw, k: x.k, d: x.d, ...(keep ? { exp: x.exp, by: 'est' } : x.by === 'label' && v.exp === x.exp ? { by: 'label' } : {}) };
+      });
+    };
+    if (!isNew) q('#del').onclick = () => { $('dlg').close(); change(`${L.nameOf(x)}を一覧から消しました`, () => S.pantry = S.pantry.filter(p => p.k !== x.k)); };
+  });
+}
+
+// ---------- 買い物 ----------
+function drawShop(m) {
+  m.className = 'two';
+  if (S.menu && S.menu.d !== today()) S.menu = null;
+  if (S.hide.d !== today()) S.hide = { d: today(), ids: [] };
+  if (S.shop.d !== today()) S.shop = { d: today(), ids: [], extra: [] };
+  const r = L.shopping({ pantry: S.pantry, today: today(), people: S.people, conds: S.conds, set: S.set, log: S.log, prices: S.prices, out: S.out, menu: S.menu, budget: +S.budget || null, staples: S.staples });
+  r.items = r.items.filter(x => !S.hide.ids.includes(x.id));
+  for (const id of S.shop.extra) if (F[id] && !r.items.some(x => x.id === id)) { const p = L.priceOf(id, S.prices, today()), g = L.buyAmount(id, S.people); r.items.push({ id, g, must: false, why: [['menu', '自分で追加']], price: p, yen: p.y == null ? null : Math.round(p.y * g / 100) }); }
+  const sum = r.items.reduce((a, x) => a + (x.yen || 0), 0), unk = r.items.filter(x => x.yen == null).length, b = +S.budget || 0;
+  const li = x => `<li><label class="ck" style="flex:1;min-width:0"><input type="checkbox" data-b="${x.id}" ${S.shop.ids.includes(x.id) ? 'checked' : ''}><span class="body">${esc(F[x.id].n)}${x.g ? ` <span class="sub">${esc(L.qty(x.id, x.g))}</span>` : ''}<br>${x.why.map(w => `<span class="tag ${w[0]}">${esc(w[1])}</span>`).join(' ')}</span></label><span class="num">${x.yen == null ? '<span class="sub">値段不明</span>' : `約${x.yen}円`}</span><button class="link" data-h="${x.id}" aria-label="${esc(F[x.id].n)}を今日は買わない">外す</button></li>`;
+  const must = r.items.filter(x => x.must), rec = r.items.filter(x => !x.must);
+  const age = -L.daysTo(PRICE_DATE, today());
+  m.innerHTML = `<div class="col"><section class="card"><h2>予算と値段</h2><label>今日の予算（円・空でもよい）<input id="bud" type="number" inputmode="numeric" min="0" step="100" value="${esc(S.budget)}"></label>
+      <div class="row"><button id="pin">値段を入れる</button></div>
+      <p class="sub">値段のもと：自分で入れた値段があればそれを使います。なければ農林水産省「食品価格動向調査」の全国平均（${md(PRICE_DATE)}の週、特売なし・税込み）です。この調査にない食材は「値段不明」と出します。</p>
+      ${age > 35 ? `<p class="note warn">全国平均の値段は${age}日前のものです。「安い・高い」の判定には使っていません。</p>` : ''}</section>
+    <section class="card"><h2>考えに入れたこと</h2><p class="sub">体調：${S.conds.length ? esc(S.conds.map(c => L.CONDS[c].n).join('、')) : 'ふつう'}<br>献立：${S.menu ? esc(S.menu.n) : 'えらんでいない（「今日の献立」の「足りないものを買い物へ」で入ります）'}<br>栄養：${r.gap.ready ? (r.gap.low.length ? `少なめなのは ${r.gap.low.map(k => L.NUT_JA[k]).join('、')}` : '大きく足りないものはありません') : L.target(S.set) ? `記録が${r.gap.meals}食分です。3食分たまると判断に使います` : '設定で「栄養の基準」をえらぶと判断に使います'}</p>${S.menu ? '<button class="link" id="nomenu">献立の分を外す</button>' : ''}</section></div>
+    <div class="col"><section class="card"><div class="between"><h2>今日買うもの</h2><span class="num"><b>合計 約${sum.toLocaleString()}円</b>${unk ? ` <span class="sub">＋値段不明${unk}点</span>` : ''}</span></div>
+      ${b && sum > b ? `<p class="note bad">必要なものだけで予算を約${(sum - b).toLocaleString()}円こえています。</p>` : ''}
+      ${must.length ? `<h3>必要なもの</h3><ul class="list">${must.map(li).join('')}</ul>` : ''}${rec.length ? `<h3>おすすめ</h3><ul class="list">${rec.map(li).join('')}</ul>` : ''}${r.items.length ? '' : '<p class="sub">今日は買い足さなくてよさそうです。</p>'}
+      <div class="row"><button class="pri" id="bought" ${S.shop.ids.some(id => r.items.some(x => x.id === id)) ? '' : 'disabled'}>チェックしたものを買った</button><button id="more">自分で追加</button>${S.hide.ids.length ? '<button class="link" id="unhide">外したものを戻す</button>' : ''}</div></section></div>`;
+  const redo = () => { save(); drawShop(m); };
+  $('bud').onchange = e => { S.budget = e.target.value; redo(); };
+  $('pin').onclick = () => priceDlg(); $('more').onclick = extraDlg;
+  if ($('nomenu')) $('nomenu').onclick = () => { S.menu = null; redo(); };
+  if ($('unhide')) $('unhide').onclick = () => { S.hide.ids = []; redo(); };
+  m.querySelectorAll('[data-h]').forEach(x => x.onclick = () => { const id = x.dataset.h; S.shop.extra = S.shop.extra.filter(i => i !== id); S.shop.ids = S.shop.ids.filter(i => i !== id); S.hide.ids.push(id); redo(); });
+  m.querySelectorAll('[data-b]').forEach(x => x.onchange = () => { const id = x.dataset.b; S.shop.ids = x.checked ? [...S.shop.ids, id] : S.shop.ids.filter(i => i !== id); save(); $('bought').disabled = !S.shop.ids.length; });
+  $('bought').onclick = () => {
+    const got = r.items.filter(x => S.shop.ids.includes(x.id)); if (!got.length) return;
+    change(`${got.length}点を食材に入れました。量と期限は「食材」で直せます`, () => { for (const x of got) { if (F[x.id].c === '調味料') S.out = S.out.filter(i => i !== x.id); else S.pantry.push(lot({ id: x.id, g: x.g })); } S.shop.ids = []; S.shop.extra = S.shop.extra.filter(id => !got.some(x => x.id === id)); if (S.menu) { S.menu.missing = S.menu.missing.filter(q => !got.some(x => x.id === q.id)); if (!S.menu.missing.length) S.menu = null; } });
+  };
+}
+const pickOpts = all => FOODS.filter(f => all || f.c !== '調味料').map(f => `<option value="${f.id}">${esc(f.n)}</option>`).join('');
+function extraDlg() {
+  dialog(`<h2>買い物に追加</h2><label>名前でさがす<input id="q" autocomplete="off"></label><label>食材<select id="id">${pickOpts()}</select></label><div class="foot"><button data-x>やめる</button><button class="pri" id="ok">追加する</button></div>`, el => {
+    const id = el.querySelector('#id'); el.querySelector('#q').oninput = e => { const f = L.find(e.target.value).find(f => f.c !== '調味料'); if (f) id.value = f.id; };
+    el.querySelector('#ok').onclick = () => { S.hide.ids = S.hide.ids.filter(i => i !== id.value); if (!S.shop.extra.includes(id.value)) S.shop.extra.push(id.value); save(); $('dlg').close(); draw(); };
+  });
+}
+function priceDlg() {
+  dialog(`<h2>値段を入れる</h2><p class="sub">同じ食材の値段が2回以上たまると、「いつもの値段」とくらべて安いか高いかを出します。</p><label>食材<select id="id">${pickOpts(true)}</select></label><div class="edit"><div class="f"><label>値段（円）<input id="y" type="number" inputmode="numeric" min="1"></label><label>その量（g）<input id="g" type="number" inputmode="decimal" min="1"></label></div></div>
+    ${S.prices.length ? `<h3>最近入れた値段</h3><ul class="list">${S.prices.slice(-8).reverse().map(p => `<li><span class="body">${esc(F[p.id]?.n)} <span class="sub">${md(p.d)}</span></span><span class="num">100gあたり ${p.per100.toFixed(0)}円</span><button class="link" data-pd="${p.k}">消す</button></li>`).join('')}</ul>` : ''}
+    <div class="foot"><button data-x>閉じる</button><button class="pri" id="ok">入れる</button></div>`, el => {
+    const q = s => el.querySelector(s), w = () => q('#g').value = F[q('#id').value].g > 1 ? F[q('#id').value].g : 100; w(); q('#id').onchange = w;
+    el.querySelectorAll('[data-pd]').forEach(b => b.onclick = () => { S.prices = S.prices.filter(p => p.k !== b.dataset.pd); save(); draw(); priceDlg(); });
+    q('#ok').onclick = () => { const y = +q('#y').value, g = +q('#g').value; if (!(y > 0 && g > 0)) return toast('値段と量を入れてください'); addPrice([{ id: q('#id').value, yen: y, grams: g }]); $('dlg').close(); draw(); toast('値段を入れました'); };
+  });
+}
+function addPrice(a) { for (const x of a) { S.prices = S.prices.filter(p => !(p.id === x.id && p.d === today())); S.prices.push({ k: uid(), id: x.id, per100: x.yen / x.grams * 100, d: today() }); } S.prices = S.prices.slice(-600); save(); }
+// ---------- 栄養と記録 ----------
+function drawLog(m) {
+  m.className = 'two';
+  const t = L.target(S.set), g = L.gaps(S.log, t, today());
+  m.innerHTML = `<div class="col"><section class="card"><h2>この1週間の栄養</h2>${!t ? '<p>栄養の基準がまだえらばれていません。</p><button class="pri" id="toset">基準をえらぶ</button>' : !g.ready ? `<p class="sub">記録が${g.meals}食分あります。3食分たまると、足りない栄養が分かるようになります。</p>` : `<div class="bars">${['kcal', 'pro', 'fib', 'ca', 'fe', 'vc', 'salt'].map(k => bar(L.NUT_JA[k], g.ratio[k], Math.round(g.ratio[k] * 100) + '%', k)).join('')}</div><p class="sub">記録した${g.meals}食について、1食＝1日の基準の3分の1としてくらべた割合です。記録していない食事は入っていません。食塩は100%未満が目標です。</p>`}
+      <p class="sub">基準：厚生労働省「日本人の食事摂取基準（2025年版）」。栄養の値：文部科学省「日本食品標準成分表（八訂）増補2023年」。病気の治療中や妊娠中の方は、医師・管理栄養士の指示を優先してください。</p></section></div>
+    <div class="col"><section class="card"><div class="between"><h2>食べた記録</h2><button id="ex">ほかに食べたものを足す</button></div>${S.log.length ? `<ul class="list">${[...S.log].sort((a, b) => a.d < b.d ? 1 : -1).slice(0, 60).map(l => `<li><span class="body">${esc(l.n)}<br><span class="sub">${md(l.d)} ${l.meal ? { asa: '朝', hiru: '昼', yoru: '夜' }[l.meal] : '追加'}　${fmt('kcal', l.nut.kcal)}　たんぱく質 ${fmt('pro', l.nut.pro)}</span></span><button class="link" data-l="${l.k}">消す</button></li>`).join('')}</ul>` : '<p class="sub">献立の「食べた」を押すと、ここに残ります。</p>'}</section></div>`;
+  if ($('toset')) $('toset').onclick = settings;
+  $('ex').onclick = () => dialog(`<h2>ほかに食べたもの</h2><p class="sub">間食の果物や牛乳などを足せます。外食は材料が分からないので、栄養には入れられません。</p><label>名前でさがす<input id="q" autocomplete="off"></label><label>食材<select id="id">${pickOpts()}</select></label><label>量（g）<input id="g" type="number" inputmode="decimal" min="1"></label><div class="foot"><button data-x>やめる</button><button class="pri" id="ok">足す</button></div>`, el => {
+    const q = s => el.querySelector(s), w = () => q('#g').value = F[q('#id').value].g > 1 && F[q('#id').value].g < 400 ? F[q('#id').value].g : 100; w(); q('#id').onchange = w;
+    q('#q').oninput = e => { const f = L.find(e.target.value).find(f => f.c !== '調味料'); if (f) { q('#id').value = f.id; w(); } };
+    q('#ok').onclick = () => { const id = q('#id').value, gr = +q('#g').value; if (!(gr > 0)) return toast('量を入れてください'); const n = L.nutri([{ id, g: gr }]); $('dlg').close(); change('記録に足しました', () => S.log.push({ k: uid(), d: today(), t: 'extra', n: `${F[id].n} ${L.qty(id, gr)}`, nut: Object.fromEntries([...L.NUT, 'veg'].map(k => [k, +n[k].toFixed(2)])) })); };
+  });
+  m.querySelectorAll('[data-l]').forEach(b => b.onclick = () => change('記録を消しました', () => S.log = S.log.filter(l => l.k !== b.dataset.l)));
+}
+
+// ---------- 設定 ----------
+const ALL = [...new Set(FOODS.flatMap(f => f.ag))];
+function settings() {
+  const s = S.set;
+  const chips = (cls, items, on) => `<div class="chips" data-g="${cls}">${items.map(([v, n]) => `<button type="button" data-v="${esc(v)}" aria-pressed="${on.includes(v)}">${esc(n)}</button>`).join('')}</div>`;
+  const foods = FOODS.filter(f => f.c !== '調味料').map(f => [f.id, f.n]);
+  dialog(`<h2>設定</h2>
+    <section class="edit"><h3>栄養の基準</h3><div class="f"><label>性別など<select id="sex">${opts({ '': 'えらんでいない', m: '男性', f: '女性（月経なし）', fm: '女性（月経あり）' }, s.sex)}</select></label><label>年齢<select id="age">${opts({ '': 'えらんでいない', ...L.AGES }, s.age)}</select></label></div><p class="sub">鉄の必要量が違うため、月経の有無で分けています。エネルギーは体を動かす量が「ふつう」の場合の値です。</p></section>
+    <section class="edit"><h3>アレルギー</h3>${chips('allergy', ALL.map(a => [a, a]), s.allergy)}<p class="sub">アプリの食材表で分かる範囲で外します。加工品は原材料の表示を必ず確かめてください。一覧にないアレルギーは、下の「苦手・食べない」で食材ごとに外せます。</p></section>
+    <details class="edit"><summary>苦手・食べない食材（${s.ng.length}）</summary>${chips('ng', foods, s.ng)}</details>
+    <details class="edit"><summary>いつも切らしたくない食材（${S.staples.length}）</summary>${chips('staples', foods, S.staples)}</details>
+    <section class="edit"><h3>記録の保存</h3><p class="sub">食材・記録・設定は、この端末の中だけにあります。機種変更のときは書き出したファイルか、コピーした文字を使ってください（体調・アレルギー・食事の記録が入るので、扱いに気をつけてください）。</p><div class="row"><button id="exp">ファイルに書き出す</button><button id="cp">文字でコピー</button><button id="imp">戻す</button><button class="danger" id="wipe">記録を全部消す</button></div></section>
+    <div class="foot"><button data-x>やめる</button><button class="pri" id="ok">保存する</button></div>`, el => {
+    const q = x => el.querySelector(x), sel = g => [...el.querySelectorAll(`[data-g="${g}"] [aria-pressed=true]`)].map(b => b.dataset.v);
+    el.querySelectorAll('[data-g] button').forEach(b => b.onclick = () => b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'));
+    q('#exp').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S)], { type: 'application/json' })); a.download = `ごはん管理_${today()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); };
+    q('#cp').onclick = () => navigator.clipboard.writeText(JSON.stringify(S)).then(() => toast('コピーしました。メモなどに貼って保管してください'), () => toast('コピーできませんでした'));
+    q('#imp').onclick = () => dialog(`<h2>記録を戻す</h2><p class="sub">いまの記録は、戻した内容に置きかわります。</p><button id="pf">書き出したファイルをえらぶ</button><label>またはコピーした文字を貼る<textarea id="tx" rows="5" style="width:100%;font:inherit;border:1px solid #aebbb2;border-radius:10px;padding:8px"></textarea></label><div class="foot"><button data-x>やめる</button><button class="pri" id="tg">貼った文字から戻す</button></div>`, e => { e.querySelector('#pf').onclick = () => $('restore').click(); e.querySelector('#tg').onclick = () => restore(e.querySelector('#tx').value); });
+    q('#wipe').onclick = () => dialog('<h2>記録を全部消しますか？</h2><p>食材、食べた記録、値段、設定が消えます。</p><div class="foot"><button data-x>やめる</button><button class="danger" id="y">全部消す</button></div>', e => e.querySelector('#y').onclick = () => { $('dlg').close(); change('全部消しました', () => S = structuredClone(INIT)); });
+    q('#ok').onclick = () => {
+      const k = q('#k').value.trim(); if (k) try { localStorage.setItem('ckey', k); } catch { return toast('キーを保存できませんでした'); }
+      S.set = { ...S.set, sex: q('#sex').value, age: q('#age').value, allergy: sel('allergy'), ng: sel('ng') }; S.staples = sel('staples');
+      S.menu = null; skip = []; save(); $('dlg').close(); draw(); toast('保存しました');
+    };
+  });
+}
+$('restore').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (f) restore(await f.text()); };
+function restore(text) {
+  try {
+    const v = JSON.parse(text); if (!v || !Array.isArray(v.pantry) || !Array.isArray(v.log) || !v.set) throw 0;
+    const str = a => Array.isArray(a) ? a.filter(x => typeof x === 'string') : [], day = d => typeof d === 'string' && /^\d{4}-\d\d-\d\d$/.test(d);
+    const safe = structuredClone(INIT);   // 知っている項目だけを、形を確かめてから取りこむ
+    safe.pantry = v.pantry.filter(x => x && x.g > 0).map(x => ({ k: uid(), id: F[x.id] ? x.id : 'other', n: String(x.n || 'その他').slice(0, 30), g: +x.g, exp: day(x.exp) ? x.exp : null, by: ['label', 'user', 'est'].includes(x.by) ? x.by : null, frozen: !!x.frozen, d: day(x.d) ? x.d : today() }));
+    safe.log = v.log.filter(l => l && day(l.d) && l.nut).map(l => ({ k: uid(), d: l.d, t: l.t === 'meal' ? 'meal' : 'extra', meal: ['asa', 'hiru', 'yoru'].includes(l.meal) ? l.meal : undefined, n: String(l.n).slice(0, 200), dishes: str(l.dishes), nut: Object.fromEntries([...L.NUT, 'veg'].map(k => [k, +l.nut[k] || 0])) }));
+    safe.prices = (Array.isArray(v.prices) ? v.prices : []).filter(p => p && F[p.id] && p.per100 > 0 && day(p.d)).map(p => ({ k: uid(), id: p.id, per100: +p.per100, d: p.d }));
+    safe.out = str(v.out).filter(i => F[i]); if (Array.isArray(v.staples)) safe.staples = str(v.staples).filter(i => F[i]);
+    for (const k of ['people', 'limit', 'effort']) if (+v[k] > 0) safe[k] = +v[k];
+    safe.budget = +v.budget > 0 ? String(+v.budget) : '';
+    safe.set = { ...INIT.set, sex: ['m', 'f', 'fm'].includes(v.set.sex) ? v.set.sex : '', age: L.AGES[v.set.age] ? v.set.age : '', allergy: str(v.set.allergy).filter(a => ALL.includes(a)), ng: str(v.set.ng).filter(i => F[i]) };
+    $('dlg').close(); change('ファイルから戻しました', () => S = safe);
+  } catch { toast('読みこめませんでした。書き出したファイルか、コピーした文字をそのまま使ってください。'); }
+}
+
+// ---------- 画面の切り替え ----------
+function bindBulk() { document.querySelectorAll('[data-bulk]').forEach(b => b.onclick = bulk); }
+function draw() {
+  const m = $('main'); $('date').textContent = new Date().toLocaleDateString('ja-JP', { month: 'long', day: 'numeric', weekday: 'short' });
+  document.querySelectorAll('#tabs button').forEach(b => b.dataset.tab === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  ({ today: drawToday, stock: drawStock, shop: drawShop, log: drawLog })[tab](m); bindBulk();
+}
+function go(t) { tab = t; draw(); scrollTo(0, 0); $('main').focus({ preventScroll: true }); }
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => go(b.dataset.tab));
+$('gear').onclick = settings;
+let shown = today();
+document.addEventListener('visibilitychange', () => { if (!document.hidden && shown !== today()) { shown = today(); S.conds = []; S.condDay = shown; skip = []; if (!$('dlg').open) draw(); } });
+draw();
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+
+return {  };
+})();
+}
+</script>
+</body></html>
