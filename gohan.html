@@ -1,102 +1,119 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Hxon1lA8QZqG2nJh0C7yrN/cUdGvjjXNxZAE47juRD4=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0BfM80++1TdgICxQbT1fMCnoxHBaW74iSmxTqln8hgg=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ごはん管理</title>
 <meta name="claude:search" content="家にある食材を記録し、今日の献立と作り方、今日買うものを選ぶ食事管理アプリ。食材・買い物・栄養の記録をタブで切り替えて使う。献立アプリ、冷蔵庫管理、買い物リストのようなもの。">
 <link rel="icon" href="data:image/png;base64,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">
-<meta name="theme-color" content="#14532f">
+<meta name="theme-color" content="#f7f4ef">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ごはん管理">
 <style>
-:root{color-scheme:light;--ink:#17231b;--sub:#56655b;--line:#d9e1db;--bg:#eef2ef;--card:#fff;--green:#14532f;--green2:#1d7443;--pale:#e2f0e6;--red:#b3261e;--redbg:#fde8e5;--amber:#8a5200;--amberbg:#fff0cf;--r:14px}
-*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#26211b;--sub:#6e665c;--line:#e8e2d8;--bg:#f7f4ef;--card:#fff;--acc:#d4572a;--acc2:#b5431c;--accbg:#fdf0e8;--green:#2f6b43;--greenbg:#e6f1e8;--red:#b3261e;--redbg:#fde8e5;--amber:#8a5200;--amberbg:#fff0cf;--r:18px}
+*{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{margin:0}
-body{color:var(--ink);background:var(--bg);font:16px/1.6 "BIZ UDPGothic","Hiragino Sans","Yu Gothic UI",sans-serif;-webkit-tap-highlight-color:transparent;padding-bottom:calc(76px + env(safe-area-inset-bottom));overflow-wrap:anywhere}
+body{color:var(--ink);background:var(--bg);font:16px/1.6 "Hiragino Sans","BIZ UDPGothic","Yu Gothic UI","Noto Sans JP",sans-serif;-webkit-tap-highlight-color:transparent;padding-bottom:calc(78px + env(safe-area-inset-bottom));overflow-wrap:anywhere}
 h1,h2,h3,p{margin:0}
-h1{font-size:18px}h2{font-size:18px;line-height:1.4}h3{font-size:16px;line-height:1.45}
-header{background:var(--green);color:#fff;display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
-header span{flex:1;font-size:14px;color:#d5e9dc}
-button,input,select{font:inherit;color:inherit}
-button{min-height:44px;border:1px solid var(--line);background:#fff;border-radius:11px;padding:8px 14px;cursor:pointer}
-button:hover{border-color:var(--green2)}
-button:disabled{opacity:.5;cursor:default}
-button.pri{background:var(--green2);border-color:var(--green2);color:#fff;font-weight:700}
-button.pri:hover{background:var(--green)}
-button.ghost{background:none;border-color:#ffffff66;color:#fff}
-button.link{border:0;background:none;color:var(--green2);text-decoration:underline;padding:8px 4px}
+h1{font-size:21px;letter-spacing:.02em}h2{font-size:18px;line-height:1.4}h3{font-size:15px;line-height:1.45;color:var(--sub)}
+header{display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top)) 18px 4px;max-width:1080px;margin:0 auto}
+header span{flex:1;font-size:14px;color:var(--sub)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 16px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:disabled{opacity:.45;cursor:default}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+button.pri:hover{background:var(--acc2)}
+button.ghost{background:#fff;border-radius:22px;padding:6px 16px;font-size:15px}
+button.link{border:0;background:none;color:var(--acc2);text-decoration:underline;padding:8px 4px;min-height:36px}
 button.danger{color:var(--red)}
-:focus-visible{outline:3px solid #4a9be8;outline-offset:2px}
+:focus-visible{outline:3px solid #4a8fe0;outline-offset:2px}
 main:focus{outline:none}
-input:not([type=checkbox]),select{min-height:44px;width:100%;border:1px solid #aebbb2;background:#fff;border-radius:10px;padding:8px 11px}
-input[type=checkbox]{width:22px;height:22px;accent-color:var(--green2);flex:none;margin:0}
+input:not([type=checkbox]),select{min-height:44px;width:100%;border:1px solid #cfc6b8;background:#fff;border-radius:12px;padding:8px 12px}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc);flex:none;margin:0}
 label{font-size:14px;color:var(--sub);display:block}
 label.ck{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:16px;min-height:44px}
-nav{position:fixed;z-index:5;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-nav button{border:0;border-radius:0;font-size:12px;padding:7px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--sub)}
+nav{position:fixed;z-index:5;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:#fffdfa;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{border:0;border-radius:0;background:none;font-size:12px;padding:8px 2px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--sub)}
 nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-nav button[aria-current]{color:var(--green2);font-weight:700;box-shadow:inset 0 3px var(--green2)}
-main{max-width:1080px;margin:0 auto;padding:16px;display:grid;gap:16px}
-.card{background:var(--card);border-radius:var(--r);padding:16px;display:grid;gap:12px;min-width:0;align-content:start}
-.sub{color:var(--sub);font-size:14px}
+nav button[aria-current]{color:var(--acc);font-weight:700}
+main{max-width:1080px;margin:0 auto;padding:12px 16px 20px;display:grid;gap:14px}
+.col{display:grid;gap:14px;align-content:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:12px;align-content:start}
+.sub{color:var(--sub);font-size:14px;font-weight:400}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.row>.grow{flex:1 1 180px;min-width:0}
 .between{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button{border-radius:22px;padding:6px 14px}
-.chips button[aria-pressed=true]{background:var(--green2);border-color:var(--green2);color:#fff;font-weight:700}
-.note{border-radius:10px;padding:10px 12px;font-size:14px;background:var(--pale)}
-.note.warn{background:var(--amberbg)}.note.bad{background:var(--redbg)}
-.tag{display:inline-block;font-size:13px;line-height:1.5;border-radius:6px;padding:1px 7px;background:#eaefeb;color:#33443a}
+.chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+.note{border-radius:12px;padding:10px 12px;font-size:14px;background:var(--greenbg)}
+.note.warn{background:var(--amberbg)}.note.bad{background:var(--redbg);color:var(--red)}
+.tag{display:inline-block;font-size:13px;line-height:1.5;border-radius:8px;padding:2px 8px;background:#f0ebe3;color:#4a4238}
 .tag.now,.tag.over,.tag.stock{background:var(--redbg);color:var(--red);font-weight:700}
 .tag.soon,.tag.high{background:var(--amberbg);color:var(--amber)}
-.tag.price,.tag.season,.tag.good{background:var(--pale);color:var(--green)}
-.tag.menu{background:#e3ecfa;color:#1c4587}
+.tag.price,.tag.season,.tag.good{background:var(--greenbg);color:var(--green)}
+.tag.menu{background:#e5ecf8;color:#24477f}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
 ul.list{list-style:none;margin:0;padding:0}
-ul.list>li{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+ul.list>li{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 ul.list>li:first-child{border-top:0}
 ul.list .body{flex:1;min-width:0}
 ul.list .tap{display:flex;flex:1;min-width:0;align-items:center;gap:10px;text-align:left;border:0;padding:4px 0;background:none;border-radius:6px}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}
-.plan{border:2px solid transparent}
-.plan.best{border-color:var(--green2)}
+/* 今日の献立 */
+.opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.pill{background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px 4px 2px 12px;color:var(--sub);font-size:12px;line-height:1.2}
+.pill select{border:0;padding:0 4px 4px 0;min-height:30px;font-size:16px;font-weight:700;color:var(--ink);background:none}
+.alert{width:100%;text-align:left;background:var(--redbg);border-color:#f4c7c0;color:var(--red);font-weight:700}
+#plans{display:grid;gap:12px}
 .plan ul.dish{margin:0;padding:0;list-style:none;font-size:18px;font-weight:700;line-height:1.5}
-.plan ul.dish li.rice{font-size:15px;font-weight:400;color:var(--sub)}
+.plan ul.dish li.rice{font-size:14px;font-weight:400;color:var(--sub)}
+.plan.best{background:var(--accbg);border-color:#f2cdb9;padding:20px}
+.plan.best ul.dish{font-size:24px;line-height:1.35}
+.kicker{display:flex;justify-content:space-between;font-size:14px;font-weight:700;color:var(--acc2)}
+.kicker span{color:var(--sub);font-weight:400}
+details.fold{padding:0;gap:0}
+details.fold summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;min-height:52px;font-weight:700}
+details.fold summary::-webkit-details-marker{display:none}
+details.fold summary::after{content:"";width:9px;height:9px;border:solid var(--sub);border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 4px 0 0;flex:none}
+details.fold[open] summary::after{transform:rotate(-135deg);margin-top:4px}
+details.fold summary .sub{flex:1;text-align:right}
+details.fold>.chips{padding:0 16px 16px}
+/* 栄養 */
 .bars{display:grid;gap:9px}
 .bar{display:grid;grid-template-columns:7em 1fr 8.6em;gap:8px;align-items:center;font-size:14px}
-.bar i{display:block;height:10px;border-radius:5px;background:#dfe7e1;overflow:hidden}
-.bar i b{display:block;height:100%;background:var(--green2)}
+.bar i{display:block;height:10px;border-radius:5px;background:#eee8df;overflow:hidden}
+.bar i b{display:block;height:100%;background:var(--green)}
 .bar.low i b{background:#d98200}.bar.hi i b{background:var(--red)}
 .bar .num{text-align:right;white-space:normal}
-dialog{border:0;padding:0;border-radius:18px;width:min(620px,calc(100vw - 20px));max-height:calc(100dvh - 24px);color:inherit;background:#fff}
-dialog::backdrop{background:#0b1a1199}
-#dlgin{padding:18px;display:grid;gap:14px}
+/* ダイアログ */
+dialog{border:0;padding:0;border-radius:22px;width:min(620px,calc(100vw - 20px));max-height:calc(100dvh - 24px);color:inherit;background:#fff}
+dialog::backdrop{background:#1d150d88}
+#dlgin{padding:20px;display:grid;gap:14px}
 #dlgin>*{min-width:0}
 dialog .foot{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;position:sticky;bottom:0;background:#fff;padding:10px 0 2px}
 ol.steps{margin:0;padding-left:1.6em;display:grid;gap:8px}
-ol.steps li::marker{font-weight:700;color:var(--green2)}
+ol.steps li::marker{font-weight:700;color:var(--acc)}
 table{border-collapse:collapse;width:100%;font-size:15px}
 td{padding:5px 0;border-top:1px solid var(--line);vertical-align:top}
 tr:first-child td{border-top:0}
 td:last-child{text-align:right}
 .edit{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:12px}
 .edit .f{display:grid;grid-template-columns:1fr 1.25fr;gap:8px}
-#toast{position:fixed;z-index:20;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom));background:#17231b;color:#fff;border-radius:12px;padding:10px 16px;display:flex;gap:12px;align-items:center;width:max-content;max-width:calc(100vw - 24px);font-size:15px}
-#toast button{background:none;border:0;color:#a9e5bd;font-weight:700;min-height:36px;padding:4px;white-space:nowrap}
+progress{accent-color:var(--acc)}
+#toast{position:fixed;z-index:20;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom));background:#26211b;color:#fff;border-radius:14px;padding:10px 16px;display:flex;gap:12px;align-items:center;width:max-content;max-width:calc(100vw - 24px);font-size:15px}
+#toast button{background:none;border:0;color:#ffbf9f;font-weight:700;min-height:36px;padding:4px;white-space:nowrap}
+@media(max-width:520px){.opts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(min-width:860px){
-  .jump{display:none}
   body{padding-bottom:24px}
-  nav{position:static;background:var(--green);border:0;display:flex;justify-content:center;padding:0 16px 10px;gap:6px}
-  nav button{flex-direction:row;font-size:15px;color:#d5e9dc;background:none;border-radius:10px;padding:8px 16px;gap:7px}
-  nav button[aria-current]{background:#fff;color:var(--green);box-shadow:none}
-  main.two{grid-template-columns:340px 1fr;align-items:start}
-  .col{display:grid;gap:16px;min-width:0}
+  nav{position:static;background:none;border:0;display:flex;justify-content:flex-start;max-width:1080px;margin:0 auto;padding:6px 16px 0;gap:6px}
+  nav button{flex-direction:row;font-size:15px;border-radius:22px;padding:6px 16px;gap:7px}
+  nav button[aria-current]{background:var(--ink);color:#fff}
+  main.two{grid-template-columns:minmax(0,1fr) 340px;align-items:start}
   #toast{bottom:24px}
 }
-@media(max-width:859px){.col{display:grid;gap:16px;min-width:0}}
 </style>
 </head><body>
 <header><h1>ごはん管理</h1><span id="date"></span><button id="gear" class="ghost">設定</button></header>
@@ -717,26 +734,20 @@ const fmt = (k, v) => `${v.toFixed(FIRST[k])}${L.NUT_U[k]}`;
 // ---------- 今日の献立 ----------
 function drawToday(m) {
   m.className = 'two';
-  const t = today(), urgent = S.pantry.map(it => [L.status(it, t), it]).filter(([s]) => s.d != null && s.d <= 3).sort((a, b) => a[0].d - b[0].d);
-  const bad = urgent.filter(([s]) => !s.use), soon = urgent.filter(([s]) => s.use);
+  const t = today(), bad = S.pantry.filter(it => { const x = L.status(it, t); return x.d != null && !x.use; });
+  const sel = (id, label, o, v) => `<label class="pill"><span>${label}</span><select id="${id}">${opts(o, v)}</select></label>`;
   m.innerHTML = `<div class="col">
-    ${bad.length ? `<section class="card"><h2>期限が過ぎています</h2><p class="sub">献立には使いません。食べずに、表示と状態を確かめてください。</p><ul class="list">${bad.map(([, it]) => `<li><span class="body">${esc(L.nameOf(it))} ${leftTag(it)}</span><button data-drop="${it.k}">捨てた</button></li>`).join('')}</ul></section>` : ''}
-    <section class="card"><h2>早く食べたいもの</h2>${soon.length ? `<div class="chips">${soon.map(([, it]) => `<span>${esc(L.nameOf(it))} ${leftTag(it)}</span>`).join('')}</div>` : `<p class="sub">${S.pantry.length ? '3日以内に期限が来るものはありません。' : '食材がまだ入っていません。'}</p>`}
-      <div class="row"><button class="pri" data-bulk>食材をまとめて入れる</button><button data-rcpt>レシートから</button></div></section>
-    <section class="card"><h2>今日の体調</h2><div class="chips" id="conds">${Object.entries(L.CONDS).map(([k, c]) => `<button data-c="${k}" aria-pressed="${S.conds.includes(k)}">${c.n}</button>`).join('')}</div>
-      <p class="sub">えらばなければ「ふつう」として考えます。体調が悪いのが続くときは、医療機関に相談してください。</p></section>
-    <section class="card"><h2>条件</h2><div class="grid2">
-      <label>いつ<select id="meal">${opts({ asa: '朝ごはん', hiru: '昼ごはん', yoru: '夜ごはん' }, meal)}</select></label>
-      <label>人数<select id="people">${opts(Object.fromEntries([1, 2, 3, 4, 5, 6].map(i => [i, i + '人'])), S.people)}</select></label>
-      <label>調理時間<select id="limit">${opts({ 10: '10分まで', 15: '15分まで', 20: '20分まで', 30: '30分まで', 45: '45分まで', 60: '60分まで' }, S.limit)}</select></label>
-      <label>手間<select id="effort">${opts({ 1: 'かんたんに', 2: 'ふつう', 3: '手をかける' }, S.effort)}</select></label></div><button class="pri jump" id="jump">この条件の献立を見る</button></section>
-    <section class="card" id="week"></section>
-  </div><div class="col" id="plans"></div>`;
-  m.querySelectorAll('#conds button').forEach(b => b.onclick = () => { const k = b.dataset.c; S.conds = S.conds.includes(k) ? S.conds.filter(x => x !== k) : [...S.conds, k]; S.condDay = today(); skip = []; save(); b.setAttribute('aria-pressed', S.conds.includes(k)); drawPlans(); });
+    <div class="opts">${sel('meal', 'いつ', { asa: '朝ごはん', hiru: '昼ごはん', yoru: '夜ごはん' }, meal)}${sel('people', '人数', Object.fromEntries([1, 2, 3, 4, 5, 6].map(i => [i, i + '人'])), S.people)}${sel('limit', '時間', { 10: '10分', 15: '15分', 20: '20分', 30: '30分', 45: '45分', 60: '60分' }, S.limit)}${sel('effort', '手間', { 1: 'かんたん', 2: 'ふつう', 3: '手をかける' }, S.effort)}</div>
+    ${bad.length ? `<button class="alert" id="badgo">期限切れ：${esc(bad.map(L.nameOf).join('、'))}</button>` : ''}
+    <div id="plans"></div></div>
+  <div class="col"><section class="card" id="week"></section>
+    <details class="card fold" id="cond"><summary><span>今日の体調</span><span class="sub" id="condnow"></span></summary><div class="chips" id="conds">${Object.entries(L.CONDS).map(([k, c]) => `<button data-c="${k}" aria-pressed="${S.conds.includes(k)}">${c.n}</button>`).join('')}</div></details></div>`;
+  const condNow = () => $('condnow').textContent = S.conds.length ? S.conds.map(c => L.CONDS[c].n).join('・') : 'ふつう';
+  condNow();
+  m.querySelectorAll('#conds button').forEach(b => b.onclick = () => { const k = b.dataset.c; S.conds = S.conds.includes(k) ? S.conds.filter(x => x !== k) : [...S.conds, k]; S.condDay = today(); skip = []; save(); b.setAttribute('aria-pressed', S.conds.includes(k)); condNow(); drawPlans(); });
   for (const id of ['people', 'limit', 'effort']) $(id).onchange = e => { S[id] = +e.target.value; skip = []; if (id === 'people') S.menu = null; save(); drawPlans(); };
   $('meal').onchange = e => { meal = e.target.value; skip = []; drawWeek(); drawPlans(); };
-  m.querySelectorAll('[data-drop]').forEach(b => b.onclick = () => { const it = S.pantry.find(x => x.k === b.dataset.drop); change(`${L.nameOf(it)}を一覧から消しました`, () => S.pantry = S.pantry.filter(x => x !== it)); });
-  $('jump').onclick = () => $('plans').scrollIntoView({ block: 'start' });
+  if ($('badgo')) $('badgo').onclick = () => go('stock');
   drawWeek(); drawPlans();
 }
 function reasons(p) {
@@ -750,21 +761,16 @@ function drawPlans() {
   const box = $('plans'); if (!box) return;
   const r = L.plan({ pantry: S.pantry, today: today(), people: S.people, limit: S.limit, effort: S.effort, conds: S.conds, set: S.set, log: S.log, out: S.out, skip, meal });
   plans = r.plans;
-  const why = [...S.conds.map(c => L.CONDS[c].why), ...(r.gap.low.length ? [`この1週間の記録で少なめの${r.gap.low.slice(0, 2).map(k => L.NUT_JA[k]).join('・')}を補えるように`] : [])];
-  const noStock = !S.pantry.length;
-  box.innerHTML = `<div class="between"><h2>${{ asa: '朝', hiru: '昼', yoru: '夜' }[meal]}ごはんの献立</h2><span class="sub">${S.people}人分</span></div>
-    ${why.length ? `<p class="note">${esc(why.join('。'))}えらんでいます。</p>` : ''}
-    ${noStock ? '<p class="note warn">食材が入っていないので、すべて買う前提の献立です。「食材をまとめて入れる」から入れると、家にあるもので考えます。</p>' : ''}
-    ${plans.map((p, i) => `<section class="card plan${i === 0 ? ' best' : ''}">
-      <div class="between"><span class="sub">${i === 0 ? 'いちばんのおすすめ' : '別の案'}</span></div>
+  const card = (p, i) => `<section class="card plan${i === 0 ? ' best' : ''}">
+      ${i === 0 ? `<p class="kicker">${{ asa: '今朝', hiru: '今日のお昼', yoru: '今夜' }[meal]}のおすすめ<span>${S.people}人分</span></p>` : ''}
       <ul class="dish">${p.dishes.map(d => `<li${d.role === 'rice' ? ' class="rice"' : ''}>${esc(d.n)}</li>`).join('')}</ul>
-      <div>${reasons(p)}</div>
-      ${p.missing.length ? `<p class="sub">足りないもの：${p.missing.map(x => `${esc(F[x.id].n)} ${esc(L.qty(x.id, x.g))}`).join('、')}</p>` : ''}
-      ${p.noSeason.length ? `<p class="sub">切れている調味料を使います：${p.noSeason.map(id => esc(F[id].n)).join('、')}</p>` : ''}
-      <p class="sub">1人分 ${fmt('kcal', p.nut.kcal)}　たんぱく質 ${fmt('pro', p.nut.pro)}　野菜・きのこ ${Math.round(p.nut.veg)}g　食塩 ${fmt('salt', p.nut.salt)}</p>
-      <div class="row"><button class="pri" data-cook="${i}">作り方を見る</button>${p.missing.length ? `<button data-need="${i}">足りないものを買い物へ</button>` : ''}</div></section>`).join('') || '<p class="card">この条件に合う献立が見つかりませんでした。調理時間をのばすか、設定の「食べられないもの」を確かめてください。</p>'}
-    <div class="row"><button id="other">ほかの案を見る</button></div>
-    <p class="sub">献立は、アプリに入っているレシピから、この端末の中だけで選んでいます（通信なし・無料）。</p>`;
+      <div class="tags">${reasons(p)}</div>
+      ${p.missing.length ? `<p class="sub">足りない：${p.missing.map(x => esc(F[x.id].n)).join('、')}</p>` : ''}
+      ${i === 0 ? `<p class="sub">1人分 ${fmt('kcal', p.nut.kcal)}・たんぱく質 ${fmt('pro', p.nut.pro)}・食塩 ${fmt('salt', p.nut.salt)}</p>` : ''}
+      <div class="row"><button class="${i === 0 ? 'pri' : ''}" data-cook="${i}">作り方</button>${p.missing.length ? `<button class="${i === 0 ? '' : 'link'}" data-need="${i}">足りないものを買う</button>` : ''}</div></section>`;
+  box.innerHTML = `${plans.map(card).join('') || '<p class="card">この条件に合う献立がありません。時間をのばしてみてください。</p>'}
+    <div class="row"><button id="other">ほかの案</button>${S.pantry.length ? '' : '<button class="link" data-bulk>食材を入れる</button>'}</div>`;
+  bindBulk();
   box.querySelectorAll('[data-cook]').forEach(b => b.onclick = () => cook(plans[b.dataset.cook]));
   box.querySelectorAll('[data-need]').forEach(b => b.onclick = () => { const p = plans[b.dataset.need]; S.menu = { n: p.dishes.filter(d => d.role !== 'rice').map(d => d.n).join('、'), missing: p.missing, d: today() }; save(); go('shop'); });
   $('other').onclick = () => { if (!r.plans.length) { skip = []; toast('最初の案に戻りました'); } else skip.push(...r.plans.map(p => p.base)); drawPlans(); box.scrollIntoView({ block: 'start' }); if (!plans.length) { skip = []; drawPlans(); toast('ほかの案はここまでです。最初に戻りました'); } };
@@ -796,8 +802,8 @@ function drawWeek() {
   if (S.week) { S.week.days = S.week.days.filter(x => x.d >= today()); if (!S.week.days.length) { S.week = null; save(); } }
   const w = S.week;
   if (!w) {
-    box.innerHTML = `<h2>数日分の献立</h2><p class="sub">まとめ買い用に、何日か先までの${MEAL[meal]}ごはんを決めます。買った食材の残りを次の日にも使うように考えます。</p>
-      <div class="row"><select id="nd" style="width:auto">${opts({ 2: '2日分', 3: '3日分', 4: '4日分', 5: '5日分', 7: '7日分' }, 3)}</select><button class="pri" id="mk">献立を立てる</button></div>`;
+    box.innerHTML = `<h2>数日分の献立</h2>
+      <div class="row"><select id="nd" style="width:auto">${opts({ 2: '2日分', 3: '3日分', 4: '4日分', 5: '5日分', 7: '7日分' }, 3)}</select><button id="mk">まとめて決める</button></div>`;
     $('mk').onclick = () => makeWeek(+$('nd').value);
     return;
   }
@@ -817,13 +823,13 @@ function nutTable(n) {
   return `<div class="bars">${['kcal', 'pro', 'fib', 'ca', 'fe', 'vc', 'salt'].map(k => {
     if (!t) return `<div class="bar" style="grid-template-columns:1fr auto"><span>${L.NUT_JA[k]}</span><span class="num">${fmt(k, n[k])}</span></div>`;
     const r = n[k] / (t[k] / 3); return bar(L.NUT_JA[k], r, `${fmt(k, n[k])}（${Math.round(r * 100)}%）`, k);
-  }).join('')}</div><p class="sub">${t ? '％は、1日の基準の3分の1（1食分）に対する割合です。食塩は「これ未満に」の値です。' : '設定で「栄養の基準」をえらぶと、1食分に対する割合も出ます。'}生の材料から計算した目安で、調理で減る分は入っていません。${n.unknown.length ? `<br>栄養がわからず計算に入っていないもの：${esc(n.unknown.join('、'))}` : ''}</p>`;
+  }).join('')}</div><p class="sub">${t ? '％は1食分の基準に対する割合。' : ''}${n.unknown.length ? `<br>栄養がわからず計算に入っていないもの：${esc(n.unknown.join('、'))}` : ''}</p>`;
 }
 const bar = (n, r, txt, k) => `<div class="bar ${k === 'salt' || k === 'kcal' ? (r > (k === 'salt' ? 1 : 1.3) ? 'hi' : '') : r < .8 ? 'low' : ''}"><span>${n}</span><i><b style="width:${Math.min(100, r * 100)}%"></b></i><span class="num">${txt}</span></div>`;
 function cook(p) {
   dialog(`<h2>${esc(p.dishes.filter(d => d.role !== 'rice').map(d => d.n).join('、'))}</h2><div>${reasons(p)}</div>
     ${p.dishes.map(d => `<section><h3>${esc(d.n)}</h3><table>${d.ing.map(x => `<tr><td>${esc(F[x.id] ? F[x.id].n : x.n)}</td><td>${esc(L.qty(x.id, x.g * S.people))}</td></tr>`).join('')}</table><ol class="steps">${d.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol></section>`).join('')}
-    <p class="sub">材料は${S.people}人分です。手順の中の水の量は1人分なので、人数に合わせて増やしてください。人数が多いと加熱時間は長くなります。肉・魚・卵は中まで火が通ったか確かめてください。市販の調味料や加工品のアレルギーは、必ず商品の表示を確かめてください。</p>
+    <p class="sub">材料は${S.people}人分（水の量は1人分）。肉・魚・卵は中まで火を通してください。</p>
     <h3>1人分の栄養</h3>${nutTable(p.nut)}
     <div class="foot"><button data-x>閉じる</button><button class="pri" id="ate">食べた（食材を減らす）</button></div>`, el => {
     el.querySelector('#ate').onclick = () => {
@@ -845,11 +851,11 @@ let pick = {};   // えらんだ食材 id → 量（数えるものは個数、�
 function bulk(pre = {}, note = '', seas = []) {
   pick = { ...pre };
   const cats = {}; FOODS.filter(f => f.c !== '調味料').forEach(f => (cats[f.c] ||= []).push(f));
-  dialog(`<h2>食材をまとめて入れる</h2>${note || '<p class="sub">家にある食材や買ってきた食材を押してえらび、量を確かめて「入れる」を押します。期限は保存日数の目安が入ります（あとで「食材」から直せます）。</p>'}
+  dialog(`<h2>食材を入れる</h2>${note}
     ${Object.keys(pick).length ? '<div id="picked"></div><h3>ほかに足すもの</h3>' : ''}
     <label>名前でさがす<input id="q" autocomplete="off" placeholder="例：にんじん"></label>
     <div id="cats">${Object.entries(cats).map(([c, a]) => `<section data-cat><h3>${esc(c)}</h3><div class="chips">${a.map(f => `<button type="button" data-p="${f.id}" aria-pressed="${pick[f.id] != null}">${esc(f.n)}</button>`).join('')}</div></section>`).join('')}</div>
-    <p class="sub" id="none" hidden>見つかりません。「食材」の「1つずつ入れる」で、表にない食材も入れられます。</p>
+    <p class="sub" id="none" hidden>見つかりません。</p>
     ${Object.keys(pick).length ? '' : '<div id="picked"></div>'}
     <div class="foot"><button data-x>やめる</button><button class="pri" id="add" disabled>入れる</button></div>`, el => {
     const q = s => el.querySelector(s);
@@ -901,7 +907,7 @@ async function readReceipt(file) {
   if (location.protocol === 'file:') return dialog(`<h2>ここでは読み取れません</h2><p>レシートの読み取りは、ネットのページで開いたときに使えます。このファイルを直接開いているときは「まとめて入れる」を使ってください。</p><div class="foot"><button data-x>閉じる</button></div>`);
   let stop = false, w = null;
   dialog(`<h2>レシートを読んでいます</h2><p id="pg">準備しています</p><progress id="pb" max="1" value="0" style="width:100%;height:12px"></progress>
-    <p class="sub">はじめての時は、読み取りの部品（約10MB）をダウンロードします。2回目からは速くなります。写真はどこにも送らず、この端末の中で読みます。</p><div class="foot"><button data-x>やめる</button></div>`, null, () => { stop = true; if (w) w.terminate(); });
+    <p class="sub">初回だけ部品（約10MB）をダウンロードします。写真は外に送りません。</p><div class="foot"><button data-x>やめる</button></div>`, null, () => { stop = true; if (w) w.terminate(); });
   try {
     const T = await loadOCR(), img = await prep(file); if (stop) return;
     const base = new URL('ocr/', location.href).href;
@@ -933,9 +939,8 @@ function drawStock(m) {
   const t = today(), cats = {};
   [...S.pantry].sort((a, b) => (a.exp || '9') < (b.exp || '9') ? -1 : 1).forEach(it => (cats[F[it.id] ? F[it.id].c : 'その他'] ||= []).push(it));
   m.innerHTML = `<section class="card"><h2>食材を入れる</h2><div class="row"><button class="pri" data-bulk>まとめて入れる</button><button data-rcpt>レシートから入れる</button><button id="hand">1つずつ入れる（期限・冷凍も）</button></div></section>
-    ${S.pantry.length ? Object.entries(cats).map(([c, a]) => `<section class="card"><h2>${esc(c)}</h2><ul class="list">${a.map(it => `<li><button class="tap" data-e="${it.k}"><span class="body">${esc(L.nameOf(it))}${it.frozen ? ' <span class="tag">冷凍</span>' : ''}<br><span class="sub">${esc(L.qty(it.id, it.g))}</span></span>${leftTag(it)}</button></li>`).join('')}</ul></section>`).join('') : '<p class="card sub">まだ何も入っていません。「まとめて入れる」から入れてください。</p>'}
-    <section class="card"><h2>調味料</h2><p class="sub">ふだんは「ある」として献立を考えます。切れたものを押すと、買い物に入ります。</p><div class="chips">${FOODS.filter(f => f.c === '調味料').map(f => `<button data-o="${f.id}" aria-pressed="${S.out.includes(f.id)}">${esc(f.n)}${S.out.includes(f.id) ? ' 切れた' : ''}</button>`).join('')}</div></section>
-    <p class="sub">「目安」は、入れた日からの一般的な保存日数です。商品の表示と、におい・見た目を優先してください。</p>`;
+    ${S.pantry.length ? Object.entries(cats).map(([c, a]) => `<section class="card"><h2>${esc(c)}</h2><ul class="list">${a.map(it => `<li><button class="tap" data-e="${it.k}"><span class="body">${esc(L.nameOf(it))}${it.frozen ? ' <span class="tag">冷凍</span>' : ''}<br><span class="sub">${esc(L.qty(it.id, it.g))}</span></span>${leftTag(it)}</button></li>`).join('')}</ul></section>`).join('') : '<p class="card sub">まだ何も入っていません。</p>'}
+    <section class="card"><h2>調味料 <span class="sub">切れたものを押す</span></h2><div class="chips">${FOODS.filter(f => f.c === '調味料').map(f => `<button data-o="${f.id}" aria-pressed="${S.out.includes(f.id)}">${esc(f.n)}${S.out.includes(f.id) ? ' 切れた' : ''}</button>`).join('')}</div></section>`;
   $('hand').onclick = () => edit(null);
   m.querySelectorAll('[data-e]').forEach(b => b.onclick = () => edit(S.pantry.find(x => x.k === b.dataset.e)));
   m.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { const id = b.dataset.o; S.out = S.out.includes(id) ? S.out.filter(x => x !== id) : [...S.out, id]; save(); drawStock(m); bindBulk(); m.querySelector(`[data-o="${id}"]`).focus({ preventScroll: true }); });
@@ -980,15 +985,15 @@ function drawShop(m) {
   const li = x => `<li><label class="ck" style="flex:1;min-width:0"><input type="checkbox" data-b="${x.id}" ${S.shop.ids.includes(x.id) ? 'checked' : ''}><span class="body">${esc(F[x.id].n)}${x.g ? ` <span class="sub">${esc(L.qty(x.id, x.g))}</span>` : ''}<br>${x.why.map(w => `<span class="tag ${w[0]}">${esc(w[1])}</span>`).join(' ')}</span></label><span class="num">${x.yen == null ? '<span class="sub">値段不明</span>' : `約${x.yen}円`}</span><button class="link" data-h="${x.id}" aria-label="${esc(F[x.id].n)}を今日は買わない">外す</button></li>`;
   const must = r.items.filter(x => x.must), rec = r.items.filter(x => !x.must);
   const age = -L.daysTo(PRICE_DATE, today());
-  m.innerHTML = `<div class="col"><section class="card"><h2>予算と値段</h2><label>今日の予算（円・空でもよい）<input id="bud" type="number" inputmode="numeric" min="0" step="100" value="${esc(S.budget)}"></label>
-      <div class="row"><button id="pin">値段を入れる</button></div>
-      <p class="sub">値段のもと：自分で入れた値段があればそれを使います。なければ農林水産省「食品価格動向調査」の全国平均（${md(PRICE_DATE)}の週、特売なし・税込み）です。この調査にない食材は「値段不明」と出します。</p>
-      ${age > 35 ? `<p class="note warn">全国平均の値段は${age}日前のものです。「安い・高い」の判定には使っていません。</p>` : ''}</section>
-    <section class="card"><h2>考えに入れたこと</h2><p class="sub">体調：${S.conds.length ? esc(S.conds.map(c => L.CONDS[c].n).join('、')) : 'ふつう'}<br>献立：${S.menu ? esc(S.menu.n) : 'えらんでいない（「今日の献立」の「足りないものを買い物へ」で入ります）'}<br>栄養：${r.gap.ready ? (r.gap.low.length ? `少なめなのは ${r.gap.low.map(k => L.NUT_JA[k]).join('、')}` : '大きく足りないものはありません') : L.target(S.set) ? `記録が${r.gap.meals}食分です。3食分たまると判断に使います` : '設定で「栄養の基準」をえらぶと判断に使います'}</p>${S.menu ? '<button class="link" id="nomenu">献立の分を外す</button>' : ''}</section></div>
-    <div class="col"><section class="card"><div class="between"><h2>今日買うもの</h2><span class="num"><b>合計 約${sum.toLocaleString()}円</b>${unk ? ` <span class="sub">＋値段不明${unk}点</span>` : ''}</span></div>
-      ${b && sum > b ? `<p class="note bad">必要なものだけで予算を約${(sum - b).toLocaleString()}円こえています。</p>` : ''}
+  m.innerHTML = `<div class="col"><section class="card"><div class="between"><h2>今日買うもの</h2><span class="num"><b>約${sum.toLocaleString()}円</b>${unk ? ` <span class="sub">＋不明${unk}点</span>` : ''}</span></div>
+      ${S.menu ? `<p class="sub">献立：${esc(S.menu.n)} <button class="link" id="nomenu">外す</button></p>` : ''}
+      ${b && sum > b ? `<p class="note bad">予算を約${(sum - b).toLocaleString()}円こえています</p>` : ''}
       ${must.length ? `<h3>必要なもの</h3><ul class="list">${must.map(li).join('')}</ul>` : ''}${rec.length ? `<h3>おすすめ</h3><ul class="list">${rec.map(li).join('')}</ul>` : ''}${r.items.length ? '' : '<p class="sub">今日は買い足さなくてよさそうです。</p>'}
-      <div class="row"><button class="pri" id="bought" ${S.shop.ids.some(id => r.items.some(x => x.id === id)) ? '' : 'disabled'}>チェックしたものを買った</button><button id="more">自分で追加</button>${S.hide.ids.length ? '<button class="link" id="unhide">外したものを戻す</button>' : ''}</div></section></div>`;
+      <div class="row"><button class="pri" id="bought" ${S.shop.ids.some(id => r.items.some(x => x.id === id)) ? '' : 'disabled'}>チェックしたものを買った</button><button id="more">追加</button>${S.hide.ids.length ? '<button class="link" id="unhide">外したものを戻す</button>' : ''}</div></section></div>
+    <div class="col"><section class="card"><h2>予算と値段</h2><label>今日の予算（円）<input id="bud" type="number" inputmode="numeric" min="0" step="100" value="${esc(S.budget)}"></label>
+      <div class="row"><button id="pin">値段を入れる</button></div>
+      <p class="sub">値段がないときは農水省の全国平均（${md(PRICE_DATE)}の週）を使います。</p>
+      ${age > 35 ? `<p class="note warn">全国平均の値段は${age}日前のものです。</p>` : ''}</section></div>`;
   const redo = () => { save(); drawShop(m); };
   $('bud').onchange = e => { S.budget = e.target.value; redo(); };
   $('pin').onclick = () => priceDlg(); $('more').onclick = extraDlg;
@@ -1009,7 +1014,7 @@ function extraDlg() {
   });
 }
 function priceDlg() {
-  dialog(`<h2>値段を入れる</h2><p class="sub">同じ食材の値段が2回以上たまると、「いつもの値段」とくらべて安いか高いかを出します。</p><label>食材<select id="id">${pickOpts(true)}</select></label><div class="edit"><div class="f"><label>値段（円）<input id="y" type="number" inputmode="numeric" min="1"></label><label>その量（g）<input id="g" type="number" inputmode="decimal" min="1"></label></div></div>
+  dialog(`<h2>値段を入れる</h2><label>食材<select id="id">${pickOpts(true)}</select></label><div class="edit"><div class="f"><label>値段（円）<input id="y" type="number" inputmode="numeric" min="1"></label><label>その量（g）<input id="g" type="number" inputmode="decimal" min="1"></label></div></div>
     ${S.prices.length ? `<h3>最近入れた値段</h3><ul class="list">${S.prices.slice(-8).reverse().map(p => `<li><span class="body">${esc(F[p.id]?.n)} <span class="sub">${md(p.d)}</span></span><span class="num">100gあたり ${p.per100.toFixed(0)}円</span><button class="link" data-pd="${p.k}">消す</button></li>`).join('')}</ul>` : ''}
     <div class="foot"><button data-x>閉じる</button><button class="pri" id="ok">入れる</button></div>`, el => {
     const q = s => el.querySelector(s), w = () => q('#g').value = F[q('#id').value].g > 1 ? F[q('#id').value].g : 100; w(); q('#id').onchange = w;
@@ -1022,11 +1027,11 @@ function addPrice(a) { for (const x of a) { S.prices = S.prices.filter(p => !(p.
 function drawLog(m) {
   m.className = 'two';
   const t = L.target(S.set), g = L.gaps(S.log, t, today());
-  m.innerHTML = `<div class="col"><section class="card"><h2>この1週間の栄養</h2>${!t ? '<p>栄養の基準がまだえらばれていません。</p><button class="pri" id="toset">基準をえらぶ</button>' : !g.ready ? `<p class="sub">記録が${g.meals}食分あります。3食分たまると、足りない栄養が分かるようになります。</p>` : `<div class="bars">${['kcal', 'pro', 'fib', 'ca', 'fe', 'vc', 'salt'].map(k => bar(L.NUT_JA[k], g.ratio[k], Math.round(g.ratio[k] * 100) + '%', k)).join('')}</div><p class="sub">記録した${g.meals}食について、1食＝1日の基準の3分の1としてくらべた割合です。記録していない食事は入っていません。食塩は100%未満が目標です。</p>`}
-      <p class="sub">基準：厚生労働省「日本人の食事摂取基準（2025年版）」。栄養の値：文部科学省「日本食品標準成分表（八訂）増補2023年」。病気の治療中や妊娠中の方は、医師・管理栄養士の指示を優先してください。</p></section></div>
+  m.innerHTML = `<div class="col"><section class="card"><h2>この1週間の栄養</h2>${!t ? '<p>栄養の基準がまだえらばれていません。</p><button class="pri" id="toset">基準をえらぶ</button>' : !g.ready ? `<p class="sub">記録が3食分たまると表示します（いま${g.meals}食分）。</p>` : `<div class="bars">${['kcal', 'pro', 'fib', 'ca', 'fe', 'vc', 'salt'].map(k => bar(L.NUT_JA[k], g.ratio[k], Math.round(g.ratio[k] * 100) + '%', k)).join('')}</div><p class="sub">記録した${g.meals}食の、1食分の基準に対する割合</p>`}
+      <p class="sub">出典：日本人の食事摂取基準（2025年版）、日本食品標準成分表（八訂）増補2023年</p></section></div>
     <div class="col"><section class="card"><div class="between"><h2>食べた記録</h2><button id="ex">ほかに食べたものを足す</button></div>${S.log.length ? `<ul class="list">${[...S.log].sort((a, b) => a.d < b.d ? 1 : -1).slice(0, 60).map(l => `<li><span class="body">${esc(l.n)}<br><span class="sub">${md(l.d)} ${l.meal ? { asa: '朝', hiru: '昼', yoru: '夜' }[l.meal] : '追加'}　${fmt('kcal', l.nut.kcal)}　たんぱく質 ${fmt('pro', l.nut.pro)}</span></span><button class="link" data-l="${l.k}">消す</button></li>`).join('')}</ul>` : '<p class="sub">献立の「食べた」を押すと、ここに残ります。</p>'}</section></div>`;
   if ($('toset')) $('toset').onclick = settings;
-  $('ex').onclick = () => dialog(`<h2>ほかに食べたもの</h2><p class="sub">間食の果物や牛乳などを足せます。外食は材料が分からないので、栄養には入れられません。</p><label>名前でさがす<input id="q" autocomplete="off"></label><label>食材<select id="id">${pickOpts()}</select></label><label>量（g）<input id="g" type="number" inputmode="decimal" min="1"></label><div class="foot"><button data-x>やめる</button><button class="pri" id="ok">足す</button></div>`, el => {
+  $('ex').onclick = () => dialog(`<h2>ほかに食べたもの</h2><label>名前でさがす<input id="q" autocomplete="off"></label><label>食材<select id="id">${pickOpts()}</select></label><label>量（g）<input id="g" type="number" inputmode="decimal" min="1"></label><div class="foot"><button data-x>やめる</button><button class="pri" id="ok">足す</button></div>`, el => {
     const q = s => el.querySelector(s), w = () => q('#g').value = F[q('#id').value].g > 1 && F[q('#id').value].g < 400 ? F[q('#id').value].g : 100; w(); q('#id').onchange = w;
     q('#q').oninput = e => { const f = L.find(e.target.value).find(f => f.c !== '調味料'); if (f) { q('#id').value = f.id; w(); } };
     q('#ok').onclick = () => { const id = q('#id').value, gr = +q('#g').value; if (!(gr > 0)) return toast('量を入れてください'); const n = L.nutri([{ id, g: gr }]); $('dlg').close(); change('記録に足しました', () => S.log.push({ k: uid(), d: today(), t: 'extra', n: `${F[id].n} ${L.qty(id, gr)}`, nut: Object.fromEntries([...L.NUT, 'veg'].map(k => [k, +n[k].toFixed(2)])) })); };
@@ -1041,11 +1046,11 @@ function settings() {
   const chips = (cls, items, on) => `<div class="chips" data-g="${cls}">${items.map(([v, n]) => `<button type="button" data-v="${esc(v)}" aria-pressed="${on.includes(v)}">${esc(n)}</button>`).join('')}</div>`;
   const foods = FOODS.filter(f => f.c !== '調味料').map(f => [f.id, f.n]);
   dialog(`<h2>設定</h2>
-    <section class="edit"><h3>栄養の基準</h3><div class="f"><label>性別など<select id="sex">${opts({ '': 'えらんでいない', m: '男性', f: '女性（月経なし）', fm: '女性（月経あり）' }, s.sex)}</select></label><label>年齢<select id="age">${opts({ '': 'えらんでいない', ...L.AGES }, s.age)}</select></label></div><p class="sub">鉄の必要量が違うため、月経の有無で分けています。エネルギーは体を動かす量が「ふつう」の場合の値です。</p></section>
-    <section class="edit"><h3>アレルギー</h3>${chips('allergy', ALL.map(a => [a, a]), s.allergy)}<p class="sub">アプリの食材表で分かる範囲で外します。加工品は原材料の表示を必ず確かめてください。一覧にないアレルギーは、下の「苦手・食べない」で食材ごとに外せます。</p></section>
+    <section class="edit"><h3>栄養の基準</h3><div class="f"><label>性別など<select id="sex">${opts({ '': 'えらんでいない', m: '男性', f: '女性（月経なし）', fm: '女性（月経あり）' }, s.sex)}</select></label><label>年齢<select id="age">${opts({ '': 'えらんでいない', ...L.AGES }, s.age)}</select></label></div></section>
+    <section class="edit"><h3>アレルギー</h3>${chips('allergy', ALL.map(a => [a, a]), s.allergy)}<p class="sub">加工品は原材料の表示を確かめてください。</p></section>
     <details class="edit"><summary>苦手・食べない食材（${s.ng.length}）</summary>${chips('ng', foods, s.ng)}</details>
     <details class="edit"><summary>いつも切らしたくない食材（${S.staples.length}）</summary>${chips('staples', foods, S.staples)}</details>
-    <section class="edit"><h3>記録の保存</h3><p class="sub">食材・記録・設定は、この端末の中だけにあります。機種変更のときは書き出したファイルか、コピーした文字を使ってください（体調・アレルギー・食事の記録が入るので、扱いに気をつけてください）。</p><div class="row"><button id="exp">ファイルに書き出す</button><button id="cp">文字でコピー</button><button id="imp">戻す</button><button class="danger" id="wipe">記録を全部消す</button></div></section>
+    <section class="edit"><h3>記録の保存</h3><p class="sub">記録はこの端末の中だけにあります。機種変更のときに使ってください。</p><div class="row"><button id="exp">ファイルに書き出す</button><button id="cp">文字でコピー</button><button id="imp">戻す</button><button class="danger" id="wipe">記録を全部消す</button></div></section>
     <div class="foot"><button data-x>やめる</button><button class="pri" id="ok">保存する</button></div>`, el => {
     const q = x => el.querySelector(x), sel = g => [...el.querySelectorAll(`[data-g="${g}"] [aria-pressed=true]`)].map(b => b.dataset.v);
     el.querySelectorAll('[data-g] button').forEach(b => b.onclick = () => b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'));
