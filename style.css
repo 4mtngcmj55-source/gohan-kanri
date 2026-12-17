@@ -25,7 +25,7 @@ label{font-size:14px;color:var(--sub);display:block}
 label.ck{display:flex;align-items:center;gap:12px;color:var(--ink);font-size:16px;min-height:44px}
 a{color:var(--acc2)}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-nav{position:fixed;z-index:5;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(3,1fr);background:#fffdf7;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav{position:fixed;z-index:5;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(2,1fr);background:#fffdf7;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 nav button{border:0;border-radius:0;background:none;font-size:12px;padding:9px 2px 7px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--sub)}
 nav svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 nav button[aria-current]{color:var(--band);font-weight:900}
@@ -133,3 +133,14 @@ label.btn{display:inline-flex;align-items:center;justify-content:center;color:va
 label.btn.pri{color:#fff}
 .art img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}
 span.danger{color:var(--red)}
+/* 今ある食材 */
+.now{background:var(--band2);border-radius:16px;padding:12px 14px;display:grid;gap:8px}
+.now .between span{font-weight:700}
+.now button.ghost{min-height:34px;padding:2px 14px}
+.now .sub{color:#f4f1e8cc;margin:0}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span,.tags button{background:#fffdf7;color:var(--ink);border-radius:99px;padding:3px 11px;font-size:14px;line-height:1.6;min-height:0;border:0;font-weight:500}
+.tags span.soon{background:#f3c94f;font-weight:700}
+.tags span.soon::after{content:"・早めに";font-size:12px}
+#picked .tags button{background:var(--band);color:#fff}
+#picked{margin-bottom:6px}
