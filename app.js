@@ -200,8 +200,8 @@ async function readShots() {
 }
 function keyDlg(next) {
   dialog(`<h2>写真を読む準備</h2><p>写真の読み取りには、Google の Gemini API キー（無料）を使います。最初に1回入れるだけです。</p>
-    <ol class="steps"><li><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> を開いて、Google アカウントでログイン</li><li>「API キーを作成」を押して、できたキーをコピー</li><li>下に貼り付けて「保存」</li></ol>
-    <label>API キー<input id="k" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="AIza…"></label>
+    <ol class="steps"><li><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> を開いて、Google アカウントでログイン</li><li>「API キーを作成」を押して、できたキー（AQ. か AIza で始まる）をコピー</li><li>下に貼り付けて「保存」</li></ol>
+    <label>API キー<input id="k" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="AQ.… または AIza…"></label>
     <p class="sub">写真は Google に送られ、無料枠では Google のサービス改善に使われることがあります。名前や住所が写らないようにしてください。キーはこの端末にだけ保存します。</p>
     <div class="foot"><button class="link" id="hand">キーなしで、押して入れる</button><button data-x>やめる</button><button class="pri" id="ks">保存</button></div>`, el => {
     el.querySelector('#hand').onclick = () => bulk();

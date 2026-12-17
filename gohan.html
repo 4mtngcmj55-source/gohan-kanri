@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-scleTJMOPWth458ipColOgjUorKew57IcjN7APyfI/o='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://generativelanguage.googleapis.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-47NdTzpltBD56HirQqWj7a7JYrWvbjnw/z9f1qYQrTg='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://generativelanguage.googleapis.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ごはん管理</title>
 <meta name="claude:search" content="家にある食材を記録し、今日の献立と作り方、今日買うものを選ぶ食事管理アプリ。食材・買い物・栄養の記録をタブで切り替えて使う。献立アプリ、冷蔵庫管理、買い物リストのようなもの。">
@@ -676,13 +676,15 @@ const { FOODS } = M_data;
 const { F } = M_logic;
 
 const BASE = 'https://generativelanguage.googleapis.com/v1beta';
+const FALLBACK = ['models/gemini-flash-latest', 'models/gemini-2.5-flash', 'models/gemini-flash-lite-latest'];
 const NG = /tts|image|live|audio|embed|vision|thinking|native|robotics|computer|learnlm|gemma/;
 
 // 使えるモデルを調べ、Flash（速くて無料枠があるもの）を新しい順に並べる。結果は1日おぼえておく
 async function models(key) {
   try { const c = JSON.parse(localStorage.getItem('gmodels') || 'null'); if (c && c.k === key.slice(-6) && Date.now() - c.t < 864e5 && c.m.length) return c.m; } catch { /* 読み直す */ }
   const r = await fetch(`${BASE}/models?pageSize=200`, { headers: { 'x-goog-api-key': key } });
-  if (!r.ok) throw await fail(r);
+  // 一覧を見せないキーもあるので、そのときはよく使われる名前を順に試す（キーの間違いは読み取りのときに分かる）
+  if (!r.ok) { const e = await fail(r); if (e.busy) throw e; return FALLBACK; }
   const all = ((await r.json()).models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent') && /flash/.test(m.name) && !NG.test(m.name));
   const ver = n => +((n.match(/gemini-(\d+(?:\.\d+)?)/) || [])[1] || 0);
   const rank = n => (/lite/.test(n) ? 2 : 0) + (/preview|exp/.test(n) ? 1 : 0);
@@ -943,8 +945,8 @@ async function readShots() {
 }
 function keyDlg(next) {
   dialog(`<h2>写真を読む準備</h2><p>写真の読み取りには、Google の Gemini API キー（無料）を使います。最初に1回入れるだけです。</p>
-    <ol class="steps"><li><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> を開いて、Google アカウントでログイン</li><li>「API キーを作成」を押して、できたキーをコピー</li><li>下に貼り付けて「保存」</li></ol>
-    <label>API キー<input id="k" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="AIza…"></label>
+    <ol class="steps"><li><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> を開いて、Google アカウントでログイン</li><li>「API キーを作成」を押して、できたキー（AQ. か AIza で始まる）をコピー</li><li>下に貼り付けて「保存」</li></ol>
+    <label>API キー<input id="k" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="AQ.… または AIza…"></label>
     <p class="sub">写真は Google に送られ、無料枠では Google のサービス改善に使われることがあります。名前や住所が写らないようにしてください。キーはこの端末にだけ保存します。</p>
     <div class="foot"><button class="link" id="hand">キーなしで、押して入れる</button><button data-x>やめる</button><button class="pri" id="ks">保存</button></div>`, el => {
     el.querySelector('#hand').onclick = () => bulk();

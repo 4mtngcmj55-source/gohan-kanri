@@ -3,13 +3,15 @@ import { FOODS } from './data.js';
 import { F } from './logic.js';
 
 const BASE = 'https://generativelanguage.googleapis.com/v1beta';
+const FALLBACK = ['models/gemini-flash-latest', 'models/gemini-2.5-flash', 'models/gemini-flash-lite-latest'];
 const NG = /tts|image|live|audio|embed|vision|thinking|native|robotics|computer|learnlm|gemma/;
 
 // 使えるモデルを調べ、Flash（速くて無料枠があるもの）を新しい順に並べる。結果は1日おぼえておく
 async function models(key) {
   try { const c = JSON.parse(localStorage.getItem('gmodels') || 'null'); if (c && c.k === key.slice(-6) && Date.now() - c.t < 864e5 && c.m.length) return c.m; } catch { /* 読み直す */ }
   const r = await fetch(`${BASE}/models?pageSize=200`, { headers: { 'x-goog-api-key': key } });
-  if (!r.ok) throw await fail(r);
+  // 一覧を見せないキーもあるので、そのときはよく使われる名前を順に試す（キーの間違いは読み取りのときに分かる）
+  if (!r.ok) { const e = await fail(r); if (e.busy) throw e; return FALLBACK; }
   const all = ((await r.json()).models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent') && /flash/.test(m.name) && !NG.test(m.name));
   const ver = n => +((n.match(/gemini-(\d+(?:\.\d+)?)/) || [])[1] || 0);
   const rank = n => (/lite/.test(n) ? 2 : 0) + (/preview|exp/.test(n) ? 1 : 0);
