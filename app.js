@@ -1,15 +1,16 @@
 import { FOODS, PRICE_DATE } from './data.js';
 import * as L from './logic.js';
-import { RECIPES, RICE } from './recipes.js';
+import * as G from './gemini.js';
 const { F } = L;
 
 // ---------- 保存（この端末のブラウザの中だけ） ----------
 const KEY = 'gohan.v1', $ = id => document.getElementById(id);
-const INIT = { pantry: [], log: [], prices: [], out: [], shop: {}, hide: {}, menu: null, week: null, staples: L.STAPLES, conds: [], condDay: '', people: 1, limit: 30, effort: 2, budget: '', set: { sex: '', age: '', allergy: [], ng: [] } };
+const INIT = { pantry: [], log: [], prices: [], out: [], shop: {}, hide: {}, menu: null, staples: L.STAPLES, people: 1, budget: '', set: { allergy: [], ng: [] } };
 const get = k => { try { return localStorage.getItem(k); } catch { return null; } };
 let S = structuredClone(INIT);
 try { const v = JSON.parse(get(KEY)); if (v) S = { ...S, ...v, set: { ...S.set, ...v.set } }; } catch { /* こわれた記録は使わない */ }
-delete S.agreed; delete S.set.model;
+for (const k of ['agreed', 'week', 'conds', 'condDay', 'limit', 'effort']) delete S[k];
+S.conds = []; S.set = { allergy: S.set.allergy || [], ng: S.set.ng || [] };   // 前の版の項目は使わない
 try { localStorage.removeItem('ckey'); } catch { /* 前の版のAPIキーは使わないので消す */ }
 let saveFailed = false;
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { if (!saveFailed) toast('この端末に保存できませんでした。画面を閉じると記録が消えます。'); saveFailed = true; } }
@@ -17,7 +18,6 @@ const today = () => L.ymd(Date.now());
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const md = s => `${+s.slice(5, 7)}/${+s.slice(8, 10)}`;
-if (S.condDay !== today()) { S.conds = []; S.condDay = today(); }   // 体調は毎日えらび直す
 
 let tab = 'today', skip = [], plans = [], meal = (h => h < 10 ? 'asa' : h < 15 ? 'hiru' : 'yoru')(new Date().getHours());
 
@@ -46,28 +46,27 @@ const FIRST = { kcal: 0, pro: 1, fat: 1, fib: 1, salt: 1, ca: 0, fe: 1, vc: 0 };
 const fmt = (k, v) => `${v.toFixed(FIRST[k])}${L.NUT_U[k]}`;
 
 // ---------- 今日の献立 ----------
+const CAM = '<svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+const RCP = '<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3"/></svg>';
 function drawToday(m) {
-  m.className = 'two';
-  const t = today(), bad = S.pantry.filter(it => { const x = L.status(it, t); return x.d != null && !x.use; });
-  const sel = (id, label, o, v) => `<label class="pill"><span>${label}</span><select id="${id}">${opts(o, v)}</select></label>`;
-  m.innerHTML = `<div class="col">
-    <div class="opts">${sel('meal', 'いつ', { asa: '朝ごはん', hiru: '昼ごはん', yoru: '夜ごはん' }, meal)}${sel('people', '人数', Object.fromEntries([1, 2, 3, 4, 5, 6].map(i => [i, i + '人'])), S.people)}</div>
-    ${bad.length ? `<button class="alert" id="badgo">期限切れ：${esc(bad.map(L.nameOf).join('、'))}</button>` : ''}
-    <div id="plans"></div></div>
-  <div class="col">
-    <details class="card fold"${S.week ? ' open' : ''}><summary><span>数日分の献立</span><span class="sub">${S.week ? `${S.week.days.length}日分あり` : ''}</span></summary><div id="week"></div></details>
-    <details class="card fold"><summary><span>今日の体調</span><span class="sub" id="condnow"></span></summary><div class="chips" id="conds">${Object.entries(L.CONDS).map(([k, c]) => `<button data-c="${k}" aria-pressed="${S.conds.includes(k)}">${c.n}</button>`).join('')}</div></details></div>`;
-  const condNow = () => $('condnow').textContent = S.conds.length ? S.conds.map(c => L.CONDS[c].n).join('・') : 'ふつう';
-  condNow();
-  m.querySelectorAll('#conds button').forEach(b => b.onclick = () => { const k = b.dataset.c; S.conds = S.conds.includes(k) ? S.conds.filter(x => x !== k) : [...S.conds, k]; S.condDay = today(); skip = []; save(); b.setAttribute('aria-pressed', S.conds.includes(k)); condNow(); drawPlans(); });
+  m.className = 'home';
+  const t = today(), st = S.pantry.map(it => L.status(it, t));
+  const soon = st.filter(x => x.use && x.d != null && x.d <= 2).length, bad = st.filter(x => x.d != null && !x.use).length;
+  const sel = (id, o, v, label) => `<label class="pill"><span class="vh">${label}</span><select id="${id}">${opts(o, v)}</select></label>`;
+  m.innerHTML = `<section class="hero">
+      <div class="snap"><button class="cam" data-photo="fridge">${CAM}<span>冷蔵庫を撮る</span></button><button class="cam" data-photo="receipt">${RCP}<span>レシートを撮る</span></button></div>
+      <button class="stock" id="tostock">家の食材 <b>${S.pantry.length}</b>品${soon ? `<span class="dot">期限が近い ${soon}</span>` : ''}${bad ? `<span class="dot bad">期限切れ ${bad}</span>` : ''}</button>
+    </section>
+    <div class="opts">${sel('meal', { asa: '朝ごはん', hiru: '昼ごはん', yoru: '夜ごはん' }, meal, 'いつ')}${sel('people', Object.fromEntries([1, 2, 3, 4, 5, 6].map(i => [i, i + '人分'])), S.people, '人数')}</div>
+    <div id="plans"></div>`;
   $('people').onchange = e => { S.people = +e.target.value; skip = []; S.menu = null; save(); drawPlans(); };
-  $('meal').onchange = e => { meal = e.target.value; skip = []; drawWeek(); drawPlans(); };
-  if ($('badgo')) $('badgo').onclick = () => go('stock');
-  drawWeek(); drawPlans();
+  $('meal').onchange = e => { meal = e.target.value; skip = []; drawPlans(); };
+  $('tostock').onclick = () => go('stock');
+  drawPlans();
 }
 // 手間がかからず安いものを選ぶ（調理時間は30分まで）
 const EASY = { limit: 30, effort: 1 };
-const meta = p => `約${p.time}分・1人分 約${p.yen}円${p.effort > 1 ? '' : '・かんたん'}`;
+const meta = p => `${p.time}分・1人分 約${p.yen}円${p.effort > 1 ? '' : '・かんたん'}`;
 function drawPlans() {
   const box = $('plans'); if (!box) return;
   const r = L.plan({ pantry: S.pantry, today: today(), people: S.people, ...EASY, conds: S.conds, set: S.set, log: S.log, out: S.out, prices: S.prices, skip, meal });
@@ -75,81 +74,31 @@ function drawPlans() {
   const names = p => p.dishes.filter(d => d.role !== 'rice').map(d => esc(d.n));
   const [best, ...rest] = plans;
   box.innerHTML = best ? `<section class="card plan best">
-      <p class="kicker">${{ asa: '今朝', hiru: '今日のお昼', yoru: '今夜' }[meal]}のおすすめ<span>${S.people}人分</span></p>
+      <p class="kicker">${{ asa: '今朝', hiru: '今日のお昼', yoru: '今夜' }[meal]}はこれ</p>
       <ul class="dish">${names(best).map(n => `<li>${n}</li>`).join('')}${best.dishes.some(d => d.role === 'rice') ? '<li class="rice">ごはん</li>' : ''}</ul>
       <p class="meta">${meta(best)}</p>
       ${best.missing.length ? `<p class="sub">買い足し：${best.missing.map(x => esc(F[x.id].n)).join('、')}</p>` : ''}
       <button class="pri" data-cook="0">作り方を見る</button></section>
     ${rest.length ? `<section class="card"><h3>ほかの案</h3><ul class="list">${rest.map((p, i) => `<li><button class="tap" data-cook="${i + 1}"><span class="body"><b>${names(p).join('、')}</b><br><span class="sub">${meta(p)}</span></span><span class="chev"></span></button></li>`).join('')}</ul></section>` : ''}
-    <div class="row"><button id="other">別の案を出す</button>${S.pantry.length ? '' : '<button class="link" data-bulk>食材を入れる</button>'}</div>`
+    <button id="other" class="wide">別の案を出す</button>`
     : '<p class="card">合う献立がありません。設定の「苦手・食べない食材」を確かめてください。</p>';
   bindBulk();
   box.querySelectorAll('[data-cook]').forEach(b => b.onclick = () => cook(plans[b.dataset.cook]));
   if ($('other')) $('other').onclick = () => { skip.push(...r.plans.map(p => p.base)); drawPlans(); if (!plans.length) { skip = []; drawPlans(); toast('最初の案に戻りました'); } };
 }
-// ---------- 数日分の献立 ----------
-const RB = Object.fromEntries([...RECIPES, RICE].map(x => [x.n, x]));
-const WD = d => '日月火水木金土'[new Date(d + 'T00:00').getDay()];
-const MEAL = { asa: '朝', hiru: '昼', yoru: '夜' };
-// 記録しておいた料理名から、いまの在庫で献立の形を作り直す
-function dayPlan(names) {
-  const dishes = names.map(n => RB[n]).filter(Boolean), main = dishes.filter(d => d.role !== 'rice');
-  if (!main.length) return null;
-  const m = L.match(dishes, S.people, L.stockOf(S.pantry, today()), S.out);
-  return { dishes, time: Math.max(...main.map(d => d.t)) + (main.length - 1) * 4, effort: Math.max(...dishes.map(d => d.e)), yen: L.cost(dishes, S.prices, today()), ...m, nut: L.nutri(dishes.flatMap(d => d.ing)), urgent: [] };
-}
-// まとめて買う量：残りの日の料理に要る量から家にある量を引き、1回に買う量に切り上げる
-function weekBuy(days) {
-  const all = days.flatMap(x => x.n.map(n => RB[n]).filter(Boolean));
-  return L.match(all, S.people, L.stockOf(S.pantry, today()), S.out).missing.map(x => ({ id: x.id, g: Math.max(x.g, L.buyAmount(x.id, S.people)) }));
-}
-function makeWeek(n, skip = []) {
-  const opt = { pantry: S.pantry, today: today(), people: S.people, ...EASY, prices: S.prices, conds: S.conds, set: S.set, log: S.log, out: S.out, meal, days: n };
-  let r = L.multi({ ...opt, skip }); if (r.days.length < n && skip.length) r = L.multi(opt);
-  if (!r.days.length) return toast('この条件に合う献立が見つかりませんでした。調理時間をのばしてみてください。');
-  S.week = { meal, people: S.people, days: r.days.map(x => ({ d: x.d, n: x.dishes.map(d => d.n), base: x.base })) }; save(); draw();
-}
-function drawWeek() {
-  const box = $('week'); if (!box) return;
-  if (S.week) { S.week.days = S.week.days.filter(x => x.d >= today()); if (!S.week.days.length) { S.week = null; save(); } }
-  const w = S.week;
-  if (!w) {
-    box.innerHTML = `<div class="row"><select id="nd" style="width:auto">${opts({ 2: '2日分', 3: '3日分', 4: '4日分', 5: '5日分', 7: '7日分' }, 3)}</select><button id="mk">まとめて決める</button></div>`;
-    $('mk').onclick = () => makeWeek(+$('nd').value);
-    return;
-  }
-  const buy = weekBuy(w.days);
-  box.innerHTML = `<ul class="list">${w.days.map((x, i) => `<li><span class="body"><b>${md(x.d)}（${WD(x.d)}）${x.d === today() ? ' 今日' : ''}</b><br>${esc(x.n.filter(n => n !== RICE.n).join('、'))}</span><button class="link" data-wk="${i}">作り方</button></li>`).join('')}</ul>
-    <p class="sub">${buy.length ? `買うもの：${buy.map(x => esc(F[x.id].n)).join('、')}` : '家にあるもので作れます'}</p>
-    <div class="row">${buy.length ? '<button class="pri" id="wbuy">買い物リストへ</button>' : ''}<button id="wre">作り直す</button><button class="link" id="wdel">やめる</button></div>`;
-  box.querySelectorAll('[data-wk]').forEach(b => b.onclick = () => { const p = dayPlan(w.days[b.dataset.wk].n); if (p) cook(p); else toast('この料理のレシピが見つかりませんでした'); });
-  if ($('wbuy')) $('wbuy').onclick = () => { S.menu = { n: `${w.days.length}日分の献立`, missing: buy, d: today() }; save(); go('shop'); };
-  $('wre').onclick = () => makeWeek(w.days.length, w.days.map(x => x.base).filter(Boolean));
-  $('wdel').onclick = () => change('数日分の献立をやめました', () => S.week = null);
-}
-
-function nutTable(n) {
-  const t = L.target(S.set);
-  return `<div class="bars">${['kcal', 'pro', 'fib', 'ca', 'fe', 'vc', 'salt'].map(k => {
-    if (!t) return `<div class="bar" style="grid-template-columns:1fr auto"><span>${L.NUT_JA[k]}</span><span class="num">${fmt(k, n[k])}</span></div>`;
-    const r = n[k] / (t[k] / 3); return bar(L.NUT_JA[k], r, `${fmt(k, n[k])}（${Math.round(r * 100)}%）`, k);
-  }).join('')}</div><p class="sub">${t ? '％は1食分の基準に対する割合。' : ''}${n.unknown.length ? `<br>栄養がわからず計算に入っていないもの：${esc(n.unknown.join('、'))}` : ''}</p>`;
-}
-const bar = (n, r, txt, k) => `<div class="bar ${k === 'salt' || k === 'kcal' ? (r > (k === 'salt' ? 1 : 1.3) ? 'hi' : '') : r < .8 ? 'low' : ''}"><span>${n}</span><i><b style="width:${Math.min(100, r * 100)}%"></b></i><span class="num">${txt}</span></div>`;
 function cook(p) {
   dialog(`<h2>${esc(p.dishes.filter(d => d.role !== 'rice').map(d => d.n).join('、'))}</h2><p class="meta">${meta(p)}</p>
     ${p.missing.length ? `<div class="note warn row"><span class="grow">買い足し：${p.missing.map(x => `${esc(F[x.id].n)} ${esc(L.qty(x.id, x.g))}`).join('、')}</span><button class="link" id="need">買い物へ</button></div>` : ''}
     ${p.dishes.map(d => `<section><h3>${esc(d.n)}</h3><table>${d.ing.map(x => `<tr><td>${esc(F[x.id] ? F[x.id].n : x.n)}</td><td>${esc(L.qty(x.id, x.g * S.people))}</td></tr>`).join('')}</table><ol class="steps">${d.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol></section>`).join('')}
     <p class="sub">材料は${S.people}人分（水の量は1人分）。肉・魚・卵は中まで火を通してください。</p>
-    <details class="fold2"><summary>1人分の栄養</summary>${nutTable(p.nut)}</details>
-    <div class="foot"><button data-x>閉じる</button><button class="pri" id="ate">食べた（食材を減らす）</button></div>`, el => {
+        <div class="foot"><button data-x>閉じる</button><button class="pri" id="ate">作った（食材を減らす）</button></div>`, el => {
     if (el.querySelector('#need')) el.querySelector('#need').onclick = () => { $('dlg').close(); S.menu = { n: p.dishes.filter(d => d.role !== 'rice').map(d => d.n).join('、'), missing: p.missing, d: today() }; save(); go('shop'); };
     el.querySelector('#ate').onclick = () => {
       $('dlg').close();
       change('記録して、使った食材を減らしました', () => {
         S.pantry = L.consume(S.pantry, p.dishes, S.people, today());
-        S.log.push({ k: uid(), d: today(), t: 'meal', meal, n: p.dishes.map(d => d.n).join('、'), dishes: p.dishes.filter(d => d.role !== 'rice').map(d => d.n), nut: Object.fromEntries([...L.NUT, 'veg'].map(k => [k, +p.nut[k].toFixed(2)])) });
-        S.log = S.log.slice(-400); S.menu = null; skip = [];
+        S.log.push({ k: uid(), d: today(), t: 'meal', dishes: p.dishes.filter(d => d.role !== 'rice').map(d => d.n), nut: {} });   // 同じ料理が続かないように名前だけ残す
+        S.log = S.log.slice(-60); S.menu = null; skip = [];
       });
     };
   });
@@ -160,7 +109,7 @@ const foodOpts = id => `<option value="other"${F[id] ? '' : ' selected'}>その�
 const lot = x => ({ k: uid(), id: F[x.id] ? x.id : 'other', n: F[x.id] ? F[x.id].n : x.n, g: x.g, exp: x.exp || L.estExp(x.id, today(), x.frozen), by: x.exp ? (x.exp === x.read ? 'label' : 'user') : F[x.id] ? 'est' : null, frozen: !!x.frozen, d: today() });
 const cnt = f => f && !['g', 'ml'].includes(f.u);   // 個・本などで数えるか
 let pick = {};   // えらんだ食材 id → 量（数えるものは個数、ほかはg）
-function bulk(pre = {}, note = '', seas = []) {
+function bulk(pre = {}, note = '', seas = [], o = {}) {
   pick = { ...pre };
   const cats = {}; FOODS.filter(f => f.c !== '調味料').forEach(f => (cats[f.c] ||= []).push(f));
   dialog(`<h2>食材を入れる</h2>${note}
@@ -192,58 +141,73 @@ function bulk(pre = {}, note = '', seas = []) {
     q('#add').onclick = () => {
       const rows = Object.entries(pick).map(([id, v]) => ({ id, g: cnt(F[id]) ? v * F[id].g : v })).filter(x => x.g > 0);
       if (!rows.length && !seas.length) return toast('量を入れてください');
-      $('dlg').close(); change(rows.length ? `${rows.length}種類を食材に入れました` : '調味料を「ある」にしました', () => { S.pantry.push(...rows.map(lot)); S.out = S.out.filter(id => !seas.includes(id)); });
+      $('dlg').close(); change(rows.length ? `${rows.length}種類を食材に入れました` : '調味料を「ある」にしました', () => {
+        for (const x of rows) {
+          const old = S.pantry.filter(it => it.id === x.id).sort((a, b) => (a.exp || '9') < (b.exp || '9') ? -1 : 1);
+          // 冷蔵庫の写真は「今ある量」なので、前からある同じ食材は量だけ写真に合わせる（期限は前の記録を残す）
+          if (o.fridge && old.length) { old[0].g = x.g; S.pantry = S.pantry.filter(it => !old.slice(1).includes(it)); } else S.pantry.push(lot(x));
+          if (o.yen && o.yen[x.id]) addPrice([{ id: x.id, yen: o.yen[x.id].yen * x.g / o.yen[x.id].g, grams: x.g }]);
+        }
+        S.out = S.out.filter(id => !seas.includes(id));
+      });
     };
   });
 }
 
-// ---------- レシート（この端末の中で文字を読む。写真はどこにも送らない） ----------
-let ocrLib = null;
-const loadOCR = () => ocrLib ||= new Promise((ok, ng) => {
-  const sc = document.createElement('script'); sc.src = 'ocr/tesseract.min.js';
-  sc.onload = () => ok(window.Tesseract); sc.onerror = () => { ocrLib = null; sc.remove(); ng(new Error('読み取りの部品を読みこめませんでした。ネットにつながっているか確かめてください。')); };
-  document.head.append(sc);
-});
-// 文字が読みやすいように、大きさをそろえて白黒にし、濃淡をはっきりさせる
-async function prep(file) {
-  const bmp = await createImageBitmap(file), k = Math.min(1, 2000 / Math.max(bmp.width, bmp.height));
-  const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
-  const x = c.getContext('2d'); x.drawImage(bmp, 0, 0, c.width, c.height); bmp.close && bmp.close();
-  const im = x.getImageData(0, 0, c.width, c.height), d = im.data;
-  for (let i = 0; i < d.length; i += 4) { const v = Math.max(0, Math.min(255, (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2] - 128) * 1.5 + 140)); d[i] = d[i + 1] = d[i + 2] = v; }
-  x.putImageData(im, 0, 0); return c;
+// ---------- 写真で食材を入れる（Gemini で読み取る） ----------
+const gkey = () => get('gkey') || '';
+let shots = [], kind = 'fridge', job = 0;
+const KIND = { fridge: '冷蔵庫の写真', receipt: 'レシートの写真' };
+function photo(k) { kind = k; shots = []; if (!gkey()) return keyDlg(() => $('file').click()); $('file').click(); }
+$('file').onchange = async e => {
+  const fs = [...e.target.files]; e.target.value = '';
+  for (const f of fs.slice(0, 4 - shots.length)) try { shots.push(await G.shrink(f)); } catch { toast('この写真は読みこめませんでした'); }
+  if (shots.length) shotDlg();
+};
+function shotDlg() {
+  dialog(`<h2>${KIND[kind]}</h2><div class="shots">${shots.map((u, i) => `<img src="${u}" alt="写真${i + 1}">`).join('')}</div>
+    <div class="row">${shots.length < 4 ? '<button id="more">写真を足す</button>' : ''}<button class="link" id="clr">撮り直す</button></div>
+    <div class="foot"><button data-x>やめる</button><button class="pri" id="go">読み取る</button></div>`, el => {
+    if (el.querySelector('#more')) el.querySelector('#more').onclick = () => $('file').click();
+    el.querySelector('#clr').onclick = () => { shots = []; $('dlg').close(); $('file').click(); };
+    el.querySelector('#go').onclick = readShots;
+  });
 }
-const STEP = { 'loading tesseract core': '読み取りの部品を準備しています', 'loading language traineddata': '日本語の文字のデータを読みこんでいます', 'initializing api': '準備しています', 'recognizing text': '文字を読んでいます' };
-const BIG = ['hakusai', 'cabbage', 'daikon', 'kabocha'];
-async function readReceipt(file) {
-  if (location.protocol === 'file:') return dialog(`<h2>ここでは読み取れません</h2><p>レシートの読み取りは、ネットのページで開いたときに使えます。このファイルを直接開いているときは「まとめて入れる」を使ってください。</p><div class="foot"><button data-x>閉じる</button></div>`);
-  let stop = false, w = null;
-  dialog(`<h2>レシートを読んでいます</h2><p id="pg">準備しています</p><progress id="pb" max="1" value="0" style="width:100%;height:12px"></progress>
-    <p class="sub">初回だけ部品（約10MB）をダウンロードします。写真は外に送りません。</p><div class="foot"><button data-x>やめる</button></div>`, null, () => { stop = true; if (w) w.terminate(); });
+async function readShots() {
+  const me = ++job;
+  dialog(`<h2>読み取っています</h2><div class="row"><div class="spin"></div><span class="sub">10秒ほどかかります</span></div><div class="foot"><button data-x>やめる</button></div>`, null, () => job++);
   try {
-    const T = await loadOCR(), img = await prep(file); if (stop) return;
-    const base = new URL('ocr/', location.href).href;
-    w = await T.createWorker('jpn', 1, { workerPath: base + 'worker.min.js', corePath: base, langPath: base, workerBlobURL: false, logger: m => { if (stop) return; const pg = $('pg'), pb = $('pb'); if (pg && STEP[m.status]) pg.textContent = STEP[m.status]; if (pb && typeof m.progress === 'number') pb.value = m.progress; } });
-    if (stop) return w.terminate();
-    const { data } = await w.recognize(img); await w.terminate(); w = null; if (stop) return;
-    onClose = null;
-    const r = L.receipt(data.text), pre = {}, seas = [];
-    for (const { id, n } of r.items) {
-      const f = F[id]; if (f.c === '調味料') { seas.push(id); continue; }
-      const g = n * (BIG.includes(id) ? f.g : L.buyAmount(id, 1));
-      pre[id] = cnt(f) ? +(g / f.g).toFixed(2) : Math.round(g);
+    const items = await G.read(gkey(), kind, shots); if (me !== job) return; onClose = null;
+    const grams = {}, yen = {}, seas = [], other = [];
+    for (const x of items) {
+      const f = F[x.id]; if (!f) { other.push(x.name); continue; } if (f.c === '調味料') { seas.push(x.id); continue; }
+      grams[x.id] = (grams[x.id] || 0) + x.grams;
+      if (x.yen) yen[x.id] = { yen: (yen[x.id]?.yen || 0) + x.yen, g: (yen[x.id]?.g || 0) + x.grams };
     }
-    const found = Object.keys(pre).length;
-    const note = `<p class="${found ? 'sub' : 'note warn'}">${found ? `レシートから${found}種類見つけました。読みまちがいがあるので、えらばれた食材と量を確かめてください。足りないものは下から押して足せます。` : '食材を見つけられませんでした。明るい場所で、レシートをまっすぐ平らにして撮ると読みやすくなります。下から押して入れることもできます。'}</p>`
-      + (seas.length ? `<p class="sub">調味料（${esc(seas.map(id => F[id].n).join('、'))}）は「入れる」で「ある」にします。</p>` : '')
-      + (r.rest.length ? `<details><summary class="sub">食材と分からなかった行（${r.rest.length}）</summary><p class="sub">${r.rest.map(esc).join('<br>')}</p></details>` : '');
-    bulk(pre, note, seas);
+    const pre = Object.fromEntries(Object.entries(grams).map(([id, g]) => [id, cnt(F[id]) ? +(g / F[id].g).toFixed(2) : Math.round(g)]));
+    const n = Object.keys(pre).length;
+    const note = `<p class="${n || seas.length ? 'sub' : 'note warn'}">${n ? `${n}種類見つかりました。量を確かめて「入れる」を押してください。` : seas.length ? '' : '食材が見つかりませんでした。明るい場所で近くから撮ってみてください。'}</p>`
+      + (seas.length ? `<p class="sub">調味料：${esc([...new Set(seas)].map(id => F[id].n).join('、'))}（「ある」にします）</p>` : '')
+      + (other.length ? `<p class="sub">表にないもの：${esc(other.join('、'))}</p>` : '');
+    bulk(pre, note, [...new Set(seas)], { fridge: kind === 'fridge', yen });
   } catch (e) {
-    if (stop) return; onClose = null; if (w) w.terminate();
-    dialog(`<h2>読み取れませんでした</h2><p>${esc(e && e.message || e)}</p><div class="foot"><button data-x>閉じる</button></div>`);
+    if (me !== job) return; onClose = null;
+    dialog(`<h2>読み取れませんでした</h2><p>${esc(e.message || e)}</p><div class="foot">${e.key ? '<button id="kk">キーを入れ直す</button>' : ''}<button data-x>閉じる</button>${e.key ? '' : '<button class="pri" id="again">もう一度</button>'}</div>`, el => {
+      if (el.querySelector('#kk')) el.querySelector('#kk').onclick = () => keyDlg(readShots);
+      if (el.querySelector('#again')) el.querySelector('#again').onclick = readShots;
+    });
   }
 }
-$('rcpt').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) readReceipt(f); };
+function keyDlg(next) {
+  dialog(`<h2>写真を読む準備</h2><p>写真の読み取りには、Google の Gemini API キー（無料）を使います。最初に1回入れるだけです。</p>
+    <ol class="steps"><li><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> を開いて、Google アカウントでログイン</li><li>「API キーを作成」を押して、できたキーをコピー</li><li>下に貼り付けて「保存」</li></ol>
+    <label>API キー<input id="k" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="AIza…"></label>
+    <p class="sub">写真は Google に送られ、無料枠では Google のサービス改善に使われることがあります。名前や住所が写らないようにしてください。キーはこの端末にだけ保存します。</p>
+    <div class="foot"><button class="link" id="hand">キーなしで、押して入れる</button><button data-x>やめる</button><button class="pri" id="ks">保存</button></div>`, el => {
+    el.querySelector('#hand').onclick = () => bulk();
+    el.querySelector('#ks').onclick = () => { const v = el.querySelector('#k').value.trim(); if (!v) return toast('キーを貼り付けてください'); try { localStorage.setItem('gkey', v); localStorage.removeItem('gmodels'); } catch { return toast('保存できませんでした'); } $('dlg').close(); next && next(); };
+  });
+}
 
 // ---------- 食材 ----------
 function drawStock(m) {
@@ -251,10 +215,10 @@ function drawStock(m) {
   const t = today(), cats = {};
   [...S.pantry].sort((a, b) => (a.exp || '9') < (b.exp || '9') ? -1 : 1).forEach(it => (cats[F[it.id] ? F[it.id].c : 'その他'] ||= []).push(it));
   const outN = S.out.map(id => F[id].n);
-  m.innerHTML = `<div class="row"><button class="pri" data-bulk>食材を入れる</button><button data-rcpt>レシートから</button></div>
+  m.innerHTML = `<div class="snap small"><button class="cam" data-photo="fridge">${CAM}<span>冷蔵庫を撮る</span></button><button class="cam" data-photo="receipt">${RCP}<span>レシートを撮る</span></button></div>
     <section class="card">${S.pantry.length ? Object.entries(cats).map(([c, a]) => `<h3>${esc(c)}</h3><ul class="list">${a.map(it => `<li><button class="tap" data-e="${it.k}"><span class="body">${esc(L.nameOf(it))}${it.frozen ? '（冷凍）' : ''} <span class="sub">${esc(L.qty(it.id, it.g))}</span></span>${leftTag(it)}</button></li>`).join('')}</ul>`).join('') : '<p class="sub">まだ何も入っていません</p>'}</section>
     <details class="card fold"><summary><span>調味料</span><span class="sub">${outN.length ? '切れ：' + esc(outN.join('、')) : 'ぜんぶある'}</span></summary><div class="chips">${FOODS.filter(f => f.c === '調味料').map(f => `<button data-o="${f.id}" aria-pressed="${S.out.includes(f.id)}">${esc(f.n)}${S.out.includes(f.id) ? ' 切れた' : ''}</button>`).join('')}</div></details>
-    <button class="link" id="hand">表にない食材を入れる</button>`;
+    <div class="row"><button data-bulk>押して入れる</button><button class="link" id="hand">表にない食材を入れる</button></div>`;
   $('hand').onclick = () => edit(null);
   m.querySelectorAll('[data-e]').forEach(b => b.onclick = () => edit(S.pantry.find(x => x.k === b.dataset.e)));
   m.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { const id = b.dataset.o; S.out = S.out.includes(id) ? S.out.filter(x => x !== id) : [...S.out, id]; save(); drawStock(m); bindBulk(); m.querySelector('details.fold').open = true; m.querySelector(`[data-o="${id}"]`).focus({ preventScroll: true }); });
@@ -336,22 +300,6 @@ function priceDlg() {
   });
 }
 function addPrice(a) { for (const x of a) { S.prices = S.prices.filter(p => !(p.id === x.id && p.d === today())); S.prices.push({ k: uid(), id: x.id, per100: x.yen / x.grams * 100, d: today() }); } S.prices = S.prices.slice(-600); save(); }
-// ---------- 栄養と記録 ----------
-function drawLog(m) {
-  m.className = 'two';
-  const t = L.target(S.set), g = L.gaps(S.log, t, today());
-  m.innerHTML = `<div class="col"><section class="card"><h2>この1週間の栄養</h2>${!t ? '<p>栄養の基準がまだえらばれていません。</p><button class="pri" id="toset">基準をえらぶ</button>' : !g.ready ? `<p class="sub">記録が3食分たまると表示します（いま${g.meals}食分）。</p>` : `<div class="bars">${['kcal', 'pro', 'fib', 'ca', 'fe', 'vc', 'salt'].map(k => bar(L.NUT_JA[k], g.ratio[k], Math.round(g.ratio[k] * 100) + '%', k)).join('')}</div><p class="sub">記録した${g.meals}食の、1食分の基準に対する割合</p>`}
-      <p class="sub">出典：日本人の食事摂取基準（2025年版）、日本食品標準成分表（八訂）増補2023年</p></section></div>
-    <div class="col"><section class="card"><div class="between"><h2>食べた記録</h2><button id="ex">ほかに食べたものを足す</button></div>${S.log.length ? `<ul class="list">${[...S.log].sort((a, b) => a.d < b.d ? 1 : -1).slice(0, 60).map(l => `<li><span class="body">${esc(l.n)}<br><span class="sub">${md(l.d)} ${l.meal ? { asa: '朝', hiru: '昼', yoru: '夜' }[l.meal] : '追加'}　${fmt('kcal', l.nut.kcal)}　たんぱく質 ${fmt('pro', l.nut.pro)}</span></span><button class="link" data-l="${l.k}">消す</button></li>`).join('')}</ul>` : '<p class="sub">献立の「食べた」を押すと、ここに残ります。</p>'}</section></div>`;
-  if ($('toset')) $('toset').onclick = settings;
-  $('ex').onclick = () => dialog(`<h2>ほかに食べたもの</h2><label>名前でさがす<input id="q" autocomplete="off"></label><label>食材<select id="id">${pickOpts()}</select></label><label>量（g）<input id="g" type="number" inputmode="decimal" min="1"></label><div class="foot"><button data-x>やめる</button><button class="pri" id="ok">足す</button></div>`, el => {
-    const q = s => el.querySelector(s), w = () => q('#g').value = F[q('#id').value].g > 1 && F[q('#id').value].g < 400 ? F[q('#id').value].g : 100; w(); q('#id').onchange = w;
-    q('#q').oninput = e => { const f = L.find(e.target.value).find(f => f.c !== '調味料'); if (f) { q('#id').value = f.id; w(); } };
-    q('#ok').onclick = () => { const id = q('#id').value, gr = +q('#g').value; if (!(gr > 0)) return toast('量を入れてください'); const n = L.nutri([{ id, g: gr }]); $('dlg').close(); change('記録に足しました', () => S.log.push({ k: uid(), d: today(), t: 'extra', n: `${F[id].n} ${L.qty(id, gr)}`, nut: Object.fromEntries([...L.NUT, 'veg'].map(k => [k, +n[k].toFixed(2)])) })); };
-  });
-  m.querySelectorAll('[data-l]').forEach(b => b.onclick = () => change('記録を消しました', () => S.log = S.log.filter(l => l.k !== b.dataset.l)));
-}
-
 // ---------- 設定 ----------
 const ALL = [...new Set(FOODS.flatMap(f => f.ag))];
 function settings() {
@@ -359,7 +307,7 @@ function settings() {
   const chips = (cls, items, on) => `<div class="chips" data-g="${cls}">${items.map(([v, n]) => `<button type="button" data-v="${esc(v)}" aria-pressed="${on.includes(v)}">${esc(n)}</button>`).join('')}</div>`;
   const foods = FOODS.filter(f => f.c !== '調味料').map(f => [f.id, f.n]);
   dialog(`<h2>設定</h2>
-    <section class="edit"><h3>栄養の基準</h3><div class="f"><label>性別など<select id="sex">${opts({ '': 'えらんでいない', m: '男性', f: '女性（月経なし）', fm: '女性（月経あり）' }, s.sex)}</select></label><label>年齢<select id="age">${opts({ '': 'えらんでいない', ...L.AGES }, s.age)}</select></label></div></section>
+    <section class="edit"><h3>写真の読み取り（Gemini API キー）</h3><p class="sub">${gkey() ? '入れてあります' : 'まだ入っていません'}</p><div class="row"><button id="gk">${gkey() ? 'キーを入れ直す' : 'キーを入れる'}</button>${gkey() ? '<button class="link danger" id="gd">キーを消す</button>' : ''}</div></section>
     <section class="edit"><h3>アレルギー</h3>${chips('allergy', ALL.map(a => [a, a]), s.allergy)}<p class="sub">加工品は原材料の表示を確かめてください。</p></section>
     <details class="edit"><summary>苦手・食べない食材（${s.ng.length}）</summary>${chips('ng', foods, s.ng)}</details>
     <details class="edit"><summary>いつも切らしたくない食材（${S.staples.length}）</summary>${chips('staples', foods, S.staples)}</details>
@@ -367,12 +315,14 @@ function settings() {
     <div class="foot"><button data-x>やめる</button><button class="pri" id="ok">保存する</button></div>`, el => {
     const q = x => el.querySelector(x), sel = g => [...el.querySelectorAll(`[data-g="${g}"] [aria-pressed=true]`)].map(b => b.dataset.v);
     el.querySelectorAll('[data-g] button').forEach(b => b.onclick = () => b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'));
+    q('#gk').onclick = () => keyDlg(settings);
+    if (q('#gd')) q('#gd').onclick = () => { try { localStorage.removeItem('gkey'); localStorage.removeItem('gmodels'); } catch { /* なし */ } settings(); toast('キーを消しました'); };
     q('#exp').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S)], { type: 'application/json' })); a.download = `ごはん管理_${today()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); };
     q('#cp').onclick = () => navigator.clipboard.writeText(JSON.stringify(S)).then(() => toast('コピーしました。メモなどに貼って保管してください'), () => toast('コピーできませんでした'));
     q('#imp').onclick = () => dialog(`<h2>記録を戻す</h2><p class="sub">いまの記録は、戻した内容に置きかわります。</p><button id="pf">書き出したファイルをえらぶ</button><label>またはコピーした文字を貼る<textarea id="tx" rows="5" style="width:100%;font:inherit;border:1px solid #aebbb2;border-radius:10px;padding:8px"></textarea></label><div class="foot"><button data-x>やめる</button><button class="pri" id="tg">貼った文字から戻す</button></div>`, e => { e.querySelector('#pf').onclick = () => $('restore').click(); e.querySelector('#tg').onclick = () => restore(e.querySelector('#tx').value); });
-    q('#wipe').onclick = () => dialog('<h2>記録を全部消しますか？</h2><p>食材、食べた記録、値段、設定が消えます。</p><div class="foot"><button data-x>やめる</button><button class="danger" id="y">全部消す</button></div>', e => e.querySelector('#y').onclick = () => { $('dlg').close(); change('全部消しました', () => S = structuredClone(INIT)); });
+    q('#wipe').onclick = () => dialog('<h2>記録を全部消しますか？</h2><p>食材、値段、設定が消えます。</p><div class="foot"><button data-x>やめる</button><button class="danger" id="y">全部消す</button></div>', e => e.querySelector('#y').onclick = () => { $('dlg').close(); change('全部消しました', () => S = structuredClone(INIT)); });
     q('#ok').onclick = () => {
-      S.set = { ...S.set, sex: q('#sex').value, age: q('#age').value, allergy: sel('allergy'), ng: sel('ng') }; S.staples = sel('staples');
+      S.set = { allergy: sel('allergy'), ng: sel('ng') }; S.staples = sel('staples');
       S.menu = null; skip = []; save(); $('dlg').close(); draw(); toast('保存しました');
     };
   });
@@ -380,31 +330,31 @@ function settings() {
 $('restore').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (f) restore(await f.text()); };
 function restore(text) {
   try {
-    const v = JSON.parse(text); if (!v || !Array.isArray(v.pantry) || !Array.isArray(v.log) || !v.set) throw 0;
+    const v = JSON.parse(text); if (!v || !Array.isArray(v.pantry) || !v.set) throw 0;
     const str = a => Array.isArray(a) ? a.filter(x => typeof x === 'string') : [], day = d => typeof d === 'string' && /^\d{4}-\d\d-\d\d$/.test(d);
     const safe = structuredClone(INIT);   // 知っている項目だけを、形を確かめてから取りこむ
     safe.pantry = v.pantry.filter(x => x && x.g > 0).map(x => ({ k: uid(), id: F[x.id] ? x.id : 'other', n: String(x.n || 'その他').slice(0, 30), g: +x.g, exp: day(x.exp) ? x.exp : null, by: ['label', 'user', 'est'].includes(x.by) ? x.by : null, frozen: !!x.frozen, d: day(x.d) ? x.d : today() }));
-    safe.log = v.log.filter(l => l && day(l.d) && l.nut).map(l => ({ k: uid(), d: l.d, t: l.t === 'meal' ? 'meal' : 'extra', meal: ['asa', 'hiru', 'yoru'].includes(l.meal) ? l.meal : undefined, n: String(l.n).slice(0, 200), dishes: str(l.dishes), nut: Object.fromEntries([...L.NUT, 'veg'].map(k => [k, +l.nut[k] || 0])) }));
+    safe.log = (Array.isArray(v.log) ? v.log : []).filter(l => l && day(l.d) && l.nut).map(l => ({ k: uid(), d: l.d, t: l.t === 'meal' ? 'meal' : 'extra', meal: ['asa', 'hiru', 'yoru'].includes(l.meal) ? l.meal : undefined, n: String(l.n).slice(0, 200), dishes: str(l.dishes), nut: Object.fromEntries([...L.NUT, 'veg'].map(k => [k, +l.nut[k] || 0])) }));
     safe.prices = (Array.isArray(v.prices) ? v.prices : []).filter(p => p && F[p.id] && p.per100 > 0 && day(p.d)).map(p => ({ k: uid(), id: p.id, per100: +p.per100, d: p.d }));
     safe.out = str(v.out).filter(i => F[i]); if (Array.isArray(v.staples)) safe.staples = str(v.staples).filter(i => F[i]);
     for (const k of ['people', 'limit', 'effort']) if (+v[k] > 0) safe[k] = +v[k];
     safe.budget = +v.budget > 0 ? String(+v.budget) : '';
-    safe.set = { ...INIT.set, sex: ['m', 'f', 'fm'].includes(v.set.sex) ? v.set.sex : '', age: L.AGES[v.set.age] ? v.set.age : '', allergy: str(v.set.allergy).filter(a => ALL.includes(a)), ng: str(v.set.ng).filter(i => F[i]) };
+    safe.set = { allergy: str(v.set.allergy).filter(a => ALL.includes(a)), ng: str(v.set.ng).filter(i => F[i]) };
     $('dlg').close(); change('ファイルから戻しました', () => S = safe);
   } catch { toast('読みこめませんでした。書き出したファイルか、コピーした文字をそのまま使ってください。'); }
 }
 
 // ---------- 画面の切り替え ----------
-function bindBulk() { document.querySelectorAll('[data-bulk]').forEach(b => b.onclick = () => bulk()); document.querySelectorAll('[data-rcpt]').forEach(b => b.onclick = () => $('rcpt').click()); }
+function bindBulk() { document.querySelectorAll('[data-bulk]').forEach(b => b.onclick = () => bulk()); document.querySelectorAll('[data-photo]').forEach(b => b.onclick = () => photo(b.dataset.photo)); }
 function draw() {
   const m = $('main'); $('date').textContent = new Date().toLocaleDateString('ja-JP', { month: 'long', day: 'numeric', weekday: 'short' });
   document.querySelectorAll('#tabs button').forEach(b => b.dataset.tab === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
-  ({ today: drawToday, stock: drawStock, shop: drawShop, log: drawLog })[tab](m); bindBulk();
+  ({ today: drawToday, stock: drawStock, shop: drawShop })[tab](m); bindBulk();
 }
 function go(t) { tab = t; draw(); scrollTo(0, 0); $('main').focus({ preventScroll: true }); }
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => go(b.dataset.tab));
 $('gear').onclick = settings;
 let shown = today();
-document.addEventListener('visibilitychange', () => { if (!document.hidden && shown !== today()) { shown = today(); S.conds = []; S.condDay = shown; skip = []; if (!$('dlg').open) draw(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && shown !== today()) { shown = today(); skip = []; if (!$('dlg').open) draw(); } });
 draw();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});

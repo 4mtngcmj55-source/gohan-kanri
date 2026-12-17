@@ -1,30 +1,31 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://generativelanguage.googleapis.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ごはん管理</title>
 <meta name="claude:search" content="家にある食材を記録し、今日の献立と作り方、今日買うものを選ぶ食事管理アプリ。食材・買い物・栄養の記録をタブで切り替えて使う。献立アプリ、冷蔵庫管理、買い物リストのようなもの。">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#f7f4ef">
+<meta name="theme-color" content="#1e3a2b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ごはん管理">
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="style.css?v=3">
 </head><body>
 <header><h1>ごはん管理</h1><span id="date"></span><button id="gear" class="ghost">設定</button></header>
 <nav id="tabs" aria-label="画面の切り替え">
-  <button data-tab="today"><svg viewBox="0 0 24 24"><path d="M3 11h18a9 9 0 0 1-6 8.5V21H9v-1.5A9 9 0 0 1 3 11ZM8 8c-1-1.500 1-2.500 0-4M12 8c-1-1.500 1-2.500 0-4M16 8c-1-1.500 1-2.500 0-4"/></svg>今日の献立</button>
+  <button data-tab="today"><svg viewBox="0 0 24 24"><path d="M3 11h18a9 9 0 0 1-6 8.5V21H9v-1.5A9 9 0 0 1 3 11ZM8 8c-1-1.500 1-2.500 0-4M12 8c-1-1.500 1-2.500 0-4M16 8c-1-1.500 1-2.500 0-4"/></svg>献立</button>
   <button data-tab="stock"><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6zM6 10h12M9 6v2M9 13v3"/></svg>食材</button>
   <button data-tab="shop"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.500 11h10L20 7H6M9 20h.01M16 20h.01"/></svg>買い物</button>
-  <button data-tab="log"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>栄養と記録</button>
 </nav>
 <main id="main" tabindex="-1"></main>
-<input id="rcpt" type="file" accept="image/*" hidden>
+<input id="file" type="file" accept="image/*" multiple hidden>
 <input id="restore" type="file" accept="application/json,.json" hidden>
 <dialog id="dlg"><div id="dlgin"></div></dialog>
 <div id="toast" role="status" hidden></div>
 <noscript>このアプリを使うには JavaScript をオンにしてください。</noscript>
-<script type="module" src="app.js?v=1"></script>
+<script type="module" src="app.js?v=3"></script>
 </body></html>

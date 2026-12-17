@@ -1,140 +1,147 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DTxaehWgPHOVI0xtl8aSRaVsjVaT7+zGUnu+ONM32r0=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-scleTJMOPWth458ipColOgjUorKew57IcjN7APyfI/o='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://generativelanguage.googleapis.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ごはん管理</title>
 <meta name="claude:search" content="家にある食材を記録し、今日の献立と作り方、今日買うものを選ぶ食事管理アプリ。食材・買い物・栄養の記録をタブで切り替えて使う。献立アプリ、冷蔵庫管理、買い物リストのようなもの。">
 <link rel="icon" href="data:image/png;base64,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">
-<meta name="theme-color" content="#f7f4ef">
+<meta name="theme-color" content="#1e3a2b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ごはん管理">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
 <style>
-:root{color-scheme:light;--ink:#26211b;--sub:#6e665c;--line:#e8e2d8;--bg:#f7f4ef;--card:#fff;--acc:#d4572a;--acc2:#b5431c;--accbg:#fdf0e8;--green:#2f6b43;--greenbg:#e6f1e8;--red:#b3261e;--redbg:#fde8e5;--amber:#8a5200;--amberbg:#fff0cf;--r:18px}
+:root{color-scheme:light;--ink:#1c2620;--sub:#5f6b63;--line:#e3e0d5;--bg:#f4f1e8;--card:#fff;--band:#1e3a2b;--band2:#2a4d39;--on:#f4f1e8;--acc:#e8553e;--acc2:#c9412c;--accbg:#fdebe5;--green:#2f6b43;--greenbg:#e4efe4;--red:#b3261e;--redbg:#fde8e5;--amber:#8a5200;--amberbg:#fff0cf;--r:20px}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{margin:0}
-body{color:var(--ink);background:var(--bg);font:16px/1.6 "Hiragino Sans","BIZ UDPGothic","Yu Gothic UI","Noto Sans JP",sans-serif;-webkit-tap-highlight-color:transparent;padding-bottom:calc(78px + env(safe-area-inset-bottom));overflow-wrap:anywhere}
+body{color:var(--ink);background:var(--bg);font:16px/1.6 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic UI",sans-serif;font-weight:500;-webkit-tap-highlight-color:transparent;padding-bottom:calc(80px + env(safe-area-inset-bottom));overflow-x:clip;overflow-wrap:anywhere}
 h1,h2,h3,p{margin:0}
-h1{font-size:21px;letter-spacing:.02em}h2{font-size:18px;line-height:1.4}h3{font-size:15px;line-height:1.45;color:var(--sub)}
-header{display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top)) 18px 4px;max-width:1080px;margin:0 auto}
-header span{flex:1;font-size:14px;color:var(--sub)}
+h1{font-size:19px;font-weight:900;letter-spacing:.04em}h2{font-size:19px;line-height:1.4;font-weight:900}h3{font-size:15px;line-height:1.45;color:var(--sub);font-weight:700}
+header{background:var(--band);color:var(--on);display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top)) max(18px,calc(50% - 360px)) 10px}
+header span{flex:1;font-size:14px;opacity:.75}
 button,input,select,textarea{font:inherit;color:inherit}
-button{min-height:44px;border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 16px;cursor:pointer}
+button{min-height:44px;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:8px 16px;cursor:pointer;font-weight:700}
 button:hover{border-color:var(--acc)}
 button:disabled{opacity:.45;cursor:default}
-button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
 button.pri:hover{background:var(--acc2)}
-button.ghost{background:#fff;border-radius:22px;padding:6px 16px;font-size:15px}
-button.link{border:0;background:none;color:var(--acc2);text-decoration:underline;padding:8px 4px;min-height:36px}
+button.ghost{background:none;border:1.5px solid #f4f1e855;color:var(--on);border-radius:22px;padding:4px 16px;min-height:40px}
+button.link{border:0;background:none;color:var(--acc2);text-decoration:underline;padding:8px 4px;min-height:36px;font-weight:500}
 button.danger{color:var(--red)}
+button.wide{width:100%}
 :focus-visible{outline:3px solid #4a8fe0;outline-offset:2px}
 main:focus{outline:none}
-input:not([type=checkbox]),select{min-height:44px;width:100%;border:1px solid #cfc6b8;background:#fff;border-radius:12px;padding:8px 12px}
-input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc);flex:none;margin:0}
+input:not([type=checkbox]),select,textarea{min-height:44px;width:100%;border:1.5px solid #d4cfc2;background:#fff;border-radius:12px;padding:8px 12px;font-size:16px}
+input[type=checkbox]{width:24px;height:24px;accent-color:var(--acc);flex:none;margin:0}
 label{font-size:14px;color:var(--sub);display:block}
-label.ck{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:16px;min-height:44px}
-nav{position:fixed;z-index:5;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:#fffdfa;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-nav button{border:0;border-radius:0;background:none;font-size:12px;padding:8px 2px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--sub)}
-nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-nav button[aria-current]{color:var(--acc);font-weight:700}
-main{max-width:1080px;margin:0 auto;padding:12px 16px 20px;display:grid;gap:14px}
+label.ck{display:flex;align-items:center;gap:12px;color:var(--ink);font-size:16px;min-height:44px}
+a{color:var(--acc2)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+nav{position:fixed;z-index:5;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(3,1fr);background:#fffdf7;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{border:0;border-radius:0;background:none;font-size:12px;padding:9px 2px 7px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--sub)}
+nav svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-current]{color:var(--band);font-weight:900}
+nav button[aria-current] svg{stroke:var(--acc)}
+main{max-width:760px;margin:0 auto;padding:0 16px 20px;display:grid;gap:14px}
+main:not(.home){padding-top:16px}
 .col{display:grid;gap:14px;align-content:start}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:12px;align-content:start}
-.sub{color:var(--sub);font-size:14px;font-weight:400}
+.card{background:var(--card);border-radius:var(--r);padding:18px;display:grid;gap:12px;align-content:start;box-shadow:0 1px 0 #0000000a,0 6px 20px -14px #1e3a2b55}
+.sub{color:var(--sub);font-size:14px;font-weight:500}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .between{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chips button{border-radius:22px;padding:6px 14px}
-.chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+.chips button{border-radius:22px;padding:6px 15px;font-weight:500}
+.chips button[aria-pressed=true]{background:var(--band);border-color:var(--band);color:#fff;font-weight:700}
 .note{border-radius:12px;padding:10px 12px;font-size:14px;background:var(--greenbg)}
 .note.warn{background:var(--amberbg)}.note.bad{background:var(--redbg);color:var(--red)}
-.tag{display:inline-block;font-size:13px;line-height:1.5;border-radius:8px;padding:2px 8px;background:#f0ebe3;color:#4a4238}
-.tag.now,.tag.over,.tag.stock{background:var(--redbg);color:var(--red);font-weight:700}
-.tag.soon,.tag.high{background:var(--amberbg);color:var(--amber)}
-.tag.price,.tag.season,.tag.good{background:var(--greenbg);color:var(--green)}
-.tag.menu{background:#e5ecf8;color:#24477f}
-.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{display:inline-block;font-size:13px;line-height:1.5;border-radius:8px;padding:2px 8px;background:#efece3;color:#4a4238;font-weight:700}
+.tag.now,.tag.over{background:var(--redbg);color:var(--red)}
+.tag.soon{background:var(--amberbg);color:var(--amber)}
 ul.list{list-style:none;margin:0;padding:0}
-ul.list>li{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+ul.list>li{display:flex;gap:10px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
 ul.list>li:first-child{border-top:0}
 ul.list .body{flex:1;min-width:0}
-ul.list .tap{display:flex;flex:1;min-width:0;align-items:center;gap:10px;text-align:left;border:0;padding:4px 0;background:none;border-radius:6px}
+ul.list .tap{display:flex;flex:1;min-width:0;align-items:center;gap:10px;text-align:left;border:0;padding:4px 0;background:none;border-radius:6px;font-weight:500}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}
-/* 今日の献立 */
-.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.pill{background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px 4px 2px 12px;color:var(--sub);font-size:12px;line-height:1.2}
-.pill select{border:0;padding:0 4px 4px 0;min-height:30px;font-size:16px;font-weight:700;color:var(--ink);background:none}
-.alert{width:100%;text-align:left;background:var(--redbg);border-color:#f4c7c0;color:var(--red);font-weight:700}
-#plans{display:grid;gap:12px}
-.plan ul.dish{margin:0;padding:0;list-style:none;font-size:18px;font-weight:700;line-height:1.5}
-.plan ul.dish li.rice{font-size:14px;font-weight:400;color:var(--sub)}
-.plan.best{background:var(--accbg);border-color:#f2cdb9;padding:20px}
-.plan.best ul.dish{font-size:24px;line-height:1.35}
-.kicker{display:flex;justify-content:space-between;font-size:14px;font-weight:700;color:var(--acc2)}
-.kicker span{color:var(--sub);font-weight:400}
+/* 献立（はじめの画面） */
+.hero{background:var(--band);color:var(--on);margin:0 calc(50% - 50vw);padding:6px max(16px,calc(50vw - 364px)) 22px;display:grid;gap:12px;border-radius:0 0 28px 28px}
+.snap{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cam{min-height:118px;border:0;border-radius:22px;background:var(--acc);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:17px;font-weight:900;box-shadow:0 8px 20px -10px #000a}
+.cam:hover{background:var(--acc2)}
+.cam+.cam{background:var(--on);color:var(--band)}
+.cam+.cam:hover{background:#fff}
+.cam svg{width:38px;height:38px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.snap.small .cam{min-height:88px;font-size:15px}.snap.small .cam svg{width:30px;height:30px}
+.snap.small .cam+.cam{background:#fff;border:1.5px solid var(--line)}
+.stock{background:var(--band2);border:0;color:var(--on);border-radius:14px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;text-align:left;font-weight:500}
+.stock b{font-size:20px;font-weight:900;margin-left:-4px}
+.dot{font-size:13px;font-weight:700;background:#f2c94c;color:#3d2c00;border-radius:20px;padding:1px 10px}
+.dot.bad{background:#ff9a85;color:#5a0d00}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pill select{border:0;background:#fff;border-radius:14px;font-weight:700;font-size:16px;min-height:48px;box-shadow:0 1px 0 #0000000a}
+#plans{display:grid;gap:14px}
+.plan.best{background:#fff;padding:22px;gap:10px;border-top:6px solid var(--acc)}
+.kicker{font-size:14px;font-weight:900;color:var(--acc2);letter-spacing:.05em}
+.plan ul.dish{margin:0;padding:0;list-style:none;font-size:25px;font-weight:900;line-height:1.35}
+.plan ul.dish li.rice{font-size:15px;font-weight:500;color:var(--sub)}
+.meta{font-size:15px;font-weight:700;color:var(--green)}
+.plan.best .pri{padding:12px 30px;font-size:17px;justify-self:start;border-radius:16px}
+.chev{width:9px;height:9px;border:solid var(--sub);border-width:2px 2px 0 0;transform:rotate(45deg);flex:none;margin-right:6px}
+/* 折りたたみ */
 details.fold{padding:0;gap:0}
-details.fold summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;min-height:52px;font-weight:700}
+details.fold summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px;min-height:52px;font-weight:700}
 details.fold summary::-webkit-details-marker{display:none}
 details.fold summary::after{content:"";width:9px;height:9px;border:solid var(--sub);border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 4px 0 0;flex:none}
 details.fold[open] summary::after{transform:rotate(-135deg);margin-top:4px}
 details.fold summary .sub{flex:1;text-align:right}
-details.fold>:not(summary){padding:0 16px 16px}
+details.fold>:not(summary){padding:0 18px 18px}
 .inner{display:grid;gap:12px}
-details.fold2 summary{cursor:pointer;font-weight:700;color:var(--sub);min-height:44px;display:flex;align-items:center}
-details.fold2[open] summary{margin-bottom:8px}
-.meta{font-size:15px;color:var(--ink)}
-.plan.best .meta{font-size:16px;font-weight:700;color:var(--acc2)}
-.plan.best .pri{justify-self:start;padding:10px 28px;font-size:17px}
-.chev{width:9px;height:9px;border:solid var(--sub);border-width:2px 2px 0 0;transform:rotate(45deg);flex:none;margin-right:6px}
+/* 買い物 */
 .why{font-size:13px;color:var(--sub)}.why.must{color:var(--red);font-weight:700}
 .grow{flex:1;min-width:0}
-button.x{border:0;background:none;color:var(--sub);font-size:20px;min-width:44px;padding:0}
-.total{font-size:20px;font-weight:700}
-/* 栄養 */
-.bars{display:grid;gap:9px}
-.bar{display:grid;grid-template-columns:7em 1fr 8.6em;gap:8px;align-items:center;font-size:14px}
-.bar i{display:block;height:10px;border-radius:5px;background:#eee8df;overflow:hidden}
-.bar i b{display:block;height:100%;background:var(--green)}
-.bar.low i b{background:#d98200}.bar.hi i b{background:var(--red)}
-.bar .num{text-align:right;white-space:normal}
+button.x{border:0;background:none;color:var(--sub);font-size:22px;min-width:44px;padding:0;font-weight:400}
+.total{font-size:22px;font-weight:900}
 /* ダイアログ */
-dialog{border:0;padding:0;border-radius:22px;width:min(620px,calc(100vw - 20px));max-height:calc(100dvh - 24px);color:inherit;background:#fff}
-dialog::backdrop{background:#1d150d88}
-#dlgin{padding:20px;display:grid;gap:14px}
+dialog{border:0;padding:0;border-radius:24px;width:min(620px,calc(100vw - 20px));max-height:calc(100dvh - 24px);color:inherit;background:#fff}
+dialog::backdrop{background:#0f1f1699}
+#dlgin{padding:22px;display:grid;gap:14px}
 #dlgin>*{min-width:0}
-dialog .foot{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;position:sticky;bottom:0;background:#fff;padding:10px 0 2px}
+dialog .foot{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;align-items:center;position:sticky;bottom:0;background:#fff;padding:10px 0 2px}
 ol.steps{margin:0;padding-left:1.6em;display:grid;gap:8px}
-ol.steps li::marker{font-weight:700;color:var(--acc)}
+ol.steps li::marker{font-weight:900;color:var(--acc)}
 table{border-collapse:collapse;width:100%;font-size:15px}
-td{padding:5px 0;border-top:1px solid var(--line);vertical-align:top}
+td{padding:6px 0;border-top:1px solid var(--line);vertical-align:top}
 tr:first-child td{border-top:0}
 td:last-child{text-align:right}
 .edit{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:12px}
 .edit .f{display:grid;grid-template-columns:1fr 1.25fr;gap:8px}
-progress{accent-color:var(--acc)}
-#toast{position:fixed;z-index:20;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom));background:#26211b;color:#fff;border-radius:14px;padding:10px 16px;display:flex;gap:12px;align-items:center;width:max-content;max-width:calc(100vw - 24px);font-size:15px}
-#toast button{background:none;border:0;color:#ffbf9f;font-weight:700;min-height:36px;padding:4px;white-space:nowrap}
+.shots{display:flex;gap:8px;flex-wrap:wrap}
+.shots img{height:110px;border-radius:12px}
+.spin{width:30px;height:30px;border:4px solid var(--greenbg);border-top-color:var(--acc);border-radius:50%;animation:s 1s linear infinite}
+@keyframes s{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){.spin{animation-duration:4s}}
+#toast{position:fixed;z-index:20;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));background:var(--band);color:#fff;border-radius:14px;padding:10px 16px;display:flex;gap:12px;align-items:center;width:max-content;max-width:calc(100vw - 24px);font-size:15px}
+#toast button{background:none;border:0;color:#ffc2b4;font-weight:900;min-height:36px;padding:4px;white-space:nowrap}
 @media(min-width:860px){
   body{padding-bottom:24px}
-  nav{position:static;background:none;border:0;display:flex;justify-content:flex-start;max-width:1080px;margin:0 auto;padding:6px 16px 0;gap:6px}
-  nav button{flex-direction:row;font-size:15px;border-radius:22px;padding:6px 16px;gap:7px}
-  nav button[aria-current]{background:var(--ink);color:#fff}
-  main.two{grid-template-columns:minmax(0,1fr) 340px;align-items:start}
+  nav{position:static;background:var(--band);border:0;display:flex;justify-content:flex-start;padding:0 max(16px,calc(50% - 364px)) 10px;gap:6px}
+  nav button{flex-direction:row;font-size:15px;border-radius:22px;padding:6px 16px;gap:7px;color:#cfe0d4}
+  nav button[aria-current]{background:var(--on);color:var(--band)}
+  .hero{border-radius:0 0 28px 28px}
   #toast{bottom:24px}
 }
 </style>
 </head><body>
 <header><h1>ごはん管理</h1><span id="date"></span><button id="gear" class="ghost">設定</button></header>
 <nav id="tabs" aria-label="画面の切り替え">
-  <button data-tab="today"><svg viewBox="0 0 24 24"><path d="M3 11h18a9 9 0 0 1-6 8.5V21H9v-1.5A9 9 0 0 1 3 11ZM8 8c-1-1.500 1-2.500 0-4M12 8c-1-1.500 1-2.500 0-4M16 8c-1-1.500 1-2.500 0-4"/></svg>今日の献立</button>
+  <button data-tab="today"><svg viewBox="0 0 24 24"><path d="M3 11h18a9 9 0 0 1-6 8.5V21H9v-1.5A9 9 0 0 1 3 11ZM8 8c-1-1.500 1-2.500 0-4M12 8c-1-1.500 1-2.500 0-4M16 8c-1-1.500 1-2.500 0-4"/></svg>献立</button>
   <button data-tab="stock"><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6zM6 10h12M9 6v2M9 13v3"/></svg>食材</button>
   <button data-tab="shop"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.500 11h10L20 7H6M9 20h.01M16 20h.01"/></svg>買い物</button>
-  <button data-tab="log"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>栄養と記録</button>
 </nav>
 <main id="main" tabindex="-1"></main>
-<input id="rcpt" type="file" accept="image/*" hidden>
+<input id="file" type="file" accept="image/*" multiple hidden>
 <input id="restore" type="file" accept="application/json,.json" hidden>
 <dialog id="dlg"><div id="dlgin"></div></dialog>
 <div id="toast" role="status" hidden></div>
@@ -660,75 +667,93 @@ function find(q) {
   return FOODS.map(f => [sc(f), f]).filter(a => a[0]).sort((a, b) => b[0] - a[0]).map(a => a[1]);
 }
 
-// ---------- レシート ----------
-// レシートでよく見る書き方（食材表の名前・別名に足して使う）
-const RCPT = {
-  tamanegi: ['玉葱'], kyuri: ['胡瓜'], ninjin: ['ニンジン'], egg: ['玉子', '卵'], cabbage: ['甘藍'],
-  pork_koma: ['豚小間', '豚切落し', '豚切り落とし'], chicken_momo: ['鶏もも', 'とりもも', '若鶏もも'], chicken_mune: ['鶏むね', 'とりむね', '鶏胸', '若鶏むね'],
-  momen: ['もめん'], kinu: ['絹豆腐', 'きぬ豆腐', 'きぬごし'], milk: ['成分無調整'], buri: ['鰤'], saba: ['鯖'], aji: ['鯵'], tara: ['鱈'], maguro: ['鮪'], ebi: ['海老'], asari: ['浅蜊'], sake_fish: ['秋鮭', '銀鮭'],
-  shimeji: ['シメジ'], hakusai: ['白菜'], horenso: ['ほうれんそう'], negi: ['葱'], natto: ['なっとう']
+
+return { F, NUT, NUT_JA, NUT_U, AGES, target, ymd, addDays, daysTo, nameOf, estExp, status, stockOf, frac, qty, nutri, CONDS, gaps, blocked, urgency, cost, plan, match, consume, priceOf, buyAmount, STAPLES, lowLine, shopping, find };
+})();
+const M_gemini = (() => {
+// 写真から食材を読み取る（Google の Gemini API。キーは設定でこの端末に保存する）
+const { FOODS } = M_data;
+const { F } = M_logic;
+
+const BASE = 'https://generativelanguage.googleapis.com/v1beta';
+const NG = /tts|image|live|audio|embed|vision|thinking|native|robotics|computer|learnlm|gemma/;
+
+// 使えるモデルを調べ、Flash（速くて無料枠があるもの）を新しい順に並べる。結果は1日おぼえておく
+async function models(key) {
+  try { const c = JSON.parse(localStorage.getItem('gmodels') || 'null'); if (c && c.k === key.slice(-6) && Date.now() - c.t < 864e5 && c.m.length) return c.m; } catch { /* 読み直す */ }
+  const r = await fetch(`${BASE}/models?pageSize=200`, { headers: { 'x-goog-api-key': key } });
+  if (!r.ok) throw await fail(r);
+  const all = ((await r.json()).models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent') && /flash/.test(m.name) && !NG.test(m.name));
+  const ver = n => +((n.match(/gemini-(\d+(?:\.\d+)?)/) || [])[1] || 0);
+  const rank = n => (/lite/.test(n) ? 2 : 0) + (/preview|exp/.test(n) ? 1 : 0);
+  const m = all.map(x => x.name).sort((a, b) => rank(a) - rank(b) || ver(b) - ver(a)).slice(0, 4);
+  if (!m.length) throw new Error('写真を読めるモデルが見つかりませんでした。キーを確かめてください。');
+  try { localStorage.setItem('gmodels', JSON.stringify({ k: key.slice(-6), t: Date.now(), m })); } catch { /* なくてもよい */ }
+  return m;
+}
+async function fail(r) {
+  let msg = ''; try { msg = (await r.json()).error?.message || ''; } catch { /* 本文なし */ }
+  if (r.status === 400 && /api key/i.test(msg) || r.status === 401 || r.status === 403) return Object.assign(new Error('APIキーが使えません。設定でキーを確かめてください。'), { key: true });
+  if (r.status === 429) return Object.assign(new Error('今日の無料の回数を使い切ったようです。時間をおいてください。'), { busy: true });
+  return Object.assign(new Error(`読み取れませんでした（${r.status}）${msg ? '：' + msg.slice(0, 120) : ''}`), { status: r.status });
+}
+
+// 写真を小さくして JPEG の base64 にする（送る量を減らす。撮影場所などの情報も消える）
+async function shrink(file, max = 1280) {
+  const bmp = await createImageBitmap(file), k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height); bmp.close && bmp.close();
+  return c.toDataURL('image/jpeg', .82);
+}
+
+const TABLE = FOODS.map(f => `${f.id}:${f.n}${f.al.length ? '/' + f.al.join('/') : ''}（1${f.u}≒${f.g}g）`).join('\n');
+const SCHEMA = {
+  type: 'OBJECT', required: ['items'],
+  properties: { items: { type: 'ARRAY', items: { type: 'OBJECT', required: ['id', 'name', 'grams'], properties: {
+    id: { type: 'STRING', enum: [...FOODS.map(f => f.id), 'other'] }, name: { type: 'STRING' }, grams: { type: 'NUMBER' }, yen: { type: 'NUMBER' }
+  } } } }
 };
-// 1文字の名前は、ほかの言葉の一部にまぎれやすい（「米国産」の米など）ので、短い行だけで使う
-const SHORT_ONLY = ['米', '塩', '酢', '酒', '油', '葱'];
-const NOT_ITEM = /合計|小計|税|釣|現金|クレジット|カード|ポイント|値引|割引|点数|お預|領収|レシート|電話|tel|登録番号|店|様|ありがとう/i;
-// 読み取った文字から、食材と個数を拾う。拾えなかった品物らしい行は rest に入れる
-function receipt(text) {
-  const names = FOODS.map(f => [f, [...new Set([f.n, ...f.al, ...(RCPT[f.id] || [])].map(norm))].filter(Boolean)]);
-  const got = {}, rest = [];
-  for (const raw of String(text).split('\n')) {
-    const line = raw.trim(); if (!line || NOT_ITEM.test(line) || /\d\s*年\s*\d+\s*月|\d{1,2}\s*:\s*\d\d/.test(line)) continue;
-    const word = norm(line.replace(/[0-9０-９,，.．¥￥円*＊×xX%％\-－]+/g, ' ')).replace(/[^ぁ-んァ-ヶ一-龠ー々a-z]/g, '');
-    if (word.length < 1) continue;
-    let best = null, len = 0;
-    for (const [f, ns] of names) for (const n of ns) {
-      if (n.length <= len || !word.includes(n)) continue;
-      if (n.length === 1 && SHORT_ONLY.includes(n) && word.length > 3) continue;
-      best = f; len = n.length;
-    }
-    if (!best) { if (/\d/.test(line) && word.length >= 2) rest.push(line.slice(0, 40)); continue; }
-    const m = line.normalize('NFKC').match(/(?:[×xX*]\s*(\d{1,2})(?!\d)|(\d{1,2})\s*(?:個|点|コ)(?!\s*入))/), n = m ? +(m[1] || m[2]) : 1;
-    got[best.id] = (got[best.id] || 0) + Math.max(1, Math.min(n, 20));
+const ASK = {
+  fridge: '写真は家の冷蔵庫・棚・台所にある食材です。写っている食べ物を1つずつ、下の食材表の id で答えてください。grams は見えている量のおおよそのグラム（1単位の目安を使ってよい）。調味料も表の id で入れてください。表にない食べ物は id を other にして name に名前を書く。中身が分からない容器や、食べ物でないものは入れないでください。yen は入れない。',
+  receipt: '写真はスーパーなどのレシートです。食べ物の品目を1行ずつ、下の食材表の id で答えてください。grams は買った量のグラム（個数×1単位の目安。パックの重さが書いてあればそれ）。yen はその品目の支払った金額（値引き後、分かるときだけ）。表にない食べ物は id を other にして name に品名。袋・日用品・合計・税などの行は入れないでください。'
+};
+
+// 回数切れのモデルは、その日は後回しにする
+function later(m) { try { const c = JSON.parse(localStorage.getItem('gmodels')); c.m = [...c.m.filter(x => x !== m), m]; localStorage.setItem('gmodels', JSON.stringify(c)); } catch { /* なくてもよい */ } }
+
+// kind: 'fridge' | 'receipt'、images: data URL の配列。返す: [{id, name, grams, yen}]
+async function read(key, kind, images) {
+  const body = JSON.stringify({
+    contents: [{ parts: [...images.map(u => ({ inline_data: { mime_type: 'image/jpeg', data: u.split(',')[1] } })), { text: `${ASK[kind]}\n\n食材表（id:名前/別名（1単位の目安））\n${TABLE}` }] }],
+    generationConfig: { temperature: .1, responseMimeType: 'application/json', responseSchema: SCHEMA }
+  });
+  let last;
+  for (const m of await models(key)) {
+    const r = await fetch(`${BASE}/${m}:generateContent`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key }, body });
+    if (!r.ok) { last = await fail(r); if (last.key) throw last; if (r.status === 404) localStorage.removeItem('gmodels'); else if (last.busy) later(m); continue; }   // 回数切れや使えないモデルは次へ
+    const j = await r.json(), text = (j.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');
+    let out; try { out = JSON.parse(text); } catch { last = new Error('読み取りの結果を受け取れませんでした。もう一度試してください。'); continue; }
+    return (out.items || []).filter(x => x && x.grams > 0).map(x => ({ id: F[x.id] ? x.id : 'other', name: String(x.name || '').slice(0, 30), grams: Math.min(+x.grams, 20000), yen: +x.yen > 0 ? +x.yen : null }));
   }
-  return { items: Object.entries(got).map(([id, n]) => ({ id, n })), rest };
+  throw last || new Error('読み取れませんでした。');
 }
 
-// ---------- 数日分の献立 ----------
-// 1日ずつ献立を決め、足りないものは今日まとめて買う前提で在庫に足し、食べた分を減らして次の日へ進む。
-// こうすると、買ったキャベツの残りを次の日の献立で使う、といった選び方になる。
-function multi(opt) {
-  const { days = 3, people = 1, today } = opt;
-  let pantry = opt.pantry.map(x => ({ ...x }));
-  const skip = [...(opt.skip || [])], log = [...(opt.log || [])], buy = {}, res = [];
-  for (let i = 0; i < days; i++) {
-    const d = addDays(today, i), p = plan({ ...opt, pantry, today: d, skip, log }).plans[0];
-    if (!p) break;
-    for (const m of p.missing) {
-      const g = Math.max(m.g, buyAmount(m.id, people));
-      buy[m.id] = (buy[m.id] || 0) + g;
-      pantry.push({ k: `b${i}${m.id}`, id: m.id, g, exp: estExp(m.id, today), by: 'est', d: today });
-    }
-    pantry = consume(pantry, p.dishes, people, d);
-    log.push({ d, t: 'plan', dishes: p.dishes.map(x => x.n), nut: {} });
-    skip.push(p.base); res.push({ d, ...p });
-  }
-  return { days: res, buy: Object.entries(buy).map(([id, g]) => ({ id, g })) };
-}
-
-return { F, NUT, NUT_JA, NUT_U, AGES, target, ymd, addDays, daysTo, nameOf, estExp, status, stockOf, frac, qty, nutri, CONDS, gaps, blocked, urgency, cost, plan, match, consume, priceOf, buyAmount, STAPLES, lowLine, shopping, find, receipt, multi };
+return { shrink, read };
 })();
 const M_app = (() => {
 const { FOODS, PRICE_DATE } = M_data;
 const L = M_logic;
-const { RECIPES, RICE } = M_recipes;
+const G = M_gemini;
 const { F } = L;
 
 // ---------- 保存（この端末のブラウザの中だけ） ----------
 const KEY = 'gohan.v1', $ = id => document.getElementById(id);
-const INIT = { pantry: [], log: [], prices: [], out: [], shop: {}, hide: {}, menu: null, week: null, staples: L.STAPLES, conds: [], condDay: '', people: 1, limit: 30, effort: 2, budget: '', set: { sex: '', age: '', allergy: [], ng: [] } };
+const INIT = { pantry: [], log: [], prices: [], out: [], shop: {}, hide: {}, menu: null, staples: L.STAPLES, people: 1, budget: '', set: { allergy: [], ng: [] } };
 const get = k => { try { return localStorage.getItem(k); } catch { return null; } };
 let S = structuredClone(INIT);
 try { const v = JSON.parse(get(KEY)); if (v) S = { ...S, ...v, set: { ...S.set, ...v.set } }; } catch { /* こわれた記録は使わない */ }
-delete S.agreed; delete S.set.model;
+for (const k of ['agreed', 'week', 'conds', 'condDay', 'limit', 'effort']) delete S[k];
+S.conds = []; S.set = { allergy: S.set.allergy || [], ng: S.set.ng || [] };   // 前の版の項目は使わない
 try { localStorage.removeItem('ckey'); } catch { /* 前の版のAPIキーは使わないので消す */ }
 let saveFailed = false;
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { if (!saveFailed) toast('この端末に保存できませんでした。画面を閉じると記録が消えます。'); saveFailed = true; } }
@@ -736,7 +761,6 @@ const today = () => L.ymd(Date.now());
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const md = s => `${+s.slice(5, 7)}/${+s.slice(8, 10)}`;
-if (S.condDay !== today()) { S.conds = []; S.condDay = today(); }   // 体調は毎日えらび直す
 
 let tab = 'today', skip = [], plans = [], meal = (h => h < 10 ? 'asa' : h < 15 ? 'hiru' : 'yoru')(new Date().getHours());
 
@@ -765,28 +789,27 @@ const FIRST = { kcal: 0, pro: 1, fat: 1, fib: 1, salt: 1, ca: 0, fe: 1, vc: 0 };
 const fmt = (k, v) => `${v.toFixed(FIRST[k])}${L.NUT_U[k]}`;
 
 // ---------- 今日の献立 ----------
+const CAM = '<svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+const RCP = '<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3"/></svg>';
 function drawToday(m) {
-  m.className = 'two';
-  const t = today(), bad = S.pantry.filter(it => { const x = L.status(it, t); return x.d != null && !x.use; });
-  const sel = (id, label, o, v) => `<label class="pill"><span>${label}</span><select id="${id}">${opts(o, v)}</select></label>`;
-  m.innerHTML = `<div class="col">
-    <div class="opts">${sel('meal', 'いつ', { asa: '朝ごはん', hiru: '昼ごはん', yoru: '夜ごはん' }, meal)}${sel('people', '人数', Object.fromEntries([1, 2, 3, 4, 5, 6].map(i => [i, i + '人'])), S.people)}</div>
-    ${bad.length ? `<button class="alert" id="badgo">期限切れ：${esc(bad.map(L.nameOf).join('、'))}</button>` : ''}
-    <div id="plans"></div></div>
-  <div class="col">
-    <details class="card fold"${S.week ? ' open' : ''}><summary><span>数日分の献立</span><span class="sub">${S.week ? `${S.week.days.length}日分あり` : ''}</span></summary><div id="week"></div></details>
-    <details class="card fold"><summary><span>今日の体調</span><span class="sub" id="condnow"></span></summary><div class="chips" id="conds">${Object.entries(L.CONDS).map(([k, c]) => `<button data-c="${k}" aria-pressed="${S.conds.includes(k)}">${c.n}</button>`).join('')}</div></details></div>`;
-  const condNow = () => $('condnow').textContent = S.conds.length ? S.conds.map(c => L.CONDS[c].n).join('・') : 'ふつう';
-  condNow();
-  m.querySelectorAll('#conds button').forEach(b => b.onclick = () => { const k = b.dataset.c; S.conds = S.conds.includes(k) ? S.conds.filter(x => x !== k) : [...S.conds, k]; S.condDay = today(); skip = []; save(); b.setAttribute('aria-pressed', S.conds.includes(k)); condNow(); drawPlans(); });
+  m.className = 'home';
+  const t = today(), st = S.pantry.map(it => L.status(it, t));
+  const soon = st.filter(x => x.use && x.d != null && x.d <= 2).length, bad = st.filter(x => x.d != null && !x.use).length;
+  const sel = (id, o, v, label) => `<label class="pill"><span class="vh">${label}</span><select id="${id}">${opts(o, v)}</select></label>`;
+  m.innerHTML = `<section class="hero">
+      <div class="snap"><button class="cam" data-photo="fridge">${CAM}<span>冷蔵庫を撮る</span></button><button class="cam" data-photo="receipt">${RCP}<span>レシートを撮る</span></button></div>
+      <button class="stock" id="tostock">家の食材 <b>${S.pantry.length}</b>品${soon ? `<span class="dot">期限が近い ${soon}</span>` : ''}${bad ? `<span class="dot bad">期限切れ ${bad}</span>` : ''}</button>
+    </section>
+    <div class="opts">${sel('meal', { asa: '朝ごはん', hiru: '昼ごはん', yoru: '夜ごはん' }, meal, 'いつ')}${sel('people', Object.fromEntries([1, 2, 3, 4, 5, 6].map(i => [i, i + '人分'])), S.people, '人数')}</div>
+    <div id="plans"></div>`;
   $('people').onchange = e => { S.people = +e.target.value; skip = []; S.menu = null; save(); drawPlans(); };
-  $('meal').onchange = e => { meal = e.target.value; skip = []; drawWeek(); drawPlans(); };
-  if ($('badgo')) $('badgo').onclick = () => go('stock');
-  drawWeek(); drawPlans();
+  $('meal').onchange = e => { meal = e.target.value; skip = []; drawPlans(); };
+  $('tostock').onclick = () => go('stock');
+  drawPlans();
 }
 // 手間がかからず安いものを選ぶ（調理時間は30分まで）
 const EASY = { limit: 30, effort: 1 };
-const meta = p => `約${p.time}分・1人分 約${p.yen}円${p.effort > 1 ? '' : '・かんたん'}`;
+const meta = p => `${p.time}分・1人分 約${p.yen}円${p.effort > 1 ? '' : '・かんたん'}`;
 function drawPlans() {
   const box = $('plans'); if (!box) return;
   const r = L.plan({ pantry: S.pantry, today: today(), people: S.people, ...EASY, conds: S.conds, set: S.set, log: S.log, out: S.out, prices: S.prices, skip, meal });
@@ -794,81 +817,31 @@ function drawPlans() {
   const names = p => p.dishes.filter(d => d.role !== 'rice').map(d => esc(d.n));
   const [best, ...rest] = plans;
   box.innerHTML = best ? `<section class="card plan best">
-      <p class="kicker">${{ asa: '今朝', hiru: '今日のお昼', yoru: '今夜' }[meal]}のおすすめ<span>${S.people}人分</span></p>
+      <p class="kicker">${{ asa: '今朝', hiru: '今日のお昼', yoru: '今夜' }[meal]}はこれ</p>
       <ul class="dish">${names(best).map(n => `<li>${n}</li>`).join('')}${best.dishes.some(d => d.role === 'rice') ? '<li class="rice">ごはん</li>' : ''}</ul>
       <p class="meta">${meta(best)}</p>
       ${best.missing.length ? `<p class="sub">買い足し：${best.missing.map(x => esc(F[x.id].n)).join('、')}</p>` : ''}
       <button class="pri" data-cook="0">作り方を見る</button></section>
     ${rest.length ? `<section class="card"><h3>ほかの案</h3><ul class="list">${rest.map((p, i) => `<li><button class="tap" data-cook="${i + 1}"><span class="body"><b>${names(p).join('、')}</b><br><span class="sub">${meta(p)}</span></span><span class="chev"></span></button></li>`).join('')}</ul></section>` : ''}
-    <div class="row"><button id="other">別の案を出す</button>${S.pantry.length ? '' : '<button class="link" data-bulk>食材を入れる</button>'}</div>`
+    <button id="other" class="wide">別の案を出す</button>`
     : '<p class="card">合う献立がありません。設定の「苦手・食べない食材」を確かめてください。</p>';
   bindBulk();
   box.querySelectorAll('[data-cook]').forEach(b => b.onclick = () => cook(plans[b.dataset.cook]));
   if ($('other')) $('other').onclick = () => { skip.push(...r.plans.map(p => p.base)); drawPlans(); if (!plans.length) { skip = []; drawPlans(); toast('最初の案に戻りました'); } };
 }
-// ---------- 数日分の献立 ----------
-const RB = Object.fromEntries([...RECIPES, RICE].map(x => [x.n, x]));
-const WD = d => '日月火水木金土'[new Date(d + 'T00:00').getDay()];
-const MEAL = { asa: '朝', hiru: '昼', yoru: '夜' };
-// 記録しておいた料理名から、いまの在庫で献立の形を作り直す
-function dayPlan(names) {
-  const dishes = names.map(n => RB[n]).filter(Boolean), main = dishes.filter(d => d.role !== 'rice');
-  if (!main.length) return null;
-  const m = L.match(dishes, S.people, L.stockOf(S.pantry, today()), S.out);
-  return { dishes, time: Math.max(...main.map(d => d.t)) + (main.length - 1) * 4, effort: Math.max(...dishes.map(d => d.e)), yen: L.cost(dishes, S.prices, today()), ...m, nut: L.nutri(dishes.flatMap(d => d.ing)), urgent: [] };
-}
-// まとめて買う量：残りの日の料理に要る量から家にある量を引き、1回に買う量に切り上げる
-function weekBuy(days) {
-  const all = days.flatMap(x => x.n.map(n => RB[n]).filter(Boolean));
-  return L.match(all, S.people, L.stockOf(S.pantry, today()), S.out).missing.map(x => ({ id: x.id, g: Math.max(x.g, L.buyAmount(x.id, S.people)) }));
-}
-function makeWeek(n, skip = []) {
-  const opt = { pantry: S.pantry, today: today(), people: S.people, ...EASY, prices: S.prices, conds: S.conds, set: S.set, log: S.log, out: S.out, meal, days: n };
-  let r = L.multi({ ...opt, skip }); if (r.days.length < n && skip.length) r = L.multi(opt);
-  if (!r.days.length) return toast('この条件に合う献立が見つかりませんでした。調理時間をのばしてみてください。');
-  S.week = { meal, people: S.people, days: r.days.map(x => ({ d: x.d, n: x.dishes.map(d => d.n), base: x.base })) }; save(); draw();
-}
-function drawWeek() {
-  const box = $('week'); if (!box) return;
-  if (S.week) { S.week.days = S.week.days.filter(x => x.d >= today()); if (!S.week.days.length) { S.week = null; save(); } }
-  const w = S.week;
-  if (!w) {
-    box.innerHTML = `<div class="row"><select id="nd" style="width:auto">${opts({ 2: '2日分', 3: '3日分', 4: '4日分', 5: '5日分', 7: '7日分' }, 3)}</select><button id="mk">まとめて決める</button></div>`;
-    $('mk').onclick = () => makeWeek(+$('nd').value);
-    return;
-  }
-  const buy = weekBuy(w.days);
-  box.innerHTML = `<ul class="list">${w.days.map((x, i) => `<li><span class="body"><b>${md(x.d)}（${WD(x.d)}）${x.d === today() ? ' 今日' : ''}</b><br>${esc(x.n.filter(n => n !== RICE.n).join('、'))}</span><button class="link" data-wk="${i}">作り方</button></li>`).join('')}</ul>
-    <p class="sub">${buy.length ? `買うもの：${buy.map(x => esc(F[x.id].n)).join('、')}` : '家にあるもので作れます'}</p>
-    <div class="row">${buy.length ? '<button class="pri" id="wbuy">買い物リストへ</button>' : ''}<button id="wre">作り直す</button><button class="link" id="wdel">やめる</button></div>`;
-  box.querySelectorAll('[data-wk]').forEach(b => b.onclick = () => { const p = dayPlan(w.days[b.dataset.wk].n); if (p) cook(p); else toast('この料理のレシピが見つかりませんでした'); });
-  if ($('wbuy')) $('wbuy').onclick = () => { S.menu = { n: `${w.days.length}日分の献立`, missing: buy, d: today() }; save(); go('shop'); };
-  $('wre').onclick = () => makeWeek(w.days.length, w.days.map(x => x.base).filter(Boolean));
-  $('wdel').onclick = () => change('数日分の献立をやめました', () => S.week = null);
-}
-
-function nutTable(n) {
-  const t = L.target(S.set);
-  return `<div class="bars">${['kcal', 'pro', 'fib', 'ca', 'fe', 'vc', 'salt'].map(k => {
-    if (!t) return `<div class="bar" style="grid-template-columns:1fr auto"><span>${L.NUT_JA[k]}</span><span class="num">${fmt(k, n[k])}</span></div>`;
-    const r = n[k] / (t[k] / 3); return bar(L.NUT_JA[k], r, `${fmt(k, n[k])}（${Math.round(r * 100)}%）`, k);
-  }).join('')}</div><p class="sub">${t ? '％は1食分の基準に対する割合。' : ''}${n.unknown.length ? `<br>栄養がわからず計算に入っていないもの：${esc(n.unknown.join('、'))}` : ''}</p>`;
-}
-const bar = (n, r, txt, k) => `<div class="bar ${k === 'salt' || k === 'kcal' ? (r > (k === 'salt' ? 1 : 1.3) ? 'hi' : '') : r < .8 ? 'low' : ''}"><span>${n}</span><i><b style="width:${Math.min(100, r * 100)}%"></b></i><span class="num">${txt}</span></div>`;
 function cook(p) {
   dialog(`<h2>${esc(p.dishes.filter(d => d.role !== 'rice').map(d => d.n).join('、'))}</h2><p class="meta">${meta(p)}</p>
     ${p.missing.length ? `<div class="note warn row"><span class="grow">買い足し：${p.missing.map(x => `${esc(F[x.id].n)} ${esc(L.qty(x.id, x.g))}`).join('、')}</span><button class="link" id="need">買い物へ</button></div>` : ''}
     ${p.dishes.map(d => `<section><h3>${esc(d.n)}</h3><table>${d.ing.map(x => `<tr><td>${esc(F[x.id] ? F[x.id].n : x.n)}</td><td>${esc(L.qty(x.id, x.g * S.people))}</td></tr>`).join('')}</table><ol class="steps">${d.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol></section>`).join('')}
     <p class="sub">材料は${S.people}人分（水の量は1人分）。肉・魚・卵は中まで火を通してください。</p>
-    <details class="fold2"><summary>1人分の栄養</summary>${nutTable(p.nut)}</details>
-    <div class="foot"><button data-x>閉じる</button><button class="pri" id="ate">食べた（食材を減らす）</button></div>`, el => {
+        <div class="foot"><button data-x>閉じる</button><button class="pri" id="ate">作った（食材を減らす）</button></div>`, el => {
     if (el.querySelector('#need')) el.querySelector('#need').onclick = () => { $('dlg').close(); S.menu = { n: p.dishes.filter(d => d.role !== 'rice').map(d => d.n).join('、'), missing: p.missing, d: today() }; save(); go('shop'); };
     el.querySelector('#ate').onclick = () => {
       $('dlg').close();
       change('記録して、使った食材を減らしました', () => {
         S.pantry = L.consume(S.pantry, p.dishes, S.people, today());
-        S.log.push({ k: uid(), d: today(), t: 'meal', meal, n: p.dishes.map(d => d.n).join('、'), dishes: p.dishes.filter(d => d.role !== 'rice').map(d => d.n), nut: Object.fromEntries([...L.NUT, 'veg'].map(k => [k, +p.nut[k].toFixed(2)])) });
-        S.log = S.log.slice(-400); S.menu = null; skip = [];
+        S.log.push({ k: uid(), d: today(), t: 'meal', dishes: p.dishes.filter(d => d.role !== 'rice').map(d => d.n), nut: {} });   // 同じ料理が続かないように名前だけ残す
+        S.log = S.log.slice(-60); S.menu = null; skip = [];
       });
     };
   });
@@ -879,7 +852,7 @@ const foodOpts = id => `<option value="other"${F[id] ? '' : ' selected'}>その�
 const lot = x => ({ k: uid(), id: F[x.id] ? x.id : 'other', n: F[x.id] ? F[x.id].n : x.n, g: x.g, exp: x.exp || L.estExp(x.id, today(), x.frozen), by: x.exp ? (x.exp === x.read ? 'label' : 'user') : F[x.id] ? 'est' : null, frozen: !!x.frozen, d: today() });
 const cnt = f => f && !['g', 'ml'].includes(f.u);   // 個・本などで数えるか
 let pick = {};   // えらんだ食材 id → 量（数えるものは個数、ほかはg）
-function bulk(pre = {}, note = '', seas = []) {
+function bulk(pre = {}, note = '', seas = [], o = {}) {
   pick = { ...pre };
   const cats = {}; FOODS.filter(f => f.c !== '調味料').forEach(f => (cats[f.c] ||= []).push(f));
   dialog(`<h2>食材を入れる</h2>${note}
@@ -911,58 +884,73 @@ function bulk(pre = {}, note = '', seas = []) {
     q('#add').onclick = () => {
       const rows = Object.entries(pick).map(([id, v]) => ({ id, g: cnt(F[id]) ? v * F[id].g : v })).filter(x => x.g > 0);
       if (!rows.length && !seas.length) return toast('量を入れてください');
-      $('dlg').close(); change(rows.length ? `${rows.length}種類を食材に入れました` : '調味料を「ある」にしました', () => { S.pantry.push(...rows.map(lot)); S.out = S.out.filter(id => !seas.includes(id)); });
+      $('dlg').close(); change(rows.length ? `${rows.length}種類を食材に入れました` : '調味料を「ある」にしました', () => {
+        for (const x of rows) {
+          const old = S.pantry.filter(it => it.id === x.id).sort((a, b) => (a.exp || '9') < (b.exp || '9') ? -1 : 1);
+          // 冷蔵庫の写真は「今ある量」なので、前からある同じ食材は量だけ写真に合わせる（期限は前の記録を残す）
+          if (o.fridge && old.length) { old[0].g = x.g; S.pantry = S.pantry.filter(it => !old.slice(1).includes(it)); } else S.pantry.push(lot(x));
+          if (o.yen && o.yen[x.id]) addPrice([{ id: x.id, yen: o.yen[x.id].yen * x.g / o.yen[x.id].g, grams: x.g }]);
+        }
+        S.out = S.out.filter(id => !seas.includes(id));
+      });
     };
   });
 }
 
-// ---------- レシート（この端末の中で文字を読む。写真はどこにも送らない） ----------
-let ocrLib = null;
-const loadOCR = () => ocrLib ||= new Promise((ok, ng) => {
-  const sc = document.createElement('script'); sc.src = 'ocr/tesseract.min.js';
-  sc.onload = () => ok(window.Tesseract); sc.onerror = () => { ocrLib = null; sc.remove(); ng(new Error('読み取りの部品を読みこめませんでした。ネットにつながっているか確かめてください。')); };
-  document.head.append(sc);
-});
-// 文字が読みやすいように、大きさをそろえて白黒にし、濃淡をはっきりさせる
-async function prep(file) {
-  const bmp = await createImageBitmap(file), k = Math.min(1, 2000 / Math.max(bmp.width, bmp.height));
-  const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
-  const x = c.getContext('2d'); x.drawImage(bmp, 0, 0, c.width, c.height); bmp.close && bmp.close();
-  const im = x.getImageData(0, 0, c.width, c.height), d = im.data;
-  for (let i = 0; i < d.length; i += 4) { const v = Math.max(0, Math.min(255, (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2] - 128) * 1.5 + 140)); d[i] = d[i + 1] = d[i + 2] = v; }
-  x.putImageData(im, 0, 0); return c;
+// ---------- 写真で食材を入れる（Gemini で読み取る） ----------
+const gkey = () => get('gkey') || '';
+let shots = [], kind = 'fridge', job = 0;
+const KIND = { fridge: '冷蔵庫の写真', receipt: 'レシートの写真' };
+function photo(k) { kind = k; shots = []; if (!gkey()) return keyDlg(() => $('file').click()); $('file').click(); }
+$('file').onchange = async e => {
+  const fs = [...e.target.files]; e.target.value = '';
+  for (const f of fs.slice(0, 4 - shots.length)) try { shots.push(await G.shrink(f)); } catch { toast('この写真は読みこめませんでした'); }
+  if (shots.length) shotDlg();
+};
+function shotDlg() {
+  dialog(`<h2>${KIND[kind]}</h2><div class="shots">${shots.map((u, i) => `<img src="${u}" alt="写真${i + 1}">`).join('')}</div>
+    <div class="row">${shots.length < 4 ? '<button id="more">写真を足す</button>' : ''}<button class="link" id="clr">撮り直す</button></div>
+    <div class="foot"><button data-x>やめる</button><button class="pri" id="go">読み取る</button></div>`, el => {
+    if (el.querySelector('#more')) el.querySelector('#more').onclick = () => $('file').click();
+    el.querySelector('#clr').onclick = () => { shots = []; $('dlg').close(); $('file').click(); };
+    el.querySelector('#go').onclick = readShots;
+  });
 }
-const STEP = { 'loading tesseract core': '読み取りの部品を準備しています', 'loading language traineddata': '日本語の文字のデータを読みこんでいます', 'initializing api': '準備しています', 'recognizing text': '文字を読んでいます' };
-const BIG = ['hakusai', 'cabbage', 'daikon', 'kabocha'];
-async function readReceipt(file) {
-  if (location.protocol === 'file:') return dialog(`<h2>ここでは読み取れません</h2><p>レシートの読み取りは、ネットのページで開いたときに使えます。このファイルを直接開いているときは「まとめて入れる」を使ってください。</p><div class="foot"><button data-x>閉じる</button></div>`);
-  let stop = false, w = null;
-  dialog(`<h2>レシートを読んでいます</h2><p id="pg">準備しています</p><progress id="pb" max="1" value="0" style="width:100%;height:12px"></progress>
-    <p class="sub">初回だけ部品（約10MB）をダウンロードします。写真は外に送りません。</p><div class="foot"><button data-x>やめる</button></div>`, null, () => { stop = true; if (w) w.terminate(); });
+async function readShots() {
+  const me = ++job;
+  dialog(`<h2>読み取っています</h2><div class="row"><div class="spin"></div><span class="sub">10秒ほどかかります</span></div><div class="foot"><button data-x>やめる</button></div>`, null, () => job++);
   try {
-    const T = await loadOCR(), img = await prep(file); if (stop) return;
-    const base = new URL('ocr/', location.href).href;
-    w = await T.createWorker('jpn', 1, { workerPath: base + 'worker.min.js', corePath: base, langPath: base, workerBlobURL: false, logger: m => { if (stop) return; const pg = $('pg'), pb = $('pb'); if (pg && STEP[m.status]) pg.textContent = STEP[m.status]; if (pb && typeof m.progress === 'number') pb.value = m.progress; } });
-    if (stop) return w.terminate();
-    const { data } = await w.recognize(img); await w.terminate(); w = null; if (stop) return;
-    onClose = null;
-    const r = L.receipt(data.text), pre = {}, seas = [];
-    for (const { id, n } of r.items) {
-      const f = F[id]; if (f.c === '調味料') { seas.push(id); continue; }
-      const g = n * (BIG.includes(id) ? f.g : L.buyAmount(id, 1));
-      pre[id] = cnt(f) ? +(g / f.g).toFixed(2) : Math.round(g);
+    const items = await G.read(gkey(), kind, shots); if (me !== job) return; onClose = null;
+    const grams = {}, yen = {}, seas = [], other = [];
+    for (const x of items) {
+      const f = F[x.id]; if (!f) { other.push(x.name); continue; } if (f.c === '調味料') { seas.push(x.id); continue; }
+      grams[x.id] = (grams[x.id] || 0) + x.grams;
+      if (x.yen) yen[x.id] = { yen: (yen[x.id]?.yen || 0) + x.yen, g: (yen[x.id]?.g || 0) + x.grams };
     }
-    const found = Object.keys(pre).length;
-    const note = `<p class="${found ? 'sub' : 'note warn'}">${found ? `レシートから${found}種類見つけました。読みまちがいがあるので、えらばれた食材と量を確かめてください。足りないものは下から押して足せます。` : '食材を見つけられませんでした。明るい場所で、レシートをまっすぐ平らにして撮ると読みやすくなります。下から押して入れることもできます。'}</p>`
-      + (seas.length ? `<p class="sub">調味料（${esc(seas.map(id => F[id].n).join('、'))}）は「入れる」で「ある」にします。</p>` : '')
-      + (r.rest.length ? `<details><summary class="sub">食材と分からなかった行（${r.rest.length}）</summary><p class="sub">${r.rest.map(esc).join('<br>')}</p></details>` : '');
-    bulk(pre, note, seas);
+    const pre = Object.fromEntries(Object.entries(grams).map(([id, g]) => [id, cnt(F[id]) ? +(g / F[id].g).toFixed(2) : Math.round(g)]));
+    const n = Object.keys(pre).length;
+    const note = `<p class="${n || seas.length ? 'sub' : 'note warn'}">${n ? `${n}種類見つかりました。量を確かめて「入れる」を押してください。` : seas.length ? '' : '食材が見つかりませんでした。明るい場所で近くから撮ってみてください。'}</p>`
+      + (seas.length ? `<p class="sub">調味料：${esc([...new Set(seas)].map(id => F[id].n).join('、'))}（「ある」にします）</p>` : '')
+      + (other.length ? `<p class="sub">表にないもの：${esc(other.join('、'))}</p>` : '');
+    bulk(pre, note, [...new Set(seas)], { fridge: kind === 'fridge', yen });
   } catch (e) {
-    if (stop) return; onClose = null; if (w) w.terminate();
-    dialog(`<h2>読み取れませんでした</h2><p>${esc(e && e.message || e)}</p><div class="foot"><button data-x>閉じる</button></div>`);
+    if (me !== job) return; onClose = null;
+    dialog(`<h2>読み取れませんでした</h2><p>${esc(e.message || e)}</p><div class="foot">${e.key ? '<button id="kk">キーを入れ直す</button>' : ''}<button data-x>閉じる</button>${e.key ? '' : '<button class="pri" id="again">もう一度</button>'}</div>`, el => {
+      if (el.querySelector('#kk')) el.querySelector('#kk').onclick = () => keyDlg(readShots);
+      if (el.querySelector('#again')) el.querySelector('#again').onclick = readShots;
+    });
   }
 }
-$('rcpt').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) readReceipt(f); };
+function keyDlg(next) {
+  dialog(`<h2>写真を読む準備</h2><p>写真の読み取りには、Google の Gemini API キー（無料）を使います。最初に1回入れるだけです。</p>
+    <ol class="steps"><li><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> を開いて、Google アカウントでログイン</li><li>「API キーを作成」を押して、できたキーをコピー</li><li>下に貼り付けて「保存」</li></ol>
+    <label>API キー<input id="k" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="AIza…"></label>
+    <p class="sub">写真は Google に送られ、無料枠では Google のサービス改善に使われることがあります。名前や住所が写らないようにしてください。キーはこの端末にだけ保存します。</p>
+    <div class="foot"><button class="link" id="hand">キーなしで、押して入れる</button><button data-x>やめる</button><button class="pri" id="ks">保存</button></div>`, el => {
+    el.querySelector('#hand').onclick = () => bulk();
+    el.querySelector('#ks').onclick = () => { const v = el.querySelector('#k').value.trim(); if (!v) return toast('キーを貼り付けてください'); try { localStorage.setItem('gkey', v); localStorage.removeItem('gmodels'); } catch { return toast('保存できませんでした'); } $('dlg').close(); next && next(); };
+  });
+}
 
 // ---------- 食材 ----------
 function drawStock(m) {
@@ -970,10 +958,10 @@ function drawStock(m) {
   const t = today(), cats = {};
   [...S.pantry].sort((a, b) => (a.exp || '9') < (b.exp || '9') ? -1 : 1).forEach(it => (cats[F[it.id] ? F[it.id].c : 'その他'] ||= []).push(it));
   const outN = S.out.map(id => F[id].n);
-  m.innerHTML = `<div class="row"><button class="pri" data-bulk>食材を入れる</button><button data-rcpt>レシートから</button></div>
+  m.innerHTML = `<div class="snap small"><button class="cam" data-photo="fridge">${CAM}<span>冷蔵庫を撮る</span></button><button class="cam" data-photo="receipt">${RCP}<span>レシートを撮る</span></button></div>
     <section class="card">${S.pantry.length ? Object.entries(cats).map(([c, a]) => `<h3>${esc(c)}</h3><ul class="list">${a.map(it => `<li><button class="tap" data-e="${it.k}"><span class="body">${esc(L.nameOf(it))}${it.frozen ? '（冷凍）' : ''} <span class="sub">${esc(L.qty(it.id, it.g))}</span></span>${leftTag(it)}</button></li>`).join('')}</ul>`).join('') : '<p class="sub">まだ何も入っていません</p>'}</section>
     <details class="card fold"><summary><span>調味料</span><span class="sub">${outN.length ? '切れ：' + esc(outN.join('、')) : 'ぜんぶある'}</span></summary><div class="chips">${FOODS.filter(f => f.c === '調味料').map(f => `<button data-o="${f.id}" aria-pressed="${S.out.includes(f.id)}">${esc(f.n)}${S.out.includes(f.id) ? ' 切れた' : ''}</button>`).join('')}</div></details>
-    <button class="link" id="hand">表にない食材を入れる</button>`;
+    <div class="row"><button data-bulk>押して入れる</button><button class="link" id="hand">表にない食材を入れる</button></div>`;
   $('hand').onclick = () => edit(null);
   m.querySelectorAll('[data-e]').forEach(b => b.onclick = () => edit(S.pantry.find(x => x.k === b.dataset.e)));
   m.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { const id = b.dataset.o; S.out = S.out.includes(id) ? S.out.filter(x => x !== id) : [...S.out, id]; save(); drawStock(m); bindBulk(); m.querySelector('details.fold').open = true; m.querySelector(`[data-o="${id}"]`).focus({ preventScroll: true }); });
@@ -1055,22 +1043,6 @@ function priceDlg() {
   });
 }
 function addPrice(a) { for (const x of a) { S.prices = S.prices.filter(p => !(p.id === x.id && p.d === today())); S.prices.push({ k: uid(), id: x.id, per100: x.yen / x.grams * 100, d: today() }); } S.prices = S.prices.slice(-600); save(); }
-// ---------- 栄養と記録 ----------
-function drawLog(m) {
-  m.className = 'two';
-  const t = L.target(S.set), g = L.gaps(S.log, t, today());
-  m.innerHTML = `<div class="col"><section class="card"><h2>この1週間の栄養</h2>${!t ? '<p>栄養の基準がまだえらばれていません。</p><button class="pri" id="toset">基準をえらぶ</button>' : !g.ready ? `<p class="sub">記録が3食分たまると表示します（いま${g.meals}食分）。</p>` : `<div class="bars">${['kcal', 'pro', 'fib', 'ca', 'fe', 'vc', 'salt'].map(k => bar(L.NUT_JA[k], g.ratio[k], Math.round(g.ratio[k] * 100) + '%', k)).join('')}</div><p class="sub">記録した${g.meals}食の、1食分の基準に対する割合</p>`}
-      <p class="sub">出典：日本人の食事摂取基準（2025年版）、日本食品標準成分表（八訂）増補2023年</p></section></div>
-    <div class="col"><section class="card"><div class="between"><h2>食べた記録</h2><button id="ex">ほかに食べたものを足す</button></div>${S.log.length ? `<ul class="list">${[...S.log].sort((a, b) => a.d < b.d ? 1 : -1).slice(0, 60).map(l => `<li><span class="body">${esc(l.n)}<br><span class="sub">${md(l.d)} ${l.meal ? { asa: '朝', hiru: '昼', yoru: '夜' }[l.meal] : '追加'}　${fmt('kcal', l.nut.kcal)}　たんぱく質 ${fmt('pro', l.nut.pro)}</span></span><button class="link" data-l="${l.k}">消す</button></li>`).join('')}</ul>` : '<p class="sub">献立の「食べた」を押すと、ここに残ります。</p>'}</section></div>`;
-  if ($('toset')) $('toset').onclick = settings;
-  $('ex').onclick = () => dialog(`<h2>ほかに食べたもの</h2><label>名前でさがす<input id="q" autocomplete="off"></label><label>食材<select id="id">${pickOpts()}</select></label><label>量（g）<input id="g" type="number" inputmode="decimal" min="1"></label><div class="foot"><button data-x>やめる</button><button class="pri" id="ok">足す</button></div>`, el => {
-    const q = s => el.querySelector(s), w = () => q('#g').value = F[q('#id').value].g > 1 && F[q('#id').value].g < 400 ? F[q('#id').value].g : 100; w(); q('#id').onchange = w;
-    q('#q').oninput = e => { const f = L.find(e.target.value).find(f => f.c !== '調味料'); if (f) { q('#id').value = f.id; w(); } };
-    q('#ok').onclick = () => { const id = q('#id').value, gr = +q('#g').value; if (!(gr > 0)) return toast('量を入れてください'); const n = L.nutri([{ id, g: gr }]); $('dlg').close(); change('記録に足しました', () => S.log.push({ k: uid(), d: today(), t: 'extra', n: `${F[id].n} ${L.qty(id, gr)}`, nut: Object.fromEntries([...L.NUT, 'veg'].map(k => [k, +n[k].toFixed(2)])) })); };
-  });
-  m.querySelectorAll('[data-l]').forEach(b => b.onclick = () => change('記録を消しました', () => S.log = S.log.filter(l => l.k !== b.dataset.l)));
-}
-
 // ---------- 設定 ----------
 const ALL = [...new Set(FOODS.flatMap(f => f.ag))];
 function settings() {
@@ -1078,7 +1050,7 @@ function settings() {
   const chips = (cls, items, on) => `<div class="chips" data-g="${cls}">${items.map(([v, n]) => `<button type="button" data-v="${esc(v)}" aria-pressed="${on.includes(v)}">${esc(n)}</button>`).join('')}</div>`;
   const foods = FOODS.filter(f => f.c !== '調味料').map(f => [f.id, f.n]);
   dialog(`<h2>設定</h2>
-    <section class="edit"><h3>栄養の基準</h3><div class="f"><label>性別など<select id="sex">${opts({ '': 'えらんでいない', m: '男性', f: '女性（月経なし）', fm: '女性（月経あり）' }, s.sex)}</select></label><label>年齢<select id="age">${opts({ '': 'えらんでいない', ...L.AGES }, s.age)}</select></label></div></section>
+    <section class="edit"><h3>写真の読み取り（Gemini API キー）</h3><p class="sub">${gkey() ? '入れてあります' : 'まだ入っていません'}</p><div class="row"><button id="gk">${gkey() ? 'キーを入れ直す' : 'キーを入れる'}</button>${gkey() ? '<button class="link danger" id="gd">キーを消す</button>' : ''}</div></section>
     <section class="edit"><h3>アレルギー</h3>${chips('allergy', ALL.map(a => [a, a]), s.allergy)}<p class="sub">加工品は原材料の表示を確かめてください。</p></section>
     <details class="edit"><summary>苦手・食べない食材（${s.ng.length}）</summary>${chips('ng', foods, s.ng)}</details>
     <details class="edit"><summary>いつも切らしたくない食材（${S.staples.length}）</summary>${chips('staples', foods, S.staples)}</details>
@@ -1086,12 +1058,14 @@ function settings() {
     <div class="foot"><button data-x>やめる</button><button class="pri" id="ok">保存する</button></div>`, el => {
     const q = x => el.querySelector(x), sel = g => [...el.querySelectorAll(`[data-g="${g}"] [aria-pressed=true]`)].map(b => b.dataset.v);
     el.querySelectorAll('[data-g] button').forEach(b => b.onclick = () => b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'));
+    q('#gk').onclick = () => keyDlg(settings);
+    if (q('#gd')) q('#gd').onclick = () => { try { localStorage.removeItem('gkey'); localStorage.removeItem('gmodels'); } catch { /* なし */ } settings(); toast('キーを消しました'); };
     q('#exp').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S)], { type: 'application/json' })); a.download = `ごはん管理_${today()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); };
     q('#cp').onclick = () => navigator.clipboard.writeText(JSON.stringify(S)).then(() => toast('コピーしました。メモなどに貼って保管してください'), () => toast('コピーできませんでした'));
     q('#imp').onclick = () => dialog(`<h2>記録を戻す</h2><p class="sub">いまの記録は、戻した内容に置きかわります。</p><button id="pf">書き出したファイルをえらぶ</button><label>またはコピーした文字を貼る<textarea id="tx" rows="5" style="width:100%;font:inherit;border:1px solid #aebbb2;border-radius:10px;padding:8px"></textarea></label><div class="foot"><button data-x>やめる</button><button class="pri" id="tg">貼った文字から戻す</button></div>`, e => { e.querySelector('#pf').onclick = () => $('restore').click(); e.querySelector('#tg').onclick = () => restore(e.querySelector('#tx').value); });
-    q('#wipe').onclick = () => dialog('<h2>記録を全部消しますか？</h2><p>食材、食べた記録、値段、設定が消えます。</p><div class="foot"><button data-x>やめる</button><button class="danger" id="y">全部消す</button></div>', e => e.querySelector('#y').onclick = () => { $('dlg').close(); change('全部消しました', () => S = structuredClone(INIT)); });
+    q('#wipe').onclick = () => dialog('<h2>記録を全部消しますか？</h2><p>食材、値段、設定が消えます。</p><div class="foot"><button data-x>やめる</button><button class="danger" id="y">全部消す</button></div>', e => e.querySelector('#y').onclick = () => { $('dlg').close(); change('全部消しました', () => S = structuredClone(INIT)); });
     q('#ok').onclick = () => {
-      S.set = { ...S.set, sex: q('#sex').value, age: q('#age').value, allergy: sel('allergy'), ng: sel('ng') }; S.staples = sel('staples');
+      S.set = { allergy: sel('allergy'), ng: sel('ng') }; S.staples = sel('staples');
       S.menu = null; skip = []; save(); $('dlg').close(); draw(); toast('保存しました');
     };
   });
@@ -1099,32 +1073,32 @@ function settings() {
 $('restore').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (f) restore(await f.text()); };
 function restore(text) {
   try {
-    const v = JSON.parse(text); if (!v || !Array.isArray(v.pantry) || !Array.isArray(v.log) || !v.set) throw 0;
+    const v = JSON.parse(text); if (!v || !Array.isArray(v.pantry) || !v.set) throw 0;
     const str = a => Array.isArray(a) ? a.filter(x => typeof x === 'string') : [], day = d => typeof d === 'string' && /^\d{4}-\d\d-\d\d$/.test(d);
     const safe = structuredClone(INIT);   // 知っている項目だけを、形を確かめてから取りこむ
     safe.pantry = v.pantry.filter(x => x && x.g > 0).map(x => ({ k: uid(), id: F[x.id] ? x.id : 'other', n: String(x.n || 'その他').slice(0, 30), g: +x.g, exp: day(x.exp) ? x.exp : null, by: ['label', 'user', 'est'].includes(x.by) ? x.by : null, frozen: !!x.frozen, d: day(x.d) ? x.d : today() }));
-    safe.log = v.log.filter(l => l && day(l.d) && l.nut).map(l => ({ k: uid(), d: l.d, t: l.t === 'meal' ? 'meal' : 'extra', meal: ['asa', 'hiru', 'yoru'].includes(l.meal) ? l.meal : undefined, n: String(l.n).slice(0, 200), dishes: str(l.dishes), nut: Object.fromEntries([...L.NUT, 'veg'].map(k => [k, +l.nut[k] || 0])) }));
+    safe.log = (Array.isArray(v.log) ? v.log : []).filter(l => l && day(l.d) && l.nut).map(l => ({ k: uid(), d: l.d, t: l.t === 'meal' ? 'meal' : 'extra', meal: ['asa', 'hiru', 'yoru'].includes(l.meal) ? l.meal : undefined, n: String(l.n).slice(0, 200), dishes: str(l.dishes), nut: Object.fromEntries([...L.NUT, 'veg'].map(k => [k, +l.nut[k] || 0])) }));
     safe.prices = (Array.isArray(v.prices) ? v.prices : []).filter(p => p && F[p.id] && p.per100 > 0 && day(p.d)).map(p => ({ k: uid(), id: p.id, per100: +p.per100, d: p.d }));
     safe.out = str(v.out).filter(i => F[i]); if (Array.isArray(v.staples)) safe.staples = str(v.staples).filter(i => F[i]);
     for (const k of ['people', 'limit', 'effort']) if (+v[k] > 0) safe[k] = +v[k];
     safe.budget = +v.budget > 0 ? String(+v.budget) : '';
-    safe.set = { ...INIT.set, sex: ['m', 'f', 'fm'].includes(v.set.sex) ? v.set.sex : '', age: L.AGES[v.set.age] ? v.set.age : '', allergy: str(v.set.allergy).filter(a => ALL.includes(a)), ng: str(v.set.ng).filter(i => F[i]) };
+    safe.set = { allergy: str(v.set.allergy).filter(a => ALL.includes(a)), ng: str(v.set.ng).filter(i => F[i]) };
     $('dlg').close(); change('ファイルから戻しました', () => S = safe);
   } catch { toast('読みこめませんでした。書き出したファイルか、コピーした文字をそのまま使ってください。'); }
 }
 
 // ---------- 画面の切り替え ----------
-function bindBulk() { document.querySelectorAll('[data-bulk]').forEach(b => b.onclick = () => bulk()); document.querySelectorAll('[data-rcpt]').forEach(b => b.onclick = () => $('rcpt').click()); }
+function bindBulk() { document.querySelectorAll('[data-bulk]').forEach(b => b.onclick = () => bulk()); document.querySelectorAll('[data-photo]').forEach(b => b.onclick = () => photo(b.dataset.photo)); }
 function draw() {
   const m = $('main'); $('date').textContent = new Date().toLocaleDateString('ja-JP', { month: 'long', day: 'numeric', weekday: 'short' });
   document.querySelectorAll('#tabs button').forEach(b => b.dataset.tab === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
-  ({ today: drawToday, stock: drawStock, shop: drawShop, log: drawLog })[tab](m); bindBulk();
+  ({ today: drawToday, stock: drawStock, shop: drawShop })[tab](m); bindBulk();
 }
 function go(t) { tab = t; draw(); scrollTo(0, 0); $('main').focus({ preventScroll: true }); }
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => go(b.dataset.tab));
 $('gear').onclick = settings;
 let shown = today();
-document.addEventListener('visibilitychange', () => { if (!document.hidden && shown !== today()) { shown = today(); S.conds = []; S.condDay = shown; skip = []; if (!$('dlg').open) draw(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && shown !== today()) { shown = today(); skip = []; if (!$('dlg').open) draw(); } });
 draw();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 
