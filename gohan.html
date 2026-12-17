@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+YFx9zsaVeC14JkchjTDnUyYgB4MwKMHstE1EBrCF5I='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://generativelanguage.googleapis.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Jg7CcSuJPZK8JJlDbDc8Suj8oED9zHU5D4oKZ+7KIyQ='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://generativelanguage.googleapis.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ごはん管理</title>
 <meta name="claude:search" content="家にある食材を記録し、今日の献立と作り方、今日買うものを選ぶ食事管理アプリ。食材・買い物・栄養の記録をタブで切り替えて使う。献立アプリ、冷蔵庫管理、買い物リストのようなもの。">
@@ -821,6 +821,7 @@ const COL = {
 };
 const CAT = { 野菜: '#7cb35a', いも: '#e3c38a', きのこ: '#b8956a', 肉: '#c98f6a', 魚: '#d9a07a', '缶詰・乾物': '#c9a77a', '卵・乳・大豆': '#f3e3b5', 果物: '#e8604a', 主食: '#f3ead2' };
 const color = id => COL[id] || (F[id] && CAT[F[id].c]) || '#d8c8a0';
+const GLAZE = { shoyu: '#8a4a1a55', miso: '#a0622a55', ketchup: '#c0392b55', mayo: '#fff6d855' };
 const SOUP = { miso: '#c99556', bouillon: '#e9c46a', tomatokan: '#d0492f', shoyu: '#b07a45' };
 
 // 名前から決まる乱数（同じ料理はいつも同じ絵になる）
@@ -835,24 +836,32 @@ function toppings(d, cx, cy, rx, ry, R, n = 14) {
     for (let i = 0; i < k; i++) {
       const a = R() * Math.PI * 2, r = Math.sqrt(R()) * .78, px = cx + Math.cos(a) * rx * r, py = cy + Math.sin(a) * ry * r;
       const w = 7 + R() * 9, h = 4 + R() * 6, rot = Math.round(R() * 180);
-      out += `<ellipse cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" rx="${w.toFixed(1)}" ry="${h.toFixed(1)}" fill="${c}" stroke="#0000001a" transform="rotate(${rot} ${px.toFixed(1)} ${py.toFixed(1)})"/>`;
+      const X = px.toFixed(1), Y = py.toFixed(1), W = w.toFixed(1), H = h.toFixed(1);
+      out += `<g transform="rotate(${rot} ${X} ${Y})"><ellipse cx="${X}" cy="${(py + 1.6).toFixed(1)}" rx="${W}" ry="${H}" fill="#0000002a"/><ellipse cx="${X}" cy="${Y}" rx="${W}" ry="${H}" fill="${c}" stroke="#00000026" stroke-width=".6"/><ellipse cx="${(px - w * .25).toFixed(1)}" cy="${(py - h * .35).toFixed(1)}" rx="${(w * .45).toFixed(1)}" ry="${(h * .3).toFixed(1)}" fill="#ffffff55"/></g>`;
     }
   }
   return out;
 }
+function grains(R, cx, cy, rx, ry) {
+  let o = '';
+  for (let i = 0; i < 26; i++) { const a = R() * 6.283, r = Math.sqrt(R()), px = cx + Math.cos(a) * rx * r, py = cy + Math.sin(a) * ry * r; o += `<ellipse cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" rx="2.2" ry="1.1" fill="#ffffff" stroke="#00000014" stroke-width=".5" transform="rotate(${Math.round(R() * 180)} ${px.toFixed(1)} ${py.toFixed(1)})"/>`; }
+  return o;
+}
+const steam = (x, y) => `<g fill="none" stroke="#ffffffaa" stroke-width="2.4" stroke-linecap="round" opacity=".75">${[-8, 6].map(d => `<path d="M${x + d} ${y}c-6-7 6-11 0-19"/>`).join('')}</g>`;
 function vessel(d, x, y, s) {
   const R = rnd(d.n), role = d.role;
-  if (role === 'rice') return `<g><path d="M${x - 30 * s} ${y}a${30 * s} ${24 * s} 0 0 0 ${60 * s} 0z" fill="#3b4a5a"/><ellipse cx="${x}" cy="${y}" rx="${30 * s}" ry="${8 * s}" fill="#2c3946"/><ellipse cx="${x}" cy="${y - 4 * s}" rx="${27 * s}" ry="${12 * s}" fill="#fff"/><ellipse cx="${x - 6 * s}" cy="${y - 8 * s}" rx="${8 * s}" ry="${3 * s}" fill="#f3f3f3"/></g>`;
+  if (role === 'rice') return `<g><path d="M${x - 30 * s} ${y}a${30 * s} ${24 * s} 0 0 0 ${60 * s} 0z" fill="#3b4a5a"/><ellipse cx="${x}" cy="${y}" rx="${30 * s}" ry="${8 * s}" fill="#2c3946"/><ellipse cx="${x}" cy="${y - 4 * s}" rx="${27 * s}" ry="${12 * s}" fill="url(#rc)"/>${grains(R, x, y - 5 * s, 22 * s, 8 * s)}</g>${steam(x, y - 18 * s)}`;
   if (role === 'soup') {
     const base = Object.keys(SOUP).find(id => d.ing.some(i => i.id === id)), broth = base ? SOUP[base] : '#efe2c0';
-    return `<g><path d="M${x - 34 * s} ${y}a${34 * s} ${28 * s} 0 0 0 ${68 * s} 0z" fill="#7a2e22"/><ellipse cx="${x}" cy="${y}" rx="${34 * s}" ry="${9 * s}" fill="#5e2219"/><ellipse cx="${x}" cy="${y}" rx="${30 * s}" ry="${7 * s}" fill="${broth}"/>${toppings(d, x, y, 24 * s, 5 * s, R, 8)}</g>`;
+    return `<g><path d="M${x - 34 * s} ${y}a${34 * s} ${28 * s} 0 0 0 ${68 * s} 0z" fill="#7a2e22"/><ellipse cx="${x}" cy="${y}" rx="${34 * s}" ry="${9 * s}" fill="#5e2219"/><ellipse cx="${x}" cy="${y}" rx="${30 * s}" ry="${7 * s}" fill="${broth}"/><ellipse cx="${x - 8 * s}" cy="${y - 2 * s}" rx="${12 * s}" ry="${2 * s}" fill="#ffffff40"/>${toppings(d, x, y, 24 * s, 5 * s, R, 8)}</g>${steam(x, y - 14 * s)}`;
   }
   if (role === 'one') {
     const noodle = d.ing.find(i => ['udon', 'yakisoba', 'pasta'].includes(i.id)), base = noodle ? color(noodle.id) : '#ffffff';
     return `<g><path d="M${x - 52 * s} ${y}a${52 * s} ${40 * s} 0 0 0 ${104 * s} 0z" fill="#1f2b38"/><ellipse cx="${x}" cy="${y}" rx="${52 * s}" ry="${14 * s}" fill="#141d26"/><ellipse cx="${x}" cy="${y - 2 * s}" rx="${47 * s}" ry="${11 * s}" fill="${base}"/>${toppings(d, x, y - 3 * s, 38 * s, 8 * s, R, 16)}</g>`;
   }
   const big = role === 'main', rx = (big ? 62 : 36) * s, ry = rx * .38;
-  return `<g><ellipse cx="${x}" cy="${y + 4 * s}" rx="${rx}" ry="${ry}" fill="#00000022"/><ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${big ? '#f7f4ee' : '#2f5d8a'}"/><ellipse cx="${x}" cy="${y}" rx="${rx * .78}" ry="${ry * .74}" fill="${big ? '#ece6da' : '#3d6f9e'}"/>${toppings(d, x, y - 2 * s, rx * .62, ry * .5, R, big ? 18 : 9)}</g>`;
+  const sauce = Object.keys(GLAZE).find(id => d.ing.some(i => i.id === id));
+  return `<g filter="url(#sh)"><ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="url(#${big ? 'pl' : 'bl'})"/><ellipse cx="${x}" cy="${y + ry * .06}" rx="${rx * .78}" ry="${ry * .72}" fill="${big ? '#e9e3d6' : '#2c5a86'}"/><ellipse cx="${x - rx * .35}" cy="${y - ry * .62}" rx="${rx * .3}" ry="${ry * .1}" fill="#ffffff80"/></g>${sauce ? `<ellipse cx="${x}" cy="${y}" rx="${rx * .6}" ry="${ry * .5}" fill="${GLAZE[sauce]}"/>` : ''}${toppings(d, x, y - 2 * s, rx * .62, ry * .5, R, big ? 20 : 10)}`;
 }
 
 // 献立（料理の配列）を、お盆の上に並べた絵にする
@@ -865,7 +874,14 @@ function dishArt(dishes) {
   side.forEach((d, i) => g += vessel(d, 262, 70 + i * 34, .95));
   rice.forEach(d => g += vessel(d, 112, 142, 1));
   soup.forEach(d => g += vessel(d, 236, 142, 1));
-  return `<svg viewBox="0 0 340 186" role="img" aria-label="できあがりのイメージ"><rect width="340" height="186" rx="18" fill="#b8865a"/><rect x="14" y="14" width="312" height="158" rx="12" fill="#c8976a"/>${g}</svg>`;
+  const grain = [30, 58, 96, 128, 160].map(y => `<path d="M14 ${y}q80 -6 160 0t152 0" stroke="#a87548" stroke-opacity=".35" fill="none"/>`).join('');
+  const defs = `<defs><linearGradient id="tr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c99a6b"/><stop offset="1" stop-color="#a9764a"/></linearGradient>
+    <radialGradient id="pl" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ddd5c5"/></radialGradient>
+    <radialGradient id="bl" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#4a7fb0"/><stop offset="1" stop-color="#1f4468"/></radialGradient>
+    <radialGradient id="rc" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ebe6dc"/></radialGradient>
+    <filter id="sh" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#3a2410" flood-opacity=".35"/></filter></defs>`;
+  const hashi = `<g filter="url(#sh)"><rect x="300" y="40" width="8" height="12" rx="3" fill="#6b4a2e"/><path d="M296 18l6 150M306 18l4 150" stroke="#3a2a1c" stroke-width="3.2" stroke-linecap="round"/></g>`;
+  return `<svg viewBox="0 0 340 186" role="img" aria-label="できあがりのイメージ">${defs}<rect width="340" height="186" rx="18" fill="#8a5a34"/><rect x="10" y="10" width="320" height="166" rx="12" fill="url(#tr)"/>${grain}${hashi}${g}</svg>`;
 }
 
 return { dishArt };
