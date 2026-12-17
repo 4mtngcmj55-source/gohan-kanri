@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UXg0wFBYRxR3wIuS1o/9RDdu7pQhsad85Ty5olAtFtc='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://generativelanguage.googleapis.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+YFx9zsaVeC14JkchjTDnUyYgB4MwKMHstE1EBrCF5I='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://generativelanguage.googleapis.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ごはん管理</title>
 <meta name="claude:search" content="家にある食材を記録し、今日の献立と作り方、今日買うものを選ぶ食事管理アプリ。食材・買い物・栄養の記録をタブで切り替えて使う。献立アプリ、冷蔵庫管理、買い物リストのようなもの。">
@@ -21,11 +21,11 @@ h1,h2,h3,p{margin:0}
 h1{font-size:19px;font-weight:900;letter-spacing:.04em}h2{font-size:19px;line-height:1.4;font-weight:900}h3{font-size:15px;line-height:1.45;color:var(--sub);font-weight:700}
 header{background:var(--band);color:var(--on);display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top)) max(18px,calc(50% - 360px)) 10px}
 header span{flex:1;font-size:14px;opacity:.75}
-button,input,select,textarea{font:inherit;color:inherit}
-button{min-height:44px;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:8px 16px;cursor:pointer;font-weight:700}
+button,label.btn,input,select,textarea{font:inherit;color:inherit}
+button,label.btn{min-height:44px;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:8px 16px;cursor:pointer;font-weight:700}
 button:hover{border-color:var(--acc)}
 button:disabled{opacity:.45;cursor:default}
-button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button.pri,label.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
 button.pri:hover{background:var(--acc2)}
 button.ghost{background:none;border:1.5px solid #f4f1e855;color:var(--on);border-radius:22px;padding:4px 16px;min-height:40px}
 button.link{border:0;background:none;color:var(--acc2);text-decoration:underline;padding:8px 4px;min-height:36px;font-weight:500}
@@ -132,6 +132,19 @@ td:last-child{text-align:right}
   .hero{border-radius:0 0 28px 28px}
   #toast{bottom:24px}
 }
+/* できあがりのイラストと作り方 */
+.art{margin:-4px -4px 6px;border-radius:14px;overflow:hidden;background:#efe6d2}
+.art svg{display:block;width:100%;height:auto}
+.art.big{margin:0 0 4px}
+.center{text-align:center;margin-top:0}
+.use{display:flex;flex-wrap:wrap;gap:4px 6px;margin:4px 0 8px;font-size:14px}
+.use span{background:#e6efe6;border-radius:99px;padding:1px 9px;line-height:1.7}
+.use span.s{background:none;color:var(--sub);padding:1px 4px}
+.rcp h3{margin-bottom:2px}
+.steps li.prep{list-style:none;margin-left:-1.2em;color:var(--sub,#5d6b62);font-size:.92em}
+.empty .row{margin-top:8px}
+label.btn{display:inline-flex;align-items:center;justify-content:center;color:var(--ink);font-size:16px}
+label.btn.pri{color:#fff}
 </style>
 </head><body>
 <header><h1>ごはん管理</h1><span id="date"></span><button id="gear" class="ghost">設定</button></header>
@@ -406,6 +419,8 @@ function status(it, today) {
   if (d < 0) return { d, lv: 'over', use: !(it.by !== 'est' || !f || RISKY.has(f.c) || it.id === 'moyashi') };
   return { d, lv: d <= 1 ? 'now' : d <= 3 ? 'soon' : 'ok', use: true };
 }
+// 家にいつもある食材（米など）は、なくならないものとして数える
+const withAlways = (stock, always = []) => { for (const id of always) if (F[id]) stock[id] = 1e9; return stock; };
 function stockOf(pantry, today) {
   const m = {};
   for (const it of pantry) { if (!F[it.id] || !status(it, today).use) continue; m[it.id] = (m[it.id] || 0) + it.g; }
@@ -475,6 +490,9 @@ function blocked(id, set) {
 
 // ---------- 献立 ----------
 const isSeason = f => f.c === '調味料';
+// 少しだけ使う薬味は「あれば」でよい（なくても作れる）
+const AROMA = ['shoga', 'ninniku', 'negi'];
+const optional = x => AROMA.includes(x.id) && x.g <= 15;
 function urgency(pantry, today) {
   const urg = {};
   for (const it of pantry) {
@@ -492,13 +510,15 @@ function cost(dishes, prices = [], today) {
 }
 // opt: {pantry, today, people, limit, effort, conds[], set, log, out[], skip[], meal, prices[]}
 function plan(opt) {
-  const { pantry, today, people = 1, limit = 40, effort = 2, conds = [], set = {}, log = [], out = [], skip = [], meal, prices = [] } = opt;
-  const stock = stockOf(pantry, today), tgt = target(set), gap = gaps(log, tgt, today), urg = urgency(pantry, today);
+  const { pantry, today, people = 1, limit = 40, effort = 2, conds = [], set = {}, log = [], out = [], skip = [], meal, prices = [], always = [], strict = false } = opt;
+  const stock = withAlways(stockOf(pantry, today), always), tgt = target(set), gap = gaps(log, tgt, today), urg = urgency(pantry, today);
   const C = conds.map(c => CONDS[c]).filter(Boolean), want = [...new Set([...C.flatMap(c => c.want), ...gap.low])];
   const recent = {};
   log.forEach(l => { const d = -daysTo(l.d, today); if (d >= 0 && d < 5) (l.dishes || []).forEach(n => recent[n] = Math.max(recent[n] || 0, 5 - d)); });
   const noRaw = C.some(c => c.tags.raw < 0);
-  const pool = RECIPES.filter(r => !r.ing.some(x => blocked(x.id, set)) && r.t <= limit && !(noRaw && r.tag.includes('raw')));
+  // strict のときは、家にある食材だけで作れる料理にしぼってから組み合わせる
+  const can = r => r.ing.every(x => optional(x) || isSeason(F[x.id]) || (stock[x.id] || 0) >= x.g * people * .85);
+  const pool = RECIPES.filter(r => !r.ing.some(x => blocked(x.id, set)) && r.t <= limit && !(noRaw && r.tag.includes('raw')) && (!strict || can(r)));
   // 組み合わせが多いので、材料が家にあるものを先にしぼる
   const pre = r => {
     let s = 0;
@@ -508,14 +528,19 @@ function plan(opt) {
   };
   const top = (role, n) => pool.filter(r => r.role === role).map(r => [pre(r), r]).sort((a, b) => b[0] - a[0]).slice(0, n).map(x => x[1]);
   const riceOk = !blocked('rice', set), sides = [null, ...top('side', 12)], soups = [null, ...top('soup', 6)], bases = [...top('main', 16), ...top('one', 10)];
+  // 家の食材で主菜が作れないときは、副菜を中心にした献立にする
+  if (strict && bases.length < 3) bases.push(...sides.filter(Boolean));
   const ctx = { stock, urg, people, C, want, tgt, effort, recent, out, meal, prices, today }, res = [];
   for (const b of bases) for (const sd of sides) for (const sp of soups) {
+    if (sd === b) continue;
     const dishes = [b, sd, sp].filter(Boolean);
     const time = Math.max(...dishes.map(d => d.t)) + (dishes.length - 1) * 4;   // 同時に進める前提の目安
     if (time > limit) continue;
-    if (b.role === 'main' && riceOk) dishes.unshift(RICE);
+    if (b.role !== 'one' && riceOk) dishes.unshift(RICE);
     const r = score(dishes, time, ctx);
-    if (!skip.includes(r.base)) res.push(r);
+    if (b.role === 'side') r.score -= 12;   // 主菜があるほうを先に
+    // strict のときは、家にない食材を使う献立は出さない
+    if (!skip.includes(r.base) && !(strict && r.missing.length)) res.push(r);
   }
   res.sort((a, b) => b.score - a.score);
   const pick = [];
@@ -526,9 +551,11 @@ function plan(opt) {
 // 在庫と照らし合わせて、使う量・足りない量を出す
 function match(dishes, people, stock, out = []) {
   const need = {}, used = {}, missing = [], noSeason = [];
-  for (const d of dishes) for (const x of d.ing) if (F[x.id]) need[x.id] = (need[x.id] || 0) + x.g * people;
+  const opt = new Set();
+  for (const d of dishes) for (const x of d.ing) if (F[x.id]) { need[x.id] = (need[x.id] || 0) + x.g * people; if (optional(x)) opt.add(x.id); }
   for (const id in need) {
     if (isSeason(F[id])) { if (out.includes(id)) noSeason.push(id); continue; }
+    if (opt.has(id) && !(stock[id] > 0)) continue;
     const h = Math.min(stock[id] || 0, need[id]);
     if (h > 0) used[id] = h;
     if (need[id] - h > need[id] * .15) missing.push({ id, g: need[id] - h });
@@ -568,7 +595,7 @@ function score(dishes, time, c) {
   const cnt = {};
   dishes.forEach(d => d.ing.forEach(x => { if (!isSeason(F[x.id])) cnt[x.id] = (cnt[x.id] || 0) + 1; }));
   Object.values(cnt).forEach(n => s -= (n - 1) * 7);
-  const base = dishes.find(d => d.role === 'main' || d.role === 'one');
+  const base = dishes.find(d => d.role === 'main' || d.role === 'one') || dishes.find(d => d.role !== 'rice');
   return { base: base.id, dishes, time, effort: e, yen, score: s, used, missing, noSeason, nut, urgent: Object.keys(used).filter(id => (c.urg[id] || 0) >= 13) };
 }
 
@@ -619,7 +646,7 @@ const serve = f => SERVE[f.id] || (f.c === '肉' || f.c === '魚' ? 90 : f.c ===
 const GENTLE = ['kinu', 'udon', 'tara', 'daikon', 'sasami', 'egg'], EASY = ['udon', 'kinu', 'egg', 'yogurt', 'mikan', 'banana'];
 
 function shopping(opt) {
-  const { pantry, today, people = 1, conds = [], set = {}, log = [], prices = [], out = [], menu = null, budget = null, staples = STAPLES } = opt;
+  const { pantry, today, people = 1, conds = [], set = {}, log = [], prices = [], out = [], menu = null, budget = null, staples = STAPLES, always = [] } = opt;
   const stock = stockOf(pantry, today), tgt = target(set), gap = gaps(log, tgt, today), month = +today.slice(5, 7), C = conds.map(c => CONDS[c]).filter(Boolean);
   const ref = tgt || { pro: 60, fib: 19, ca: 700, fe: 7, vc: 100 };
   const list = [];
@@ -627,7 +654,7 @@ function shopping(opt) {
   const miss = {}; if (menu) menu.missing.forEach(m => miss[m.id] = m.g);
   const lowFat = C.some(c => c.lowFat), noRaw = C.some(c => c.tags.raw < 0);
   for (const f of FOODS) {
-    if (f.c === '調味料' || blocked(f.id, set)) continue;
+    if (f.c === '調味料' || blocked(f.id, set) || always.includes(f.id)) continue;
     const have = stock[f.id] || 0, line = lowLine(f.id, people), st = staples.includes(f.id), why = [];
     let s = 0, must = false, g = buyAmount(f.id, people);
     if (miss[f.id]) { why.push(['menu', '選んだ献立に足りない']); s += 50; must = true; g = Math.max(miss[f.id], g); }
@@ -668,7 +695,23 @@ function find(q) {
 }
 
 
-return { F, NUT, NUT_JA, NUT_U, AGES, target, ymd, addDays, daysTo, nameOf, estExp, status, stockOf, frac, qty, nutri, CONDS, gaps, blocked, urgency, cost, plan, match, consume, priceOf, buyAmount, STAPLES, lowLine, shopping, find };
+// ---------- 作り方に分量を書きこむ ----------
+// 手順の中で最初に出てくる食材名のあとに（分量）を入れる。手順に名前が出てこない食材は whole に返す
+function stepsWithQty(dish, people = 1, short = (id, g) => qty(id, g)) {
+  const names = [];
+  for (const x of dish.ing) { const f = F[x.id]; if (f) for (const n of [f.n, ...f.al, ...(SHORT[x.id] || [])]) names.push([n, x]); }
+  names.sort((a, b) => b[0].length - a[0].length);
+  const re = new RegExp(names.map(([n]) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g'), done = new Set();
+  const steps = dish.steps.map(st => st.replace(re, w => {
+    const x = names.find(([n]) => n === w)[1];
+    if (done.has(x.id)) return w; done.add(x.id); return `${w}（${short(x.id, x.g * people)}）`;
+  }));
+  return { steps, rest: dish.ing.filter(x => !done.has(x.id)) };
+}
+// 手順でよく使う短い呼び方
+const SHORT = { pork_koma: ['豚肉'], pork_bara: ['豚肉'], pork_loin: ['豚肉'], beef_kiri: ['牛肉'], chicken_momo: ['鶏肉'], chicken_mune: ['鶏肉'], oil: ['油'], dashi: ['だし'], sake_fish: ['さけ'], momen: ['豆腐'], kinu: ['豆腐'], rice: ['米', 'ごはん'], udon: ['うどん'], yakisoba: ['めん', '麺'], tuna: ['ツナ'], tomatokan: ['トマト缶'], corn: ['コーン'], bouillon: ['コンソメ'], wakame: ['わかめ'], starch: ['片栗粉'] };
+
+return { F, NUT, NUT_JA, NUT_U, AGES, target, ymd, addDays, daysTo, nameOf, estExp, status, withAlways, stockOf, frac, qty, nutri, CONDS, gaps, blocked, optional, urgency, cost, plan, match, consume, priceOf, buyAmount, STAPLES, lowLine, shopping, find, stepsWithQty };
 })();
 const M_gemini = (() => {
 // 写真から食材を読み取る（Google の Gemini API。キーは設定でこの端末に保存する）
@@ -701,14 +744,15 @@ async function fail(r) {
 }
 
 // 写真を小さくして JPEG の base64 にする（送る量を減らす。撮影場所などの情報も消える）
-async function shrink(file, max = 1280) {
+async function shrink(file, max = 1024) {
   const bmp = await createImageBitmap(file), k = Math.min(1, max / Math.max(bmp.width, bmp.height));
   const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
   c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height); bmp.close && bmp.close();
-  return c.toDataURL('image/jpeg', .82);
+  return c.toDataURL('image/jpeg', .75);
 }
 
-const TABLE = FOODS.map(f => `${f.id}:${f.n}${f.al.length ? '/' + f.al.join('/') : ''}（1${f.u}≒${f.g}g）`).join('\n');
+// 食材表は短く（送る文字が少ないほど速い）
+const TABLE = FOODS.map(f => `${f.id}:${f.n}${f.g > 1 ? `(1${f.u}${f.g}g)` : ''}`).join(' ');
 const SCHEMA = {
   type: 'OBJECT', required: ['items'],
   properties: { items: { type: 'ARRAY', items: { type: 'OBJECT', required: ['id', 'name', 'grams'], properties: {
@@ -723,18 +767,29 @@ const ASK = {
 // 回数切れのモデルは、その日は後回しにする
 function later(m) { try { const c = JSON.parse(localStorage.getItem('gmodels')); c.m = [...c.m.filter(x => x !== m), m]; localStorage.setItem('gmodels', JSON.stringify(c)); } catch { /* なくてもよい */ } }
 
+// 考える時間を短くする設定（モデルの世代で書き方がちがう。断られたら設定なしで送り直す）
+const think = m => /gemini-2\.5/.test(m) ? { thinkingBudget: 0 } : /gemini-[3-9]/.test(m) ? { thinkingLevel: 'low' } : null;
+let noThink = {};
+try { noThink = JSON.parse(localStorage.getItem('gnothink') || '{}'); } catch { /* なし */ }
+
 // kind: 'fridge' | 'receipt'、images: data URL の配列。返す: [{id, name, grams, yen}]
 async function read(key, kind, images) {
-  const body = JSON.stringify({
-    contents: [{ parts: [...images.map(u => ({ inline_data: { mime_type: 'image/jpeg', data: u.split(',')[1] } })), { text: `${ASK[kind]}\n\n食材表（id:名前/別名（1単位の目安））\n${TABLE}` }] }],
-    generationConfig: { temperature: .1, responseMimeType: 'application/json', responseSchema: SCHEMA }
+  const make = tc => JSON.stringify({
+    contents: [{ parts: [...images.map(u => ({ inline_data: { mime_type: 'image/jpeg', data: u.split(',')[1] } })), { text: `${ASK[kind]}\n食材表 ${TABLE}` }] }],
+    generationConfig: { temperature: .1, maxOutputTokens: 4096, responseMimeType: 'application/json', responseSchema: SCHEMA, ...(tc ? { thinkingConfig: tc } : {}) }
   });
   const tried = [];
-  for (const m of await models(key)) {
+  let list = await models(key);
+  // レシートは文字を読むだけなので、速い Lite を先に使う
+  if (kind === 'receipt') list = [...list.filter(m => /lite/.test(m)), ...list.filter(m => !/lite/.test(m))];
+  for (const m of list) {
     const name = m.replace('models/', '');
-    let r;
-    try { r = await fetch(`${BASE}/${m}:generateContent`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key }, body, signal: AbortSignal.timeout(45000) }); }
-    catch (e) { tried.push(`${name}：${e.name === 'TimeoutError' ? '45秒で返事なし' : '通信できない'}`); continue; }
+    const post = tc => fetch(`${BASE}/${m}:generateContent`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key }, body: make(tc), signal: AbortSignal.timeout(45000) });
+    let r, tc = noThink[m] ? null : think(m);
+    try {
+      r = await post(tc);
+      if (r.status === 400 && tc) { noThink[m] = 1; try { localStorage.setItem('gnothink', JSON.stringify(noThink)); } catch { /* なし */ } r = await post(null); }
+    } catch (e) { tried.push(`${name}：${e.name === 'TimeoutError' ? '45秒で返事なし' : '通信できない'}`); continue; }
     if (!r.ok) { const e = await fail(r); if (e.key) throw e; tried.push(`${name}：${e.busy ? '回数切れ' : e.message.replace('読み取れませんでした', '')}`); if (r.status === 404) localStorage.removeItem('gmodels'); else if (e.busy) later(m); continue; }
     const j = await r.json(), text = (j.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('');
     let out; try { out = JSON.parse(text.replace(/^```(?:json)?|```$/g, '').trim()); } catch { tried.push(`${name}：返事の形がちがう（${j.candidates?.[0]?.finishReason || j.promptFeedback?.blockReason || '?'}）`); continue; }
@@ -749,19 +804,87 @@ async function read(key, kind, images) {
 
 return { shrink, read };
 })();
+const M_art = (() => {
+// できあがりのイメージ（材料の色から描くイラスト。写真ではない）
+const { F } = M_logic;
+
+const COL = {
+  cabbage: '#a8d08d', negi: '#dfe9c8', lettuce: '#9ccc65', jagaimo: '#e9cf8f', tamanegi: '#efdcae', kyuri: '#5f9f45', tomato: '#e0442f', ninjin: '#f08a24',
+  hakusai: '#e6efcf', daikon: '#f4efe0', horenso: '#2f7a3a', komatsuna: '#3b8a3e', broccoli: '#3e8e41', nasu: '#5b3a6b', piman: '#2e8b2e', moyashi: '#f3ecd6',
+  kabocha: '#f0a02a', gobo: '#8a6a4a', renkon: '#e8dcc0', nira: '#3f7f3a', shungiku: '#4d8a3c', mizuna: '#79b85a', kabu: '#f6f2e6', satsumaimo: '#e8b24a',
+  satoimo: '#e6dccb', nagaimo: '#f2ecdf', shiitake: '#8c6239', shimeji: '#c9b48f', enoki: '#f1ead6', maitake: '#7a5a3a', eringi: '#e2d3b3', kimchi: '#d9472f',
+  pork_koma: '#d7a184', pork_loin: '#d7a184', pork_bara: '#e2b49a', pork_hiki: '#b9876a', beef_kiri: '#8a4a32', chicken_momo: '#dba76f', chicken_mune: '#e8c49a',
+  sasami: '#efd3b0', chicken_hiki: '#d9b48c', bacon: '#c9604a', ham: '#f0a3a0', wiener: '#c46a46', sake_fish: '#f08a6a', saba: '#9aa0a8', buri: '#d9a58a',
+  tara: '#f5efe6', aji: '#b7bcc2', maguro: '#b8323a', ebi: '#f07a52', asari: '#c8b89a', tuna: '#e0c9a0', sabakan: '#b9a58e', tomatokan: '#d0392a', corn: '#f6cf3a',
+  wakame: '#2f5a3a', shirasu: '#f4ecdc', chikuwa: '#e3b25e', egg: '#f6cf3c', momen: '#fbf5e6', kinu: '#fdf9ef', aburaage: '#e2a54e', atsuage: '#d99a4a',
+  natto: '#a8762e', cheese: '#f6d65a', udon: '#f6f0dd', yakisoba: '#e8c77a', pasta: '#f0d690', bread: '#e6b46a', rice: '#ffffff'
+};
+const CAT = { 野菜: '#7cb35a', いも: '#e3c38a', きのこ: '#b8956a', 肉: '#c98f6a', 魚: '#d9a07a', '缶詰・乾物': '#c9a77a', '卵・乳・大豆': '#f3e3b5', 果物: '#e8604a', 主食: '#f3ead2' };
+const color = id => COL[id] || (F[id] && CAT[F[id].c]) || '#d8c8a0';
+const SOUP = { miso: '#c99556', bouillon: '#e9c46a', tomatokan: '#d0492f', shoyu: '#b07a45' };
+
+// 名前から決まる乱数（同じ料理はいつも同じ絵になる）
+function rnd(seed) { let h = 2166136261; for (const c of seed) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909)) >>> 0) / 4294967296; }
+
+function toppings(d, cx, cy, rx, ry, R, n = 14) {
+  const ing = d.ing.filter(x => F[x.id] && F[x.id].c !== '調味料' && x.id !== 'rice').sort((a, b) => b.g - a.g);
+  if (!ing.length) return '';
+  const total = ing.reduce((a, x) => a + x.g, 0); let out = '';
+  for (const x of ing) {
+    const k = Math.max(2, Math.round(n * x.g / total)), c = color(x.id);
+    for (let i = 0; i < k; i++) {
+      const a = R() * Math.PI * 2, r = Math.sqrt(R()) * .78, px = cx + Math.cos(a) * rx * r, py = cy + Math.sin(a) * ry * r;
+      const w = 7 + R() * 9, h = 4 + R() * 6, rot = Math.round(R() * 180);
+      out += `<ellipse cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" rx="${w.toFixed(1)}" ry="${h.toFixed(1)}" fill="${c}" stroke="#0000001a" transform="rotate(${rot} ${px.toFixed(1)} ${py.toFixed(1)})"/>`;
+    }
+  }
+  return out;
+}
+function vessel(d, x, y, s) {
+  const R = rnd(d.n), role = d.role;
+  if (role === 'rice') return `<g><path d="M${x - 30 * s} ${y}a${30 * s} ${24 * s} 0 0 0 ${60 * s} 0z" fill="#3b4a5a"/><ellipse cx="${x}" cy="${y}" rx="${30 * s}" ry="${8 * s}" fill="#2c3946"/><ellipse cx="${x}" cy="${y - 4 * s}" rx="${27 * s}" ry="${12 * s}" fill="#fff"/><ellipse cx="${x - 6 * s}" cy="${y - 8 * s}" rx="${8 * s}" ry="${3 * s}" fill="#f3f3f3"/></g>`;
+  if (role === 'soup') {
+    const base = Object.keys(SOUP).find(id => d.ing.some(i => i.id === id)), broth = base ? SOUP[base] : '#efe2c0';
+    return `<g><path d="M${x - 34 * s} ${y}a${34 * s} ${28 * s} 0 0 0 ${68 * s} 0z" fill="#7a2e22"/><ellipse cx="${x}" cy="${y}" rx="${34 * s}" ry="${9 * s}" fill="#5e2219"/><ellipse cx="${x}" cy="${y}" rx="${30 * s}" ry="${7 * s}" fill="${broth}"/>${toppings(d, x, y, 24 * s, 5 * s, R, 8)}</g>`;
+  }
+  if (role === 'one') {
+    const noodle = d.ing.find(i => ['udon', 'yakisoba', 'pasta'].includes(i.id)), base = noodle ? color(noodle.id) : '#ffffff';
+    return `<g><path d="M${x - 52 * s} ${y}a${52 * s} ${40 * s} 0 0 0 ${104 * s} 0z" fill="#1f2b38"/><ellipse cx="${x}" cy="${y}" rx="${52 * s}" ry="${14 * s}" fill="#141d26"/><ellipse cx="${x}" cy="${y - 2 * s}" rx="${47 * s}" ry="${11 * s}" fill="${base}"/>${toppings(d, x, y - 3 * s, 38 * s, 8 * s, R, 16)}</g>`;
+  }
+  const big = role === 'main', rx = (big ? 62 : 36) * s, ry = rx * .38;
+  return `<g><ellipse cx="${x}" cy="${y + 4 * s}" rx="${rx}" ry="${ry}" fill="#00000022"/><ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${big ? '#f7f4ee' : '#2f5d8a'}"/><ellipse cx="${x}" cy="${y}" rx="${rx * .78}" ry="${ry * .74}" fill="${big ? '#ece6da' : '#3d6f9e'}"/>${toppings(d, x, y - 2 * s, rx * .62, ry * .5, R, big ? 18 : 9)}</g>`;
+}
+
+// 献立（料理の配列）を、お盆の上に並べた絵にする
+function dishArt(dishes) {
+  const main = dishes.filter(d => d.role === 'main' || d.role === 'one'), side = dishes.filter(d => d.role === 'side'), soup = dishes.filter(d => d.role === 'soup'), rice = dishes.filter(d => d.role === 'rice');
+  let g = '';
+  // 主菜がないときは、副菜を主菜の場所に置く
+  const top = main[0] ? [main[0]] : side.splice(0, 1);
+  top.forEach(d => g += vessel(d, 135, 76, d.role === 'one' ? 1.05 : d.role === 'main' ? 1.15 : 1.5));
+  side.forEach((d, i) => g += vessel(d, 262, 70 + i * 34, .95));
+  rice.forEach(d => g += vessel(d, 112, 142, 1));
+  soup.forEach(d => g += vessel(d, 236, 142, 1));
+  return `<svg viewBox="0 0 340 186" role="img" aria-label="できあがりのイメージ"><rect width="340" height="186" rx="18" fill="#b8865a"/><rect x="14" y="14" width="312" height="158" rx="12" fill="#c8976a"/>${g}</svg>`;
+}
+
+return { dishArt };
+})();
 const M_app = (() => {
 const { FOODS, PRICE_DATE } = M_data;
 const L = M_logic;
 const G = M_gemini;
+const { dishArt } = M_art;
 const { F } = L;
 
 // ---------- 保存（この端末のブラウザの中だけ） ----------
 const KEY = 'gohan.v1', $ = id => document.getElementById(id);
-const INIT = { pantry: [], log: [], prices: [], out: [], shop: {}, hide: {}, menu: null, staples: L.STAPLES, people: 1, budget: '', set: { allergy: [], ng: [] } };
+const INIT = { pantry: [], log: [], prices: [], out: [], shop: {}, hide: {}, menu: null, staples: L.STAPLES, always: ['rice'], people: 1, budget: '', set: { allergy: [], ng: [] } };
 const get = k => { try { return localStorage.getItem(k); } catch { return null; } };
 let S = structuredClone(INIT);
 try { const v = JSON.parse(get(KEY)); if (v) S = { ...S, ...v, set: { ...S.set, ...v.set } }; } catch { /* こわれた記録は使わない */ }
 for (const k of ['agreed', 'week', 'conds', 'condDay', 'limit', 'effort']) delete S[k];
+if (!Array.isArray(S.always)) S.always = ['rice'];
 S.conds = []; S.set = { allergy: S.set.allergy || [], ng: S.set.ng || [] };   // 前の版の項目は使わない
 try { localStorage.removeItem('ckey'); } catch { /* 前の版のAPIキーは使わないので消す */ }
 let saveFailed = false;
@@ -821,30 +944,35 @@ const EASY = { limit: 30, effort: 1 };
 const meta = p => `${p.time}分・1人分 約${p.yen}円${p.effort > 1 ? '' : '・かんたん'}`;
 function drawPlans() {
   const box = $('plans'); if (!box) return;
-  const r = L.plan({ pantry: S.pantry, today: today(), people: S.people, ...EASY, conds: S.conds, set: S.set, log: S.log, out: S.out, prices: S.prices, skip, meal });
+  const r = L.plan({ pantry: S.pantry, today: today(), people: S.people, ...EASY, conds: S.conds, set: S.set, log: S.log, out: S.out, prices: S.prices, skip, meal, always: S.always, strict: true });
   plans = r.plans;
   const names = p => p.dishes.filter(d => d.role !== 'rice').map(d => esc(d.n));
   const [best, ...rest] = plans;
   box.innerHTML = best ? `<section class="card plan best">
+      <div class="art">${dishArt(best.dishes)}</div>
       <p class="kicker">${{ asa: '今朝', hiru: '今日のお昼', yoru: '今夜' }[meal]}はこれ</p>
       <ul class="dish">${names(best).map(n => `<li>${n}</li>`).join('')}${best.dishes.some(d => d.role === 'rice') ? '<li class="rice">ごはん</li>' : ''}</ul>
       <p class="meta">${meta(best)}</p>
-      ${best.missing.length ? `<p class="sub">買い足し：${best.missing.map(x => esc(F[x.id].n)).join('、')}</p>` : ''}
       <button class="pri" data-cook="0">作り方を見る</button></section>
     ${rest.length ? `<section class="card"><h3>ほかの案</h3><ul class="list">${rest.map((p, i) => `<li><button class="tap" data-cook="${i + 1}"><span class="body"><b>${names(p).join('、')}</b><br><span class="sub">${meta(p)}</span></span><span class="chev"></span></button></li>`).join('')}</ul></section>` : ''}
     <button id="other" class="wide">別の案を出す</button>`
-    : '<p class="card">合う献立がありません。設定の「苦手・食べない食材」を確かめてください。</p>';
+    : `<section class="card empty"><h3>家の食材で作れる献立がありません</h3><p class="sub">${S.pantry.length ? '食材が足りないようです。冷蔵庫やレシートを撮って食材を入れてください。' : 'まず冷蔵庫かレシートを撮って、家の食材を入れてください。'}</p><div class="row"><button data-photo="fridge">冷蔵庫を撮る</button><button data-photo="receipt">レシートを撮る</button></div></section>`;
   bindBulk();
   box.querySelectorAll('[data-cook]').forEach(b => b.onclick = () => cook(plans[b.dataset.cook]));
   if ($('other')) $('other').onclick = () => { skip.push(...r.plans.map(p => p.base)); drawPlans(); if (!plans.length) { skip = []; drawPlans(); toast('最初の案に戻りました'); } };
 }
+// 分量は短く：「120g（約2/3個）」→「約2/3個」
+const short = (id, g) => { const t = L.qty(id, g), m = t.match(/（(約[^）]+)）/); return m ? m[1] : t; };
+const nm = x => F[x.id] ? F[x.id].n : x.n;
 function cook(p) {
-  dialog(`<h2>${esc(p.dishes.filter(d => d.role !== 'rice').map(d => d.n).join('、'))}</h2><p class="meta">${meta(p)}</p>
-    ${p.missing.length ? `<div class="note warn row"><span class="grow">買い足し：${p.missing.map(x => `${esc(F[x.id].n)} ${esc(L.qty(x.id, x.g))}`).join('、')}</span><button class="link" id="need">買い物へ</button></div>` : ''}
-    ${p.dishes.map(d => `<section><h3>${esc(d.n)}</h3><table>${d.ing.map(x => `<tr><td>${esc(F[x.id] ? F[x.id].n : x.n)}</td><td>${esc(L.qty(x.id, x.g * S.people))}</td></tr>`).join('')}</table><ol class="steps">${d.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol></section>`).join('')}
-    <p class="sub">材料は${S.people}人分（水の量は1人分）。肉・魚・卵は中まで火を通してください。</p>
-        <div class="foot"><button data-x>閉じる</button><button class="pri" id="ate">作った（食材を減らす）</button></div>`, el => {
-    if (el.querySelector('#need')) el.querySelector('#need').onclick = () => { $('dlg').close(); S.menu = { n: p.dishes.filter(d => d.role !== 'rice').map(d => d.n).join('、'), missing: p.missing, d: today() }; save(); go('shop'); };
+  const title = p.dishes.filter(d => d.role !== 'rice').map(d => d.n).join('、');
+  dialog(`<div class="art big">${dishArt(p.dishes)}</div><p class="sub center">できあがりのイメージ（イラスト）</p>
+    <h2>${esc(title)}</h2><p class="meta">${meta(p)}${S.people > 1 ? `（材料は${S.people}人分）` : ''}</p>
+    ${p.dishes.map(d => { const r = L.stepsWithQty(d, S.people, short); return `<section class="rcp"><h3>${esc(d.n)}</h3>
+      ${d.role === 'rice' ? '' : `<p class="use">${d.ing.map(x => `<span${F[x.id] && F[x.id].c === '調味料' ? ' class="s"' : ''}>${esc(nm(x))}${L.optional(x) ? '（あれば）' : ''}</span>`).join('')}</p>`}
+      ${d.steps.length ? `<ol class="steps">${r.rest.length ? `<li class="prep">用意：${esc(r.rest.map(x => `${nm(x)} ${short(x.id, x.g * S.people)}`).join('、'))}</li>` : ''}${r.steps.map(t => `<li>${esc(t)}</li>`).join('')}</ol>` : ''}</section>`; }).join('')}
+    <p class="sub">肉・魚・卵は中まで火を通してください。</p>
+    <div class="foot"><button data-x>閉じる</button><button class="pri" id="ate">作った（食材を減らす）</button></div>`, el => {
     el.querySelector('#ate').onclick = () => {
       $('dlg').close();
       change('記録して、使った食材を減らしました', () => {
@@ -910,18 +1038,23 @@ function bulk(pre = {}, note = '', seas = [], o = {}) {
 const gkey = () => get('gkey') || '';
 let shots = [], kind = 'fridge', job = 0;
 const KIND = { fridge: '冷蔵庫の写真', receipt: 'レシートの写真' };
-function photo(k) { kind = k; shots = []; if (!gkey()) return keyDlg(() => $('file').click()); $('file').click(); }
-$('file').onchange = async e => {
+function photo(k) { kind = k; shots = []; if (!gkey()) return keyDlg(pickDlg); $('file').click(); }
+// 画面の中（ダイアログ）からも押せるように、写真をえらぶ欄はダイアログの中に置く
+function pickDlg() { dialog(`<h2>${KIND[kind]}</h2><p class="sub">撮るか、写真をえらんでください。</p><div class="foot"><button data-x>やめる</button><label class="btn pri">写真をえらぶ<input type="file" accept="image/*" multiple hidden data-add></label></div>`, bindAdd); }
+function bindAdd(el) { el.querySelectorAll('[data-add]').forEach(i => i.onchange = addFiles); }
+async function addFiles(e) {
   const fs = [...e.target.files]; e.target.value = '';
-  for (const f of fs.slice(0, 4 - shots.length)) try { shots.push(await G.shrink(f)); } catch { toast('この写真は読みこめませんでした'); }
+  // レシートは細かい文字があるので大きめ、冷蔵庫は小さくして速く送る
+  for (const f of fs.slice(0, 4 - shots.length)) try { shots.push(await G.shrink(f, kind === 'receipt' ? 1600 : 1024)); } catch { toast('この写真は読みこめませんでした'); }
   if (shots.length) shotDlg();
-};
+}
+$('file').onchange = addFiles;
 function shotDlg() {
   dialog(`<h2>${KIND[kind]}</h2><div class="shots">${shots.map((u, i) => `<img src="${u}" alt="写真${i + 1}">`).join('')}</div>
-    <div class="row">${shots.length < 4 ? '<button id="more">写真を足す</button>' : ''}<button class="link" id="clr">撮り直す</button></div>
+    <div class="row">${shots.length < 4 ? '<label class="btn">写真を足す<input type="file" accept="image/*" multiple hidden data-add></label>' : ''}<button class="link" id="clr">撮り直す</button></div>
     <div class="foot"><button data-x>やめる</button><button class="pri" id="go">読み取る</button></div>`, el => {
-    if (el.querySelector('#more')) el.querySelector('#more').onclick = () => $('file').click();
-    el.querySelector('#clr').onclick = () => { shots = []; $('dlg').close(); $('file').click(); };
+    bindAdd(el);
+    el.querySelector('#clr').onclick = () => { shots = []; pickDlg(); };
     el.querySelector('#go').onclick = readShots;
   });
 }
@@ -1009,7 +1142,7 @@ function drawShop(m) {
   if (S.menu && S.menu.d !== today()) S.menu = null;
   if (S.hide.d !== today()) S.hide = { d: today(), ids: [] };
   if (S.shop.d !== today()) S.shop = { d: today(), ids: [], extra: [] };
-  const r = L.shopping({ pantry: S.pantry, today: today(), people: S.people, conds: S.conds, set: S.set, log: S.log, prices: S.prices, out: S.out, menu: S.menu, budget: +S.budget || null, staples: S.staples });
+  const r = L.shopping({ pantry: S.pantry, today: today(), people: S.people, conds: S.conds, set: S.set, log: S.log, prices: S.prices, out: S.out, menu: S.menu, budget: +S.budget || null, staples: S.staples, always: S.always });
   r.items = r.items.filter(x => !S.hide.ids.includes(x.id));
   for (const id of S.shop.extra) if (F[id] && !r.items.some(x => x.id === id)) { const p = L.priceOf(id, S.prices, today()), g = L.buyAmount(id, S.people); r.items.push({ id, g, must: false, why: [['menu', '自分で追加']], price: p, yen: p.y == null ? null : Math.round(p.y * g / 100) }); }
   const sum = r.items.reduce((a, x) => a + (x.yen || 0), 0), unk = r.items.filter(x => x.yen == null).length, b = +S.budget || 0;
@@ -1061,9 +1194,9 @@ function settings() {
   const foods = FOODS.filter(f => f.c !== '調味料').map(f => [f.id, f.n]);
   dialog(`<h2>設定</h2>
     <section class="edit"><h3>写真の読み取り（Gemini API キー）</h3><p class="sub">${gkey() ? '入れてあります' : 'まだ入っていません'}</p><div class="row"><button id="gk">${gkey() ? 'キーを入れ直す' : 'キーを入れる'}</button>${gkey() ? '<button class="link danger" id="gd">キーを消す</button>' : ''}</div></section>
+    <section class="edit"><h3>家にいつもある食材</h3><p class="sub">米など。献立に使えるものとして数え、買い物リストには出しません。</p>${chips('always', foods, S.always)}</section>
     <section class="edit"><h3>アレルギー</h3>${chips('allergy', ALL.map(a => [a, a]), s.allergy)}<p class="sub">加工品は原材料の表示を確かめてください。</p></section>
     <details class="edit"><summary>苦手・食べない食材（${s.ng.length}）</summary>${chips('ng', foods, s.ng)}</details>
-    <details class="edit"><summary>いつも切らしたくない食材（${S.staples.length}）</summary>${chips('staples', foods, S.staples)}</details>
     <section class="edit"><h3>記録の保存</h3><p class="sub">記録はこの端末の中だけにあります。機種変更のときに使ってください。</p><div class="row"><button id="exp">ファイルに書き出す</button><button id="cp">文字でコピー</button><button id="imp">戻す</button><button class="danger" id="wipe">記録を全部消す</button></div></section>
     <div class="foot"><button data-x>やめる</button><button class="pri" id="ok">保存する</button></div>`, el => {
     const q = x => el.querySelector(x), sel = g => [...el.querySelectorAll(`[data-g="${g}"] [aria-pressed=true]`)].map(b => b.dataset.v);
@@ -1072,10 +1205,10 @@ function settings() {
     if (q('#gd')) q('#gd').onclick = () => { try { localStorage.removeItem('gkey'); localStorage.removeItem('gmodels'); } catch { /* なし */ } settings(); toast('キーを消しました'); };
     q('#exp').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S)], { type: 'application/json' })); a.download = `ごはん管理_${today()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); };
     q('#cp').onclick = () => navigator.clipboard.writeText(JSON.stringify(S)).then(() => toast('コピーしました。メモなどに貼って保管してください'), () => toast('コピーできませんでした'));
-    q('#imp').onclick = () => dialog(`<h2>記録を戻す</h2><p class="sub">いまの記録は、戻した内容に置きかわります。</p><button id="pf">書き出したファイルをえらぶ</button><label>またはコピーした文字を貼る<textarea id="tx" rows="5" style="width:100%;font:inherit;border:1px solid #aebbb2;border-radius:10px;padding:8px"></textarea></label><div class="foot"><button data-x>やめる</button><button class="pri" id="tg">貼った文字から戻す</button></div>`, e => { e.querySelector('#pf').onclick = () => $('restore').click(); e.querySelector('#tg').onclick = () => restore(e.querySelector('#tx').value); });
+    q('#imp').onclick = () => dialog(`<h2>記録を戻す</h2><p class="sub">いまの記録は、戻した内容に置きかわります。</p><label class="btn">書き出したファイルをえらぶ<input type="file" accept="application/json,.json,.txt" hidden id="pf"></label><label>またはコピーした文字を貼る<textarea id="tx" rows="5" style="width:100%;font:inherit;border:1px solid #aebbb2;border-radius:10px;padding:8px"></textarea></label><div class="foot"><button data-x>やめる</button><button class="pri" id="tg">貼った文字から戻す</button></div>`, e => { e.querySelector('#pf').onchange = async ev => { const f = ev.target.files[0]; if (f) restore(await f.text()); }; e.querySelector('#tg').onclick = () => restore(e.querySelector('#tx').value); });
     q('#wipe').onclick = () => dialog('<h2>記録を全部消しますか？</h2><p>食材、値段、設定が消えます。</p><div class="foot"><button data-x>やめる</button><button class="danger" id="y">全部消す</button></div>', e => e.querySelector('#y').onclick = () => { $('dlg').close(); change('全部消しました', () => S = structuredClone(INIT)); });
     q('#ok').onclick = () => {
-      S.set = { allergy: sel('allergy'), ng: sel('ng') }; S.staples = sel('staples');
+      S.set = { allergy: sel('allergy'), ng: sel('ng') }; S.always = sel('always');
       S.menu = null; skip = []; save(); $('dlg').close(); draw(); toast('保存しました');
     };
   });
@@ -1089,7 +1222,7 @@ function restore(text) {
     safe.pantry = v.pantry.filter(x => x && x.g > 0).map(x => ({ k: uid(), id: F[x.id] ? x.id : 'other', n: String(x.n || 'その他').slice(0, 30), g: +x.g, exp: day(x.exp) ? x.exp : null, by: ['label', 'user', 'est'].includes(x.by) ? x.by : null, frozen: !!x.frozen, d: day(x.d) ? x.d : today() }));
     safe.log = (Array.isArray(v.log) ? v.log : []).filter(l => l && day(l.d) && l.nut).map(l => ({ k: uid(), d: l.d, t: l.t === 'meal' ? 'meal' : 'extra', meal: ['asa', 'hiru', 'yoru'].includes(l.meal) ? l.meal : undefined, n: String(l.n).slice(0, 200), dishes: str(l.dishes), nut: Object.fromEntries([...L.NUT, 'veg'].map(k => [k, +l.nut[k] || 0])) }));
     safe.prices = (Array.isArray(v.prices) ? v.prices : []).filter(p => p && F[p.id] && p.per100 > 0 && day(p.d)).map(p => ({ k: uid(), id: p.id, per100: +p.per100, d: p.d }));
-    safe.out = str(v.out).filter(i => F[i]); if (Array.isArray(v.staples)) safe.staples = str(v.staples).filter(i => F[i]);
+    safe.out = str(v.out).filter(i => F[i]); if (Array.isArray(v.staples)) safe.staples = str(v.staples).filter(i => F[i]); if (Array.isArray(v.always)) safe.always = str(v.always).filter(i => F[i]);
     for (const k of ['people', 'limit', 'effort']) if (+v[k] > 0) safe[k] = +v[k];
     safe.budget = +v.budget > 0 ? String(+v.budget) : '';
     safe.set = { allergy: str(v.set.allergy).filter(a => ALL.includes(a)), ng: str(v.set.ng).filter(i => F[i]) };

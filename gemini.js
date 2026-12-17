@@ -28,14 +28,15 @@ async function fail(r) {
 }
 
 // 写真を小さくして JPEG の base64 にする（送る量を減らす。撮影場所などの情報も消える）
-export async function shrink(file, max = 1280) {
+export async function shrink(file, max = 1024) {
   const bmp = await createImageBitmap(file), k = Math.min(1, max / Math.max(bmp.width, bmp.height));
   const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
   c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height); bmp.close && bmp.close();
-  return c.toDataURL('image/jpeg', .82);
+  return c.toDataURL('image/jpeg', .75);
 }
 
-const TABLE = FOODS.map(f => `${f.id}:${f.n}${f.al.length ? '/' + f.al.join('/') : ''}（1${f.u}≒${f.g}g）`).join('\n');
+// 食材表は短く（送る文字が少ないほど速い）
+const TABLE = FOODS.map(f => `${f.id}:${f.n}${f.g > 1 ? `(1${f.u}${f.g}g)` : ''}`).join(' ');
 const SCHEMA = {
   type: 'OBJECT', required: ['items'],
   properties: { items: { type: 'ARRAY', items: { type: 'OBJECT', required: ['id', 'name', 'grams'], properties: {
@@ -50,18 +51,29 @@ const ASK = {
 // 回数切れのモデルは、その日は後回しにする
 function later(m) { try { const c = JSON.parse(localStorage.getItem('gmodels')); c.m = [...c.m.filter(x => x !== m), m]; localStorage.setItem('gmodels', JSON.stringify(c)); } catch { /* なくてもよい */ } }
 
+// 考える時間を短くする設定（モデルの世代で書き方がちがう。断られたら設定なしで送り直す）
+const think = m => /gemini-2\.5/.test(m) ? { thinkingBudget: 0 } : /gemini-[3-9]/.test(m) ? { thinkingLevel: 'low' } : null;
+let noThink = {};
+try { noThink = JSON.parse(localStorage.getItem('gnothink') || '{}'); } catch { /* なし */ }
+
 // kind: 'fridge' | 'receipt'、images: data URL の配列。返す: [{id, name, grams, yen}]
 export async function read(key, kind, images) {
-  const body = JSON.stringify({
-    contents: [{ parts: [...images.map(u => ({ inline_data: { mime_type: 'image/jpeg', data: u.split(',')[1] } })), { text: `${ASK[kind]}\n\n食材表（id:名前/別名（1単位の目安））\n${TABLE}` }] }],
-    generationConfig: { temperature: .1, responseMimeType: 'application/json', responseSchema: SCHEMA }
+  const make = tc => JSON.stringify({
+    contents: [{ parts: [...images.map(u => ({ inline_data: { mime_type: 'image/jpeg', data: u.split(',')[1] } })), { text: `${ASK[kind]}\n食材表 ${TABLE}` }] }],
+    generationConfig: { temperature: .1, maxOutputTokens: 4096, responseMimeType: 'application/json', responseSchema: SCHEMA, ...(tc ? { thinkingConfig: tc } : {}) }
   });
   const tried = [];
-  for (const m of await models(key)) {
+  let list = await models(key);
+  // レシートは文字を読むだけなので、速い Lite を先に使う
+  if (kind === 'receipt') list = [...list.filter(m => /lite/.test(m)), ...list.filter(m => !/lite/.test(m))];
+  for (const m of list) {
     const name = m.replace('models/', '');
-    let r;
-    try { r = await fetch(`${BASE}/${m}:generateContent`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key }, body, signal: AbortSignal.timeout(45000) }); }
-    catch (e) { tried.push(`${name}：${e.name === 'TimeoutError' ? '45秒で返事なし' : '通信できない'}`); continue; }
+    const post = tc => fetch(`${BASE}/${m}:generateContent`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key }, body: make(tc), signal: AbortSignal.timeout(45000) });
+    let r, tc = noThink[m] ? null : think(m);
+    try {
+      r = await post(tc);
+      if (r.status === 400 && tc) { noThink[m] = 1; try { localStorage.setItem('gnothink', JSON.stringify(noThink)); } catch { /* なし */ } r = await post(null); }
+    } catch (e) { tried.push(`${name}：${e.name === 'TimeoutError' ? '45秒で返事なし' : '通信できない'}`); continue; }
     if (!r.ok) { const e = await fail(r); if (e.key) throw e; tried.push(`${name}：${e.busy ? '回数切れ' : e.message.replace('読み取れませんでした', '')}`); if (r.status === 404) localStorage.removeItem('gmodels'); else if (e.busy) later(m); continue; }
     const j = await r.json(), text = (j.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('');
     let out; try { out = JSON.parse(text.replace(/^```(?:json)?|```$/g, '').trim()); } catch { tried.push(`${name}：返事の形がちがう（${j.candidates?.[0]?.finishReason || j.promptFeedback?.blockReason || '?'}）`); continue; }

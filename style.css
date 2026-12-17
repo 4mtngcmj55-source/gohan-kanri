@@ -7,11 +7,11 @@ h1,h2,h3,p{margin:0}
 h1{font-size:19px;font-weight:900;letter-spacing:.04em}h2{font-size:19px;line-height:1.4;font-weight:900}h3{font-size:15px;line-height:1.45;color:var(--sub);font-weight:700}
 header{background:var(--band);color:var(--on);display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top)) max(18px,calc(50% - 360px)) 10px}
 header span{flex:1;font-size:14px;opacity:.75}
-button,input,select,textarea{font:inherit;color:inherit}
-button{min-height:44px;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:8px 16px;cursor:pointer;font-weight:700}
+button,label.btn,input,select,textarea{font:inherit;color:inherit}
+button,label.btn{min-height:44px;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:8px 16px;cursor:pointer;font-weight:700}
 button:hover{border-color:var(--acc)}
 button:disabled{opacity:.45;cursor:default}
-button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button.pri,label.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
 button.pri:hover{background:var(--acc2)}
 button.ghost{background:none;border:1.5px solid #f4f1e855;color:var(--on);border-radius:22px;padding:4px 16px;min-height:40px}
 button.link{border:0;background:none;color:var(--acc2);text-decoration:underline;padding:8px 4px;min-height:36px;font-weight:500}
@@ -118,3 +118,16 @@ td:last-child{text-align:right}
   .hero{border-radius:0 0 28px 28px}
   #toast{bottom:24px}
 }
+/* できあがりのイラストと作り方 */
+.art{margin:-4px -4px 6px;border-radius:14px;overflow:hidden;background:#efe6d2}
+.art svg{display:block;width:100%;height:auto}
+.art.big{margin:0 0 4px}
+.center{text-align:center;margin-top:0}
+.use{display:flex;flex-wrap:wrap;gap:4px 6px;margin:4px 0 8px;font-size:14px}
+.use span{background:#e6efe6;border-radius:99px;padding:1px 9px;line-height:1.7}
+.use span.s{background:none;color:var(--sub);padding:1px 4px}
+.rcp h3{margin-bottom:2px}
+.steps li.prep{list-style:none;margin-left:-1.2em;color:var(--sub,#5d6b62);font-size:.92em}
+.empty .row{margin-top:8px}
+label.btn{display:inline-flex;align-items:center;justify-content:center;color:var(--ink);font-size:16px}
+label.btn.pri{color:#fff}

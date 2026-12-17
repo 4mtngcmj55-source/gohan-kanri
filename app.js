@@ -1,15 +1,17 @@
 import { FOODS, PRICE_DATE } from './data.js';
 import * as L from './logic.js';
 import * as G from './gemini.js';
+import { dishArt } from './art.js';
 const { F } = L;
 
 // ---------- 保存（この端末のブラウザの中だけ） ----------
 const KEY = 'gohan.v1', $ = id => document.getElementById(id);
-const INIT = { pantry: [], log: [], prices: [], out: [], shop: {}, hide: {}, menu: null, staples: L.STAPLES, people: 1, budget: '', set: { allergy: [], ng: [] } };
+const INIT = { pantry: [], log: [], prices: [], out: [], shop: {}, hide: {}, menu: null, staples: L.STAPLES, always: ['rice'], people: 1, budget: '', set: { allergy: [], ng: [] } };
 const get = k => { try { return localStorage.getItem(k); } catch { return null; } };
 let S = structuredClone(INIT);
 try { const v = JSON.parse(get(KEY)); if (v) S = { ...S, ...v, set: { ...S.set, ...v.set } }; } catch { /* こわれた記録は使わない */ }
 for (const k of ['agreed', 'week', 'conds', 'condDay', 'limit', 'effort']) delete S[k];
+if (!Array.isArray(S.always)) S.always = ['rice'];
 S.conds = []; S.set = { allergy: S.set.allergy || [], ng: S.set.ng || [] };   // 前の版の項目は使わない
 try { localStorage.removeItem('ckey'); } catch { /* 前の版のAPIキーは使わないので消す */ }
 let saveFailed = false;
@@ -69,30 +71,35 @@ const EASY = { limit: 30, effort: 1 };
 const meta = p => `${p.time}分・1人分 約${p.yen}円${p.effort > 1 ? '' : '・かんたん'}`;
 function drawPlans() {
   const box = $('plans'); if (!box) return;
-  const r = L.plan({ pantry: S.pantry, today: today(), people: S.people, ...EASY, conds: S.conds, set: S.set, log: S.log, out: S.out, prices: S.prices, skip, meal });
+  const r = L.plan({ pantry: S.pantry, today: today(), people: S.people, ...EASY, conds: S.conds, set: S.set, log: S.log, out: S.out, prices: S.prices, skip, meal, always: S.always, strict: true });
   plans = r.plans;
   const names = p => p.dishes.filter(d => d.role !== 'rice').map(d => esc(d.n));
   const [best, ...rest] = plans;
   box.innerHTML = best ? `<section class="card plan best">
+      <div class="art">${dishArt(best.dishes)}</div>
       <p class="kicker">${{ asa: '今朝', hiru: '今日のお昼', yoru: '今夜' }[meal]}はこれ</p>
       <ul class="dish">${names(best).map(n => `<li>${n}</li>`).join('')}${best.dishes.some(d => d.role === 'rice') ? '<li class="rice">ごはん</li>' : ''}</ul>
       <p class="meta">${meta(best)}</p>
-      ${best.missing.length ? `<p class="sub">買い足し：${best.missing.map(x => esc(F[x.id].n)).join('、')}</p>` : ''}
       <button class="pri" data-cook="0">作り方を見る</button></section>
     ${rest.length ? `<section class="card"><h3>ほかの案</h3><ul class="list">${rest.map((p, i) => `<li><button class="tap" data-cook="${i + 1}"><span class="body"><b>${names(p).join('、')}</b><br><span class="sub">${meta(p)}</span></span><span class="chev"></span></button></li>`).join('')}</ul></section>` : ''}
     <button id="other" class="wide">別の案を出す</button>`
-    : '<p class="card">合う献立がありません。設定の「苦手・食べない食材」を確かめてください。</p>';
+    : `<section class="card empty"><h3>家の食材で作れる献立がありません</h3><p class="sub">${S.pantry.length ? '食材が足りないようです。冷蔵庫やレシートを撮って食材を入れてください。' : 'まず冷蔵庫かレシートを撮って、家の食材を入れてください。'}</p><div class="row"><button data-photo="fridge">冷蔵庫を撮る</button><button data-photo="receipt">レシートを撮る</button></div></section>`;
   bindBulk();
   box.querySelectorAll('[data-cook]').forEach(b => b.onclick = () => cook(plans[b.dataset.cook]));
   if ($('other')) $('other').onclick = () => { skip.push(...r.plans.map(p => p.base)); drawPlans(); if (!plans.length) { skip = []; drawPlans(); toast('最初の案に戻りました'); } };
 }
+// 分量は短く：「120g（約2/3個）」→「約2/3個」
+const short = (id, g) => { const t = L.qty(id, g), m = t.match(/（(約[^）]+)）/); return m ? m[1] : t; };
+const nm = x => F[x.id] ? F[x.id].n : x.n;
 function cook(p) {
-  dialog(`<h2>${esc(p.dishes.filter(d => d.role !== 'rice').map(d => d.n).join('、'))}</h2><p class="meta">${meta(p)}</p>
-    ${p.missing.length ? `<div class="note warn row"><span class="grow">買い足し：${p.missing.map(x => `${esc(F[x.id].n)} ${esc(L.qty(x.id, x.g))}`).join('、')}</span><button class="link" id="need">買い物へ</button></div>` : ''}
-    ${p.dishes.map(d => `<section><h3>${esc(d.n)}</h3><table>${d.ing.map(x => `<tr><td>${esc(F[x.id] ? F[x.id].n : x.n)}</td><td>${esc(L.qty(x.id, x.g * S.people))}</td></tr>`).join('')}</table><ol class="steps">${d.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol></section>`).join('')}
-    <p class="sub">材料は${S.people}人分（水の量は1人分）。肉・魚・卵は中まで火を通してください。</p>
-        <div class="foot"><button data-x>閉じる</button><button class="pri" id="ate">作った（食材を減らす）</button></div>`, el => {
-    if (el.querySelector('#need')) el.querySelector('#need').onclick = () => { $('dlg').close(); S.menu = { n: p.dishes.filter(d => d.role !== 'rice').map(d => d.n).join('、'), missing: p.missing, d: today() }; save(); go('shop'); };
+  const title = p.dishes.filter(d => d.role !== 'rice').map(d => d.n).join('、');
+  dialog(`<div class="art big">${dishArt(p.dishes)}</div><p class="sub center">できあがりのイメージ（イラスト）</p>
+    <h2>${esc(title)}</h2><p class="meta">${meta(p)}${S.people > 1 ? `（材料は${S.people}人分）` : ''}</p>
+    ${p.dishes.map(d => { const r = L.stepsWithQty(d, S.people, short); return `<section class="rcp"><h3>${esc(d.n)}</h3>
+      ${d.role === 'rice' ? '' : `<p class="use">${d.ing.map(x => `<span${F[x.id] && F[x.id].c === '調味料' ? ' class="s"' : ''}>${esc(nm(x))}${L.optional(x) ? '（あれば）' : ''}</span>`).join('')}</p>`}
+      ${d.steps.length ? `<ol class="steps">${r.rest.length ? `<li class="prep">用意：${esc(r.rest.map(x => `${nm(x)} ${short(x.id, x.g * S.people)}`).join('、'))}</li>` : ''}${r.steps.map(t => `<li>${esc(t)}</li>`).join('')}</ol>` : ''}</section>`; }).join('')}
+    <p class="sub">肉・魚・卵は中まで火を通してください。</p>
+    <div class="foot"><button data-x>閉じる</button><button class="pri" id="ate">作った（食材を減らす）</button></div>`, el => {
     el.querySelector('#ate').onclick = () => {
       $('dlg').close();
       change('記録して、使った食材を減らしました', () => {
@@ -158,18 +165,23 @@ function bulk(pre = {}, note = '', seas = [], o = {}) {
 const gkey = () => get('gkey') || '';
 let shots = [], kind = 'fridge', job = 0;
 const KIND = { fridge: '冷蔵庫の写真', receipt: 'レシートの写真' };
-function photo(k) { kind = k; shots = []; if (!gkey()) return keyDlg(() => $('file').click()); $('file').click(); }
-$('file').onchange = async e => {
+function photo(k) { kind = k; shots = []; if (!gkey()) return keyDlg(pickDlg); $('file').click(); }
+// 画面の中（ダイアログ）からも押せるように、写真をえらぶ欄はダイアログの中に置く
+function pickDlg() { dialog(`<h2>${KIND[kind]}</h2><p class="sub">撮るか、写真をえらんでください。</p><div class="foot"><button data-x>やめる</button><label class="btn pri">写真をえらぶ<input type="file" accept="image/*" multiple hidden data-add></label></div>`, bindAdd); }
+function bindAdd(el) { el.querySelectorAll('[data-add]').forEach(i => i.onchange = addFiles); }
+async function addFiles(e) {
   const fs = [...e.target.files]; e.target.value = '';
-  for (const f of fs.slice(0, 4 - shots.length)) try { shots.push(await G.shrink(f)); } catch { toast('この写真は読みこめませんでした'); }
+  // レシートは細かい文字があるので大きめ、冷蔵庫は小さくして速く送る
+  for (const f of fs.slice(0, 4 - shots.length)) try { shots.push(await G.shrink(f, kind === 'receipt' ? 1600 : 1024)); } catch { toast('この写真は読みこめませんでした'); }
   if (shots.length) shotDlg();
-};
+}
+$('file').onchange = addFiles;
 function shotDlg() {
   dialog(`<h2>${KIND[kind]}</h2><div class="shots">${shots.map((u, i) => `<img src="${u}" alt="写真${i + 1}">`).join('')}</div>
-    <div class="row">${shots.length < 4 ? '<button id="more">写真を足す</button>' : ''}<button class="link" id="clr">撮り直す</button></div>
+    <div class="row">${shots.length < 4 ? '<label class="btn">写真を足す<input type="file" accept="image/*" multiple hidden data-add></label>' : ''}<button class="link" id="clr">撮り直す</button></div>
     <div class="foot"><button data-x>やめる</button><button class="pri" id="go">読み取る</button></div>`, el => {
-    if (el.querySelector('#more')) el.querySelector('#more').onclick = () => $('file').click();
-    el.querySelector('#clr').onclick = () => { shots = []; $('dlg').close(); $('file').click(); };
+    bindAdd(el);
+    el.querySelector('#clr').onclick = () => { shots = []; pickDlg(); };
     el.querySelector('#go').onclick = readShots;
   });
 }
@@ -257,7 +269,7 @@ function drawShop(m) {
   if (S.menu && S.menu.d !== today()) S.menu = null;
   if (S.hide.d !== today()) S.hide = { d: today(), ids: [] };
   if (S.shop.d !== today()) S.shop = { d: today(), ids: [], extra: [] };
-  const r = L.shopping({ pantry: S.pantry, today: today(), people: S.people, conds: S.conds, set: S.set, log: S.log, prices: S.prices, out: S.out, menu: S.menu, budget: +S.budget || null, staples: S.staples });
+  const r = L.shopping({ pantry: S.pantry, today: today(), people: S.people, conds: S.conds, set: S.set, log: S.log, prices: S.prices, out: S.out, menu: S.menu, budget: +S.budget || null, staples: S.staples, always: S.always });
   r.items = r.items.filter(x => !S.hide.ids.includes(x.id));
   for (const id of S.shop.extra) if (F[id] && !r.items.some(x => x.id === id)) { const p = L.priceOf(id, S.prices, today()), g = L.buyAmount(id, S.people); r.items.push({ id, g, must: false, why: [['menu', '自分で追加']], price: p, yen: p.y == null ? null : Math.round(p.y * g / 100) }); }
   const sum = r.items.reduce((a, x) => a + (x.yen || 0), 0), unk = r.items.filter(x => x.yen == null).length, b = +S.budget || 0;
@@ -309,9 +321,9 @@ function settings() {
   const foods = FOODS.filter(f => f.c !== '調味料').map(f => [f.id, f.n]);
   dialog(`<h2>設定</h2>
     <section class="edit"><h3>写真の読み取り（Gemini API キー）</h3><p class="sub">${gkey() ? '入れてあります' : 'まだ入っていません'}</p><div class="row"><button id="gk">${gkey() ? 'キーを入れ直す' : 'キーを入れる'}</button>${gkey() ? '<button class="link danger" id="gd">キーを消す</button>' : ''}</div></section>
+    <section class="edit"><h3>家にいつもある食材</h3><p class="sub">米など。献立に使えるものとして数え、買い物リストには出しません。</p>${chips('always', foods, S.always)}</section>
     <section class="edit"><h3>アレルギー</h3>${chips('allergy', ALL.map(a => [a, a]), s.allergy)}<p class="sub">加工品は原材料の表示を確かめてください。</p></section>
     <details class="edit"><summary>苦手・食べない食材（${s.ng.length}）</summary>${chips('ng', foods, s.ng)}</details>
-    <details class="edit"><summary>いつも切らしたくない食材（${S.staples.length}）</summary>${chips('staples', foods, S.staples)}</details>
     <section class="edit"><h3>記録の保存</h3><p class="sub">記録はこの端末の中だけにあります。機種変更のときに使ってください。</p><div class="row"><button id="exp">ファイルに書き出す</button><button id="cp">文字でコピー</button><button id="imp">戻す</button><button class="danger" id="wipe">記録を全部消す</button></div></section>
     <div class="foot"><button data-x>やめる</button><button class="pri" id="ok">保存する</button></div>`, el => {
     const q = x => el.querySelector(x), sel = g => [...el.querySelectorAll(`[data-g="${g}"] [aria-pressed=true]`)].map(b => b.dataset.v);
@@ -320,10 +332,10 @@ function settings() {
     if (q('#gd')) q('#gd').onclick = () => { try { localStorage.removeItem('gkey'); localStorage.removeItem('gmodels'); } catch { /* なし */ } settings(); toast('キーを消しました'); };
     q('#exp').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S)], { type: 'application/json' })); a.download = `ごはん管理_${today()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); };
     q('#cp').onclick = () => navigator.clipboard.writeText(JSON.stringify(S)).then(() => toast('コピーしました。メモなどに貼って保管してください'), () => toast('コピーできませんでした'));
-    q('#imp').onclick = () => dialog(`<h2>記録を戻す</h2><p class="sub">いまの記録は、戻した内容に置きかわります。</p><button id="pf">書き出したファイルをえらぶ</button><label>またはコピーした文字を貼る<textarea id="tx" rows="5" style="width:100%;font:inherit;border:1px solid #aebbb2;border-radius:10px;padding:8px"></textarea></label><div class="foot"><button data-x>やめる</button><button class="pri" id="tg">貼った文字から戻す</button></div>`, e => { e.querySelector('#pf').onclick = () => $('restore').click(); e.querySelector('#tg').onclick = () => restore(e.querySelector('#tx').value); });
+    q('#imp').onclick = () => dialog(`<h2>記録を戻す</h2><p class="sub">いまの記録は、戻した内容に置きかわります。</p><label class="btn">書き出したファイルをえらぶ<input type="file" accept="application/json,.json,.txt" hidden id="pf"></label><label>またはコピーした文字を貼る<textarea id="tx" rows="5" style="width:100%;font:inherit;border:1px solid #aebbb2;border-radius:10px;padding:8px"></textarea></label><div class="foot"><button data-x>やめる</button><button class="pri" id="tg">貼った文字から戻す</button></div>`, e => { e.querySelector('#pf').onchange = async ev => { const f = ev.target.files[0]; if (f) restore(await f.text()); }; e.querySelector('#tg').onclick = () => restore(e.querySelector('#tx').value); });
     q('#wipe').onclick = () => dialog('<h2>記録を全部消しますか？</h2><p>食材、値段、設定が消えます。</p><div class="foot"><button data-x>やめる</button><button class="danger" id="y">全部消す</button></div>', e => e.querySelector('#y').onclick = () => { $('dlg').close(); change('全部消しました', () => S = structuredClone(INIT)); });
     q('#ok').onclick = () => {
-      S.set = { allergy: sel('allergy'), ng: sel('ng') }; S.staples = sel('staples');
+      S.set = { allergy: sel('allergy'), ng: sel('ng') }; S.always = sel('always');
       S.menu = null; skip = []; save(); $('dlg').close(); draw(); toast('保存しました');
     };
   });
@@ -337,7 +349,7 @@ function restore(text) {
     safe.pantry = v.pantry.filter(x => x && x.g > 0).map(x => ({ k: uid(), id: F[x.id] ? x.id : 'other', n: String(x.n || 'その他').slice(0, 30), g: +x.g, exp: day(x.exp) ? x.exp : null, by: ['label', 'user', 'est'].includes(x.by) ? x.by : null, frozen: !!x.frozen, d: day(x.d) ? x.d : today() }));
     safe.log = (Array.isArray(v.log) ? v.log : []).filter(l => l && day(l.d) && l.nut).map(l => ({ k: uid(), d: l.d, t: l.t === 'meal' ? 'meal' : 'extra', meal: ['asa', 'hiru', 'yoru'].includes(l.meal) ? l.meal : undefined, n: String(l.n).slice(0, 200), dishes: str(l.dishes), nut: Object.fromEntries([...L.NUT, 'veg'].map(k => [k, +l.nut[k] || 0])) }));
     safe.prices = (Array.isArray(v.prices) ? v.prices : []).filter(p => p && F[p.id] && p.per100 > 0 && day(p.d)).map(p => ({ k: uid(), id: p.id, per100: +p.per100, d: p.d }));
-    safe.out = str(v.out).filter(i => F[i]); if (Array.isArray(v.staples)) safe.staples = str(v.staples).filter(i => F[i]);
+    safe.out = str(v.out).filter(i => F[i]); if (Array.isArray(v.staples)) safe.staples = str(v.staples).filter(i => F[i]); if (Array.isArray(v.always)) safe.always = str(v.always).filter(i => F[i]);
     for (const k of ['people', 'limit', 'effort']) if (+v[k] > 0) safe[k] = +v[k];
     safe.budget = +v.budget > 0 ? String(+v.budget) : '';
     safe.set = { allergy: str(v.set.allergy).filter(a => ALL.includes(a)), ng: str(v.set.ng).filter(i => F[i]) };

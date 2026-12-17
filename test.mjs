@@ -73,4 +73,19 @@ t('手間が少なく安い献立を先にすすめる', () => {
   assert(r.plans[0].effort <= Math.ceil(avgE), 'いちばんのおすすめは手間が平均以下');
   console.log('   ', r.plans.map(p => `${p.dishes.map(d => d.n).join('+')} ${p.time}分 手間${p.effort} ${p.yen}円`).join(' / '));
 });
+t('ない食材を使う献立は出さない・いつもある食材は数える', () => {
+  const pantry = ['pork_koma', 'tamanegi', 'egg', 'cabbage', 'ninjin'].map(id => ({ k: id, id, n: id, g: 400, exp: null, d: D }));
+  const r = L.plan({ pantry, today: D, people: 1, limit: 30, effort: 1, set: {}, log: [], out: [], meal: 'yoru', strict: true, always: ['rice'] });
+  assert(r.plans.length > 0, '作れる献立がある');
+  assert(r.plans.every(p => !p.missing.length), '足りない食材がない');
+  const none = L.plan({ pantry: [], today: D, people: 1, limit: 30, effort: 1, set: {}, log: [], out: [], meal: 'yoru', strict: true });
+  assert(none.plans.every(p => !p.missing.length));
+  console.log('   ', r.plans.map(p => p.dishes.map(d => d.n).join('+')).join(' / '));
+});
+t('作り方に分量が入る', () => {
+  const d = RECIPES.find(x => x.steps.length > 1 && x.ing.length > 2);
+  const r = L.stepsWithQty(d, 2);
+  assert(r.steps.join('').includes('（'), '分量が入る');
+  console.log('   ', d.n, r.steps[0], '| 用意:', r.rest.map(x => x.id).join(','));
+});
 console.log(`${n}件すべて合格`);

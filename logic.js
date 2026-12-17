@@ -44,6 +44,8 @@ export function status(it, today) {
   if (d < 0) return { d, lv: 'over', use: !(it.by !== 'est' || !f || RISKY.has(f.c) || it.id === 'moyashi') };
   return { d, lv: d <= 1 ? 'now' : d <= 3 ? 'soon' : 'ok', use: true };
 }
+// 家にいつもある食材（米など）は、なくならないものとして数える
+export const withAlways = (stock, always = []) => { for (const id of always) if (F[id]) stock[id] = 1e9; return stock; };
 export function stockOf(pantry, today) {
   const m = {};
   for (const it of pantry) { if (!F[it.id] || !status(it, today).use) continue; m[it.id] = (m[it.id] || 0) + it.g; }
@@ -113,6 +115,9 @@ export function blocked(id, set) {
 
 // ---------- 献立 ----------
 const isSeason = f => f.c === '調味料';
+// 少しだけ使う薬味は「あれば」でよい（なくても作れる）
+const AROMA = ['shoga', 'ninniku', 'negi'];
+export const optional = x => AROMA.includes(x.id) && x.g <= 15;
 export function urgency(pantry, today) {
   const urg = {};
   for (const it of pantry) {
@@ -130,13 +135,15 @@ export function cost(dishes, prices = [], today) {
 }
 // opt: {pantry, today, people, limit, effort, conds[], set, log, out[], skip[], meal, prices[]}
 export function plan(opt) {
-  const { pantry, today, people = 1, limit = 40, effort = 2, conds = [], set = {}, log = [], out = [], skip = [], meal, prices = [] } = opt;
-  const stock = stockOf(pantry, today), tgt = target(set), gap = gaps(log, tgt, today), urg = urgency(pantry, today);
+  const { pantry, today, people = 1, limit = 40, effort = 2, conds = [], set = {}, log = [], out = [], skip = [], meal, prices = [], always = [], strict = false } = opt;
+  const stock = withAlways(stockOf(pantry, today), always), tgt = target(set), gap = gaps(log, tgt, today), urg = urgency(pantry, today);
   const C = conds.map(c => CONDS[c]).filter(Boolean), want = [...new Set([...C.flatMap(c => c.want), ...gap.low])];
   const recent = {};
   log.forEach(l => { const d = -daysTo(l.d, today); if (d >= 0 && d < 5) (l.dishes || []).forEach(n => recent[n] = Math.max(recent[n] || 0, 5 - d)); });
   const noRaw = C.some(c => c.tags.raw < 0);
-  const pool = RECIPES.filter(r => !r.ing.some(x => blocked(x.id, set)) && r.t <= limit && !(noRaw && r.tag.includes('raw')));
+  // strict のときは、家にある食材だけで作れる料理にしぼってから組み合わせる
+  const can = r => r.ing.every(x => optional(x) || isSeason(F[x.id]) || (stock[x.id] || 0) >= x.g * people * .85);
+  const pool = RECIPES.filter(r => !r.ing.some(x => blocked(x.id, set)) && r.t <= limit && !(noRaw && r.tag.includes('raw')) && (!strict || can(r)));
   // 組み合わせが多いので、材料が家にあるものを先にしぼる
   const pre = r => {
     let s = 0;
@@ -146,14 +153,19 @@ export function plan(opt) {
   };
   const top = (role, n) => pool.filter(r => r.role === role).map(r => [pre(r), r]).sort((a, b) => b[0] - a[0]).slice(0, n).map(x => x[1]);
   const riceOk = !blocked('rice', set), sides = [null, ...top('side', 12)], soups = [null, ...top('soup', 6)], bases = [...top('main', 16), ...top('one', 10)];
+  // 家の食材で主菜が作れないときは、副菜を中心にした献立にする
+  if (strict && bases.length < 3) bases.push(...sides.filter(Boolean));
   const ctx = { stock, urg, people, C, want, tgt, effort, recent, out, meal, prices, today }, res = [];
   for (const b of bases) for (const sd of sides) for (const sp of soups) {
+    if (sd === b) continue;
     const dishes = [b, sd, sp].filter(Boolean);
     const time = Math.max(...dishes.map(d => d.t)) + (dishes.length - 1) * 4;   // 同時に進める前提の目安
     if (time > limit) continue;
-    if (b.role === 'main' && riceOk) dishes.unshift(RICE);
+    if (b.role !== 'one' && riceOk) dishes.unshift(RICE);
     const r = score(dishes, time, ctx);
-    if (!skip.includes(r.base)) res.push(r);
+    if (b.role === 'side') r.score -= 12;   // 主菜があるほうを先に
+    // strict のときは、家にない食材を使う献立は出さない
+    if (!skip.includes(r.base) && !(strict && r.missing.length)) res.push(r);
   }
   res.sort((a, b) => b.score - a.score);
   const pick = [];
@@ -164,9 +176,11 @@ export function plan(opt) {
 // 在庫と照らし合わせて、使う量・足りない量を出す
 export function match(dishes, people, stock, out = []) {
   const need = {}, used = {}, missing = [], noSeason = [];
-  for (const d of dishes) for (const x of d.ing) if (F[x.id]) need[x.id] = (need[x.id] || 0) + x.g * people;
+  const opt = new Set();
+  for (const d of dishes) for (const x of d.ing) if (F[x.id]) { need[x.id] = (need[x.id] || 0) + x.g * people; if (optional(x)) opt.add(x.id); }
   for (const id in need) {
     if (isSeason(F[id])) { if (out.includes(id)) noSeason.push(id); continue; }
+    if (opt.has(id) && !(stock[id] > 0)) continue;
     const h = Math.min(stock[id] || 0, need[id]);
     if (h > 0) used[id] = h;
     if (need[id] - h > need[id] * .15) missing.push({ id, g: need[id] - h });
@@ -206,7 +220,7 @@ function score(dishes, time, c) {
   const cnt = {};
   dishes.forEach(d => d.ing.forEach(x => { if (!isSeason(F[x.id])) cnt[x.id] = (cnt[x.id] || 0) + 1; }));
   Object.values(cnt).forEach(n => s -= (n - 1) * 7);
-  const base = dishes.find(d => d.role === 'main' || d.role === 'one');
+  const base = dishes.find(d => d.role === 'main' || d.role === 'one') || dishes.find(d => d.role !== 'rice');
   return { base: base.id, dishes, time, effort: e, yen, score: s, used, missing, noSeason, nut, urgent: Object.keys(used).filter(id => (c.urg[id] || 0) >= 13) };
 }
 
@@ -257,7 +271,7 @@ const serve = f => SERVE[f.id] || (f.c === '肉' || f.c === '魚' ? 90 : f.c ===
 const GENTLE = ['kinu', 'udon', 'tara', 'daikon', 'sasami', 'egg'], EASY = ['udon', 'kinu', 'egg', 'yogurt', 'mikan', 'banana'];
 
 export function shopping(opt) {
-  const { pantry, today, people = 1, conds = [], set = {}, log = [], prices = [], out = [], menu = null, budget = null, staples = STAPLES } = opt;
+  const { pantry, today, people = 1, conds = [], set = {}, log = [], prices = [], out = [], menu = null, budget = null, staples = STAPLES, always = [] } = opt;
   const stock = stockOf(pantry, today), tgt = target(set), gap = gaps(log, tgt, today), month = +today.slice(5, 7), C = conds.map(c => CONDS[c]).filter(Boolean);
   const ref = tgt || { pro: 60, fib: 19, ca: 700, fe: 7, vc: 100 };
   const list = [];
@@ -265,7 +279,7 @@ export function shopping(opt) {
   const miss = {}; if (menu) menu.missing.forEach(m => miss[m.id] = m.g);
   const lowFat = C.some(c => c.lowFat), noRaw = C.some(c => c.tags.raw < 0);
   for (const f of FOODS) {
-    if (f.c === '調味料' || blocked(f.id, set)) continue;
+    if (f.c === '調味料' || blocked(f.id, set) || always.includes(f.id)) continue;
     const have = stock[f.id] || 0, line = lowLine(f.id, people), st = staples.includes(f.id), why = [];
     let s = 0, must = false, g = buyAmount(f.id, people);
     if (miss[f.id]) { why.push(['menu', '選んだ献立に足りない']); s += 50; must = true; g = Math.max(miss[f.id], g); }
@@ -305,3 +319,19 @@ export function find(q) {
   return FOODS.map(f => [sc(f), f]).filter(a => a[0]).sort((a, b) => b[0] - a[0]).map(a => a[1]);
 }
 
+
+// ---------- 作り方に分量を書きこむ ----------
+// 手順の中で最初に出てくる食材名のあとに（分量）を入れる。手順に名前が出てこない食材は whole に返す
+export function stepsWithQty(dish, people = 1, short = (id, g) => qty(id, g)) {
+  const names = [];
+  for (const x of dish.ing) { const f = F[x.id]; if (f) for (const n of [f.n, ...f.al, ...(SHORT[x.id] || [])]) names.push([n, x]); }
+  names.sort((a, b) => b[0].length - a[0].length);
+  const re = new RegExp(names.map(([n]) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g'), done = new Set();
+  const steps = dish.steps.map(st => st.replace(re, w => {
+    const x = names.find(([n]) => n === w)[1];
+    if (done.has(x.id)) return w; done.add(x.id); return `${w}（${short(x.id, x.g * people)}）`;
+  }));
+  return { steps, rest: dish.ing.filter(x => !done.has(x.id)) };
+}
+// 手順でよく使う短い呼び方
+const SHORT = { pork_koma: ['豚肉'], pork_bara: ['豚肉'], pork_loin: ['豚肉'], beef_kiri: ['牛肉'], chicken_momo: ['鶏肉'], chicken_mune: ['鶏肉'], oil: ['油'], dashi: ['だし'], sake_fish: ['さけ'], momen: ['豆腐'], kinu: ['豆腐'], rice: ['米', 'ごはん'], udon: ['うどん'], yakisoba: ['めん', '麺'], tuna: ['ツナ'], tomatokan: ['トマト缶'], corn: ['コーン'], bouillon: ['コンソメ'], wakame: ['わかめ'], starch: ['片栗粉'] };
