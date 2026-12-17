@@ -131,3 +131,5 @@ td:last-child{text-align:right}
 .empty .row{margin-top:8px}
 label.btn{display:inline-flex;align-items:center;justify-content:center;color:var(--ink);font-size:16px}
 label.btn.pri{color:#fff}
+.art img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}
+span.danger{color:var(--red)}

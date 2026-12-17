@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 const read = f => fs.readFileSync(new URL(f, import.meta.url), 'utf8');
-const ORDER = ['data.js', 'recipes.js', 'logic.js', 'gemini.js', 'art.js', 'app.js'];
+const ORDER = ['data.js', 'recipes.js', 'logic.js', 'gemini.js', 'art.js', 'photo.js', 'app.js'];
 const name = f => 'M_' + f.replace('.js', '');
 
 function wrap(f) {

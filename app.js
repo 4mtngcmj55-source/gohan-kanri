@@ -2,6 +2,8 @@ import { FOODS, PRICE_DATE } from './data.js';
 import * as L from './logic.js';
 import * as G from './gemini.js';
 import { dishArt } from './art.js';
+import * as P from './photo.js';
+const purl = () => get('imgurl') || '';
 const { F } = L;
 
 // ---------- 保存（この端末のブラウザの中だけ） ----------
@@ -85,6 +87,7 @@ function drawPlans() {
     <button id="other" class="wide">別の案を出す</button>`
     : `<section class="card empty"><h3>家の食材で作れる献立がありません</h3><p class="sub">${S.pantry.length ? '食材が足りないようです。冷蔵庫やレシートを撮って食材を入れてください。' : 'まず冷蔵庫かレシートを撮って、家の食材を入れてください。'}</p><div class="row"><button data-photo="fridge">冷蔵庫を撮る</button><button data-photo="receipt">レシートを撮る</button></div></section>`;
   bindBulk();
+  if (best) P.load(P.keyOf(best.dishes)).then(u => { const a = box.querySelector('.art'); if (u && a) a.innerHTML = `<img src="${u}" alt="できあがりの画像">`; });
   box.querySelectorAll('[data-cook]').forEach(b => b.onclick = () => cook(plans[b.dataset.cook]));
   if ($('other')) $('other').onclick = () => { skip.push(...r.plans.map(p => p.base)); drawPlans(); if (!plans.length) { skip = []; drawPlans(); toast('最初の案に戻りました'); } };
 }
@@ -93,13 +96,21 @@ const short = (id, g) => { const t = L.qty(id, g), m = t.match(/（(約[^）]+)�
 const nm = x => F[x.id] ? F[x.id].n : x.n;
 function cook(p) {
   const title = p.dishes.filter(d => d.role !== 'rice').map(d => d.n).join('、');
-  dialog(`<div class="art big">${dishArt(p.dishes)}</div><p class="sub center">できあがりのイメージ（イラスト）</p>
+  dialog(`<div class="art big" id="pic">${dishArt(p.dishes)}</div><p class="sub center" id="picnote">できあがりのイメージ（イラスト）${purl() ? ' <button class="link" id="mk">写真風の画像を作る</button>' : ''}</p>
     <h2>${esc(title)}</h2><p class="meta">${meta(p)}${S.people > 1 ? `（材料は${S.people}人分）` : ''}</p>
     ${p.dishes.map(d => { const r = L.stepsWithQty(d, S.people, short); return `<section class="rcp"><h3>${esc(d.n)}</h3>
       ${d.role === 'rice' ? '' : `<p class="use">${d.ing.map(x => `<span${F[x.id] && F[x.id].c === '調味料' ? ' class="s"' : ''}>${esc(nm(x))}${L.optional(x) ? '（あれば）' : ''}</span>`).join('')}</p>`}
       ${d.steps.length ? `<ol class="steps">${r.rest.length ? `<li class="prep">用意：${esc(r.rest.map(x => `${nm(x)} ${short(x.id, x.g * S.people)}`).join('、'))}</li>` : ''}${r.steps.map(t => `<li>${esc(t)}</li>`).join('')}</ol>` : ''}</section>`; }).join('')}
     <p class="sub">肉・魚・卵は中まで火を通してください。</p>
     <div class="foot"><button data-x>閉じる</button><button class="pri" id="ate">作った（食材を減らす）</button></div>`, el => {
+    const pic = el.querySelector('#pic'), note = el.querySelector('#picnote');
+    const show = (u, again) => { pic.innerHTML = `<img src="${u}" alt="できあがりの画像">`; note.innerHTML = 'AIが作ったイメージです。実際の見た目とはちがいます。' + (again ? ' <button class="link" id="mk">作り直す</button>' : ''); bindMk(); };
+    const bindMk = () => { const b = el.querySelector('#mk'); if (b) b.onclick = async () => {
+      note.innerHTML = '<span class="row" style="justify-content:center"><span class="spin"></span>画像を作っています（10〜30秒）</span>';
+      try { show(await P.make(purl(), p.dishes), true); } catch (e) { note.innerHTML = `<span class="danger">${esc(e.message)}</span> <button class="link" id="mk">もう一度</button>`; bindMk(); }
+    }; };
+    bindMk();
+    P.load(P.keyOf(p.dishes)).then(u => { if (u && $('dlg').open && el.contains(pic)) show(u, !!purl()); });
     el.querySelector('#ate').onclick = () => {
       $('dlg').close();
       change('記録して、使った食材を減らしました', () => {
@@ -313,6 +324,30 @@ function priceDlg() {
   });
 }
 function addPrice(a) { for (const x of a) { S.prices = S.prices.filter(p => !(p.id === x.id && p.d === today())); S.prices.push({ k: uid(), id: x.id, per100: x.yen / x.grams * 100, d: today() }); } S.prices = S.prices.slice(-600); save(); }
+// ---------- 写真風の画像の設定 ----------
+const WORKER_SRC = 'https://raw.githubusercontent.com/4mtngcmj55-source/gohan-kanri/main/worker/gohan-image.js';
+function imgDlg() {
+  dialog(`<h2>写真風の画像を使う</h2>
+    <p class="sub">Cloudflare の無料の仕組み（Workers AI）で、料理の写真風の画像を作ります。最初に一度だけ準備が要ります。</p>
+    <ol class="steps sub">
+      <li>パソコンで <b>dash.cloudflare.com</b> を開き、無料で登録する</li>
+      <li>左の「Workers &amp; Pages」→「作成」→「Hello World から始める」→ 名前を <b>gohan-image</b> にして「デプロイ」</li>
+      <li>「コードを編集」を押し、中身を全部消して、<a href="${WORKER_SRC}" target="_blank" rel="noopener">このプログラム</a>の中身を貼り付けて「デプロイ」</li>
+      <li>その Worker の「設定」→「バインディング」→「追加」→「Workers AI」→ 変数名を <b>AI</b> にして保存</li>
+      <li>表示される <b>https://gohan-image.〇〇.workers.dev</b> の URL を下に貼る</li>
+    </ol>
+    <label>Worker の URL<input id="u" type="url" inputmode="url" placeholder="https://gohan-image.〇〇.workers.dev" value="${esc(purl())}"></label>
+    <p class="sub">送るのは料理名と材料名（英語）だけです。無料の回数（1日に数十〜数百枚ほど）をこえると、次の日まで作れません。</p>
+    <div class="foot"><button data-x>やめる</button><button class="pri" id="ok">保存して試す</button></div>`, el => {
+    el.querySelector('#ok').onclick = async () => {
+      const u = el.querySelector('#u').value.trim();
+      if (!/^https:\/\/[^/\s]+\.workers\.dev\/?$/.test(u)) return toast('https://〇〇.workers.dev の形の URL を入れてください');
+      const b = el.querySelector('#ok'); b.disabled = true; b.textContent = '確かめています…';
+      try { const r = await fetch(u, { method: 'GET' }); if (!r.ok) throw 0; localStorage.setItem('imgurl', u); $('dlg').close(); toast('設定しました。作り方の画面で「写真風の画像を作る」を押してください'); draw(); }
+      catch { b.disabled = false; b.textContent = '保存して試す'; toast('つながりませんでした。URL と、デプロイできているかを確かめてください'); }
+    };
+  });
+}
 // ---------- 設定 ----------
 const ALL = [...new Set(FOODS.flatMap(f => f.ag))];
 function settings() {
@@ -321,6 +356,7 @@ function settings() {
   const foods = FOODS.filter(f => f.c !== '調味料').map(f => [f.id, f.n]);
   dialog(`<h2>設定</h2>
     <section class="edit"><h3>写真の読み取り（Gemini API キー）</h3><p class="sub">${gkey() ? '入れてあります' : 'まだ入っていません'}</p><div class="row"><button id="gk">${gkey() ? 'キーを入れ直す' : 'キーを入れる'}</button>${gkey() ? '<button class="link danger" id="gd">キーを消す</button>' : ''}</div></section>
+    <section class="edit"><h3>写真風の画像（Cloudflare）</h3><p class="sub">${purl() ? '設定してあります' : '使うときだけ設定します（無料）。'}</p><div class="row"><button id="iu">${purl() ? 'URL を入れ直す' : '設定する'}</button>${purl() ? '<button class="link danger" id="id0">やめる</button>' : ''}</div></section>
     <section class="edit"><h3>家にいつもある食材</h3><p class="sub">米など。献立に使えるものとして数え、買い物リストには出しません。</p>${chips('always', foods, S.always)}</section>
     <section class="edit"><h3>アレルギー</h3>${chips('allergy', ALL.map(a => [a, a]), s.allergy)}<p class="sub">加工品は原材料の表示を確かめてください。</p></section>
     <details class="edit"><summary>苦手・食べない食材（${s.ng.length}）</summary>${chips('ng', foods, s.ng)}</details>
@@ -329,6 +365,8 @@ function settings() {
     const q = x => el.querySelector(x), sel = g => [...el.querySelectorAll(`[data-g="${g}"] [aria-pressed=true]`)].map(b => b.dataset.v);
     el.querySelectorAll('[data-g] button').forEach(b => b.onclick = () => b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'));
     q('#gk').onclick = () => keyDlg(settings);
+    q('#iu').onclick = imgDlg;
+    if (q('#id0')) q('#id0').onclick = () => { try { localStorage.removeItem('imgurl'); } catch { /* なし */ } settings(); toast('写真風の画像を使わない設定にしました'); };
     if (q('#gd')) q('#gd').onclick = () => { try { localStorage.removeItem('gkey'); localStorage.removeItem('gmodels'); } catch { /* なし */ } settings(); toast('キーを消しました'); };
     q('#exp').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S)], { type: 'application/json' })); a.download = `ごはん管理_${today()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); };
     q('#cp').onclick = () => navigator.clipboard.writeText(JSON.stringify(S)).then(() => toast('コピーしました。メモなどに貼って保管してください'), () => toast('コピーできませんでした'));
