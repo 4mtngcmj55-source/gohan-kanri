@@ -99,15 +99,22 @@ function drawPlans() {
 // 分量は短く：「120g（約2/3個）」→「約2/3個」
 const short = (id, g) => { const t = L.qty(id, g), m = t.match(/（(約[^）]+)）/); return m ? m[1] : t; };
 const nm = x => F[x.id] ? F[x.id].n : x.n;
+const isSeas = id => F[id] && F[id].c === '調味料';
 function cook(p) {
   const title = p.dishes.filter(d => d.role !== 'rice').map(d => d.n).join('、');
   dialog(`<div class="art big" id="pic">${dishArt(p.dishes)}</div><p class="sub center" id="picnote">できあがりのイメージ（イラスト）${purl() ? ' <button class="link" id="mk">写真風の画像を作る</button>' : ''}</p>
     <h2>${esc(title)}</h2><p class="meta">${meta(p)}${S.people > 1 ? `（材料は${S.people}人分）` : ''}</p>
-    ${p.dishes.map(d => { const r = L.stepsWithQty(d, S.people, short); return `<section class="rcp"><h3>${esc(d.n)}</h3>
-      ${d.role === 'rice' ? '' : `<p class="use">${d.ing.map(x => `<span${F[x.id] && F[x.id].c === '調味料' ? ' class="s"' : ''}>${esc(nm(x))}${L.optional(x) ? '（あれば）' : ''}</span>`).join('')}</p>`}
-      ${d.steps.length ? `<ol class="steps">${r.rest.length ? `<li class="prep">用意：${esc(r.rest.map(x => `${nm(x)} ${short(x.id, x.g * S.people)}`).join('、'))}</li>` : ''}${r.steps.map(t => `<li>${esc(t)}</li>`).join('')}</ol>` : ''}</section>`; }).join('')}
+    ${p.dishes.filter(d => d.role !== 'rice').map(d => {
+      // 調味料とごはんは量を書かない。材料は名前だけ、量は作り方の中に書く
+      const r = L.stepsWithQty(d, S.people, (id, g) => isSeas(id) ? '' : short(id, g));
+      const main = d.ing.filter(x => !isSeas(x.id)), seas = d.ing.filter(x => isSeas(x.id));
+      const prep = r.rest.filter(x => !isSeas(x.id));
+      return `<section class="rcp"><h3>${esc(d.n)}</h3>
+      <p class="use2"><b>${esc(main.map(x => nm(x) + (L.optional(x) ? '（あれば）' : '')).join('・'))}</b>${seas.length ? `<br><span>味つけ：${esc(seas.map(nm).join('・'))}</span>` : ''}</p>
+      <ol class="steps">${prep.length ? `<li class="prep">${esc(prep.map(x => `${nm(x)} ${short(x.id, x.g * S.people)}`).join('、'))}を用意</li>` : ''}${r.steps.map(t => `<li>${esc(t)}</li>`).join('')}</ol></section>`; }).join('')}
+    ${p.dishes.some(d => d.role === 'rice') ? '<p class="aji">＋ ごはん</p>' : ''}
     <p class="sub">肉・魚・卵は中まで火を通してください。</p>
-    <div class="foot"><button data-x>閉じる</button><button class="pri" id="ate">作った（食材を減らす）</button></div>`, el => {
+    <div class="foot"><button data-x>閉じる</button><button class="pri" id="ate">作った</button></div>`, el => {
     const pic = el.querySelector('#pic'), note = el.querySelector('#picnote');
     const show = (u, again) => { pic.innerHTML = `<img src="${u}" alt="できあがりの画像">`; note.innerHTML = 'AIが作ったイメージです。実際の見た目とはちがいます。' + (again ? ' <button class="link" id="mk">作り直す</button>' : ''); bindMk(); };
     const bindMk = () => { const b = el.querySelector('#mk'); if (b) b.onclick = async () => {

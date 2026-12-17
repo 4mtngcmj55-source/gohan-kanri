@@ -329,7 +329,7 @@ export function stepsWithQty(dish, people = 1, short = (id, g) => qty(id, g)) {
   const re = new RegExp(names.map(([n]) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g'), done = new Set();
   const steps = dish.steps.map(st => st.replace(re, w => {
     const x = names.find(([n]) => n === w)[1];
-    if (done.has(x.id)) return w; done.add(x.id); return `${w}（${short(x.id, x.g * people)}）`;
+    if (done.has(x.id)) return w; done.add(x.id); const q = short(x.id, x.g * people); return q ? `${w}（${q}）` : w;
   }));
   return { steps, rest: dish.ing.filter(x => !done.has(x.id)) };
 }

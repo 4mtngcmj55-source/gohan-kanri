@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1EhZFznYcAGjoD7RQZOlOXg7Jt1InqAXxxc/Kfdlm5k='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://generativelanguage.googleapis.com https://*.workers.dev; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Bb1fHvz07Z5qKXtfQiKBKfNCyd2G7fYWaNk2XQNOPow='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://generativelanguage.googleapis.com https://*.workers.dev; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ごはん管理</title>
 <meta name="claude:search" content="家にある食材を記録し、今日の献立と作り方、今日買うものを選ぶ食事管理アプリ。食材・買い物・栄養の記録をタブで切り替えて使う。献立アプリ、冷蔵庫管理、買い物リストのようなもの。">
@@ -158,6 +158,14 @@ span.danger{color:var(--red)}
 .tags span.soon::after{content:"・早めに";font-size:12px}
 #picked .tags button{background:var(--band);color:#fff}
 #picked{margin-bottom:6px}
+/* 作り方をすっきり */
+.rcp{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.rcp h3{font-size:18px;color:var(--ink);margin:0 0 6px}
+.aji{font-size:14px;color:var(--sub);margin:0 0 8px}
+.rcp ol.steps{gap:6px;font-size:15px;line-height:1.6}
+.use2{margin:0 0 8px;font-size:15px;line-height:1.6}
+.use2 span{font-size:13px;color:var(--sub)}
+.rcp h3{margin-bottom:2px}
 </style>
 </head><body>
 <header><h1>ごはん管理</h1><span id="date"></span><button id="gear" class="ghost">設定</button></header>
@@ -716,7 +724,7 @@ function stepsWithQty(dish, people = 1, short = (id, g) => qty(id, g)) {
   const re = new RegExp(names.map(([n]) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g'), done = new Set();
   const steps = dish.steps.map(st => st.replace(re, w => {
     const x = names.find(([n]) => n === w)[1];
-    if (done.has(x.id)) return w; done.add(x.id); return `${w}（${short(x.id, x.g * people)}）`;
+    if (done.has(x.id)) return w; done.add(x.id); const q = short(x.id, x.g * people); return q ? `${w}（${q}）` : w;
   }));
   return { steps, rest: dish.ing.filter(x => !done.has(x.id)) };
 }
@@ -1061,15 +1069,22 @@ function drawPlans() {
 // 分量は短く：「120g（約2/3個）」→「約2/3個」
 const short = (id, g) => { const t = L.qty(id, g), m = t.match(/（(約[^）]+)）/); return m ? m[1] : t; };
 const nm = x => F[x.id] ? F[x.id].n : x.n;
+const isSeas = id => F[id] && F[id].c === '調味料';
 function cook(p) {
   const title = p.dishes.filter(d => d.role !== 'rice').map(d => d.n).join('、');
   dialog(`<div class="art big" id="pic">${dishArt(p.dishes)}</div><p class="sub center" id="picnote">できあがりのイメージ（イラスト）${purl() ? ' <button class="link" id="mk">写真風の画像を作る</button>' : ''}</p>
     <h2>${esc(title)}</h2><p class="meta">${meta(p)}${S.people > 1 ? `（材料は${S.people}人分）` : ''}</p>
-    ${p.dishes.map(d => { const r = L.stepsWithQty(d, S.people, short); return `<section class="rcp"><h3>${esc(d.n)}</h3>
-      ${d.role === 'rice' ? '' : `<p class="use">${d.ing.map(x => `<span${F[x.id] && F[x.id].c === '調味料' ? ' class="s"' : ''}>${esc(nm(x))}${L.optional(x) ? '（あれば）' : ''}</span>`).join('')}</p>`}
-      ${d.steps.length ? `<ol class="steps">${r.rest.length ? `<li class="prep">用意：${esc(r.rest.map(x => `${nm(x)} ${short(x.id, x.g * S.people)}`).join('、'))}</li>` : ''}${r.steps.map(t => `<li>${esc(t)}</li>`).join('')}</ol>` : ''}</section>`; }).join('')}
+    ${p.dishes.filter(d => d.role !== 'rice').map(d => {
+      // 調味料とごはんは量を書かない。材料は名前だけ、量は作り方の中に書く
+      const r = L.stepsWithQty(d, S.people, (id, g) => isSeas(id) ? '' : short(id, g));
+      const main = d.ing.filter(x => !isSeas(x.id)), seas = d.ing.filter(x => isSeas(x.id));
+      const prep = r.rest.filter(x => !isSeas(x.id));
+      return `<section class="rcp"><h3>${esc(d.n)}</h3>
+      <p class="use2"><b>${esc(main.map(x => nm(x) + (L.optional(x) ? '（あれば）' : '')).join('・'))}</b>${seas.length ? `<br><span>味つけ：${esc(seas.map(nm).join('・'))}</span>` : ''}</p>
+      <ol class="steps">${prep.length ? `<li class="prep">${esc(prep.map(x => `${nm(x)} ${short(x.id, x.g * S.people)}`).join('、'))}を用意</li>` : ''}${r.steps.map(t => `<li>${esc(t)}</li>`).join('')}</ol></section>`; }).join('')}
+    ${p.dishes.some(d => d.role === 'rice') ? '<p class="aji">＋ ごはん</p>' : ''}
     <p class="sub">肉・魚・卵は中まで火を通してください。</p>
-    <div class="foot"><button data-x>閉じる</button><button class="pri" id="ate">作った（食材を減らす）</button></div>`, el => {
+    <div class="foot"><button data-x>閉じる</button><button class="pri" id="ate">作った</button></div>`, el => {
     const pic = el.querySelector('#pic'), note = el.querySelector('#picnote');
     const show = (u, again) => { pic.innerHTML = `<img src="${u}" alt="できあがりの画像">`; note.innerHTML = 'AIが作ったイメージです。実際の見た目とはちがいます。' + (again ? ' <button class="link" id="mk">作り直す</button>' : ''); bindMk(); };
     const bindMk = () => { const b = el.querySelector('#mk'); if (b) b.onclick = async () => {

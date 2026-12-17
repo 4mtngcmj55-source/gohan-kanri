@@ -144,3 +144,11 @@ span.danger{color:var(--red)}
 .tags span.soon::after{content:"・早めに";font-size:12px}
 #picked .tags button{background:var(--band);color:#fff}
 #picked{margin-bottom:6px}
+/* 作り方をすっきり */
+.rcp{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.rcp h3{font-size:18px;color:var(--ink);margin:0 0 6px}
+.aji{font-size:14px;color:var(--sub);margin:0 0 8px}
+.rcp ol.steps{gap:6px;font-size:15px;line-height:1.6}
+.use2{margin:0 0 8px;font-size:15px;line-height:1.6}
+.use2 span{font-size:13px;color:var(--sub)}
+.rcp h3{margin-bottom:2px}
