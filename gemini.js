@@ -1,6 +1,6 @@
 // 写真から食材を読み取る（Google の Gemini API。キーは設定でこの端末に保存する）
 import { FOODS } from './data.js';
-import { F } from './logic.js';
+import { F, find } from './logic.js';
 
 const BASE = 'https://generativelanguage.googleapis.com/v1beta';
 const FALLBACK = ['models/gemini-flash-latest', 'models/gemini-2.5-flash', 'models/gemini-flash-lite-latest'];
@@ -39,7 +39,7 @@ const TABLE = FOODS.map(f => `${f.id}:${f.n}${f.al.length ? '/' + f.al.join('/')
 const SCHEMA = {
   type: 'OBJECT', required: ['items'],
   properties: { items: { type: 'ARRAY', items: { type: 'OBJECT', required: ['id', 'name', 'grams'], properties: {
-    id: { type: 'STRING', enum: [...FOODS.map(f => f.id), 'other'] }, name: { type: 'STRING' }, grams: { type: 'NUMBER' }, yen: { type: 'NUMBER' }
+    id: { type: 'STRING' }, name: { type: 'STRING' }, grams: { type: 'NUMBER' }, yen: { type: 'NUMBER' }
   } } } }
 };
 const ASK = {
@@ -56,13 +56,20 @@ export async function read(key, kind, images) {
     contents: [{ parts: [...images.map(u => ({ inline_data: { mime_type: 'image/jpeg', data: u.split(',')[1] } })), { text: `${ASK[kind]}\n\n食材表（id:名前/別名（1単位の目安））\n${TABLE}` }] }],
     generationConfig: { temperature: .1, responseMimeType: 'application/json', responseSchema: SCHEMA }
   });
-  let last;
+  const tried = [];
   for (const m of await models(key)) {
-    const r = await fetch(`${BASE}/${m}:generateContent`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key }, body });
-    if (!r.ok) { last = await fail(r); if (last.key) throw last; if (r.status === 404) localStorage.removeItem('gmodels'); else if (last.busy) later(m); continue; }   // 回数切れや使えないモデルは次へ
-    const j = await r.json(), text = (j.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');
-    let out; try { out = JSON.parse(text); } catch { last = new Error('読み取りの結果を受け取れませんでした。もう一度試してください。'); continue; }
-    return (out.items || []).filter(x => x && x.grams > 0).map(x => ({ id: F[x.id] ? x.id : 'other', name: String(x.name || '').slice(0, 30), grams: Math.min(+x.grams, 20000), yen: +x.yen > 0 ? +x.yen : null }));
+    const name = m.replace('models/', '');
+    let r;
+    try { r = await fetch(`${BASE}/${m}:generateContent`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key }, body, signal: AbortSignal.timeout(45000) }); }
+    catch (e) { tried.push(`${name}：${e.name === 'TimeoutError' ? '45秒で返事なし' : '通信できない'}`); continue; }
+    if (!r.ok) { const e = await fail(r); if (e.key) throw e; tried.push(`${name}：${e.busy ? '回数切れ' : e.message.replace('読み取れませんでした', '')}`); if (r.status === 404) localStorage.removeItem('gmodels'); else if (e.busy) later(m); continue; }
+    const j = await r.json(), text = (j.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('');
+    let out; try { out = JSON.parse(text.replace(/^```(?:json)?|```$/g, '').trim()); } catch { tried.push(`${name}：返事の形がちがう（${j.candidates?.[0]?.finishReason || j.promptFeedback?.blockReason || '?'}）`); continue; }
+    // 表にない id は、名前から食材をさがし直す
+    return (out.items || []).filter(x => x && x.grams > 0).map(x => {
+      const nm = String(x.name || '').slice(0, 30), id = F[x.id] ? x.id : (find(nm)[0] || {}).id;
+      return { id: id || 'other', name: nm, grams: Math.min(+x.grams, 20000), yen: +x.yen > 0 ? +x.yen : null };
+    });
   }
-  throw last || new Error('読み取れませんでした。');
+  throw Object.assign(new Error('読み取れませんでした。'), { detail: tried });
 }

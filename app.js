@@ -175,7 +175,7 @@ function shotDlg() {
 }
 async function readShots() {
   const me = ++job;
-  dialog(`<h2>読み取っています</h2><div class="row"><div class="spin"></div><span class="sub">10秒ほどかかります</span></div><div class="foot"><button data-x>やめる</button></div>`, null, () => job++);
+  dialog(`<h2>読み取っています</h2><div class="row"><div class="spin"></div><span class="sub">10〜30秒ほどかかります</span></div><div class="foot"><button data-x>やめる</button></div>`, null, () => job++);
   try {
     const items = await G.read(gkey(), kind, shots); if (me !== job) return; onClose = null;
     const grams = {}, yen = {}, seas = [], other = [];
@@ -192,7 +192,8 @@ async function readShots() {
     bulk(pre, note, [...new Set(seas)], { fridge: kind === 'fridge', yen });
   } catch (e) {
     if (me !== job) return; onClose = null;
-    dialog(`<h2>読み取れませんでした</h2><p>${esc(e.message || e)}</p><div class="foot">${e.key ? '<button id="kk">キーを入れ直す</button>' : ''}<button data-x>閉じる</button>${e.key ? '' : '<button class="pri" id="again">もう一度</button>'}</div>`, el => {
+    const d = e.detail || [], allBusy = d.length && d.every(x => x.endsWith('回数切れ'));
+    dialog(`<h2>読み取れませんでした</h2><p>${esc(allBusy ? '今日の無料の回数を使い切ったようです。時間をおいてください。' : e.message || e)}</p>${d.length ? `<ul class="sub">${d.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="sub">うまくいかないときは、この画面を送ってください。</p>` : ''}<div class="foot">${e.key ? '<button id="kk">キーを入れ直す</button>' : ''}<button data-x>閉じる</button>${e.key ? '' : '<button class="pri" id="again">もう一度</button>'}</div>`, el => {
       if (el.querySelector('#kk')) el.querySelector('#kk').onclick = () => keyDlg(readShots);
       if (el.querySelector('#again')) el.querySelector('#again').onclick = readShots;
     });
